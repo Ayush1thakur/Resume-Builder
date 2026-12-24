@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "degrees": [
+    {
+      "canonical": "A-Levels",
+      "aliases": [
+        "a levels",
+        "a-level",
+        "a-levels",
+        "advanced level",
+        "gce a level",
+        "gce a-levels"
+      ],
+      "level": "higher_secondary"
+    },
+    {
+      "canonical": "Advanced Diploma",
+      "aliases": [
+        "advanced diploma",
+        "advanced diploma in computing",
+        "higher national diploma",
+        "hnd"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Associate Degree",
+      "aliases": [
+        "a.a.",
+        "a.s.",
+        "aas",
+        "associate",
+        "associate degree",
+        "associate of applied science",
+        "associate of arts",
+        "associate of science",
+        "associate's degree",
+        "associates degree"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Bachelor of Applied Science",
+      "aliases": [
+        "b.a.sc",
+        "b.a.sc.",
+        "b.app.sc",
+        "bachelor of applied science",
+        "basc"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Architecture",
+      "aliases": [
+        "b. arch",
+        "b.arch",
+        "bachelor of architecture",
+        "barch"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Arts",
+      "aliases": [
+        "b.a",
+        "b.a.",
+        "b.a. (hons)",
+        "ba",
+        "ba (hons)",
+        "bachelor of arts",
+        "bachelors of arts"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Business Administration",
+      "aliases": [
+        "b.b.a",
+        "b.b.a.",
+        "bachelor of business administration",
+        "bachelors of business administration",
+        "bba"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Business Management",
+      "aliases": [
+        "b.b.m",
+        "bachelor of business management",
+        "bbm"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Commerce",
+      "aliases": [
+        "b com",
+        "b. com",
+        "b.com",
+        "b.com (hons)",
+        "b.com.",
+        "bachelor of commerce",
+        "bachelors of commerce",
+        "bcom",
+        "bcom (hons)"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Computer Applications",
+      "aliases": [
+        "b.c.a",
+        "b.c.a.",
+        "bachelor in computer applications",
+        "bachelor of computer application",
+        "bachelor of computer applications",
+        "bachelors of computer applications",
+        "bca"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Computer Science",
+      "aliases": [
+        "b.c.s",
+        "b.c.s.",
+        "b.comp.sc",
+        "bachelor of computer science",
+        "bcs"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Design",
+      "aliases": [
+        "b. des",
+        "b.des",
+        "bachelor of design",
+        "bdes"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Education",
+      "aliases": [
+        "b. ed",
+        "b.ed",
+        "b.ed.",
+        "bachelor of education"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Engineering",
+      "aliases": [
+        "b. e.",
+        "b.e",
+        "b.e (hons)",
+        "b.e.",
+        "b.eng",
+        "b.eng.",
+        "bachelor in engineering",
+        "bachelor of engineering",
+        "bachelors in engineering",
+        "beng"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Fine Arts",
+      "aliases": [
+        "b.f.a",
+        "b.f.a.",
+        "bachelor of fine arts",
+        "bfa"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Information Technology",
+      "aliases": [
+        "b.i.t",
+        "b.i.t.",
+        "b.it",
+        "bachelor of information technology",
+        "binftech"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Laws",
+      "aliases": [
+        "b.a. ll.b",
+        "ba llb",
+        "bachelor of laws",
+        "ll.b",
+        "ll.b.",
+        "llb"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Management Studies",
+      "aliases": [
+        "b.m.s",
+        "bachelor of management studies",
+        "bms"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Mathematics",
+      "aliases": [
+        "b.math",
+        "bachelor of mathematics",
+        "bmath"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Medicine, Bachelor of Surgery",
+      "aliases": [
+        "bachelor of medicine, bachelor of surgery",
+        "m.b.b.s",
+        "m.b.b.s.",
+        "mbbs"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Pharmacy",
+      "aliases": [
+        "b. pharm",
+        "b.pharm",
+        "b.pharma",
+        "bachelor of pharmacy",
+        "bpharm"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Science",
+      "aliases": [
+        "b sc",
+        "b. sc",
+        "b.s",
+        "b.s.",
+        "b.sc",
+        "b.sc (hons)",
+        "b.sc honours",
+        "b.sc.",
+        "bachelor of science",
+        "bachelors of science",
+        "bs",
+        "bsc",
+        "bsc (hons)"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Science in Computer Science",
+      "aliases": [
+        "b.s. in computer science",
+        "b.sc (cs)",
+        "b.sc computer science",
+        "b.sc cs",
+        "b.sc. computer science",
+        "bachelor of science in computer science",
+        "bs computer science",
+        "bs in computer science",
+        "bsc computer science",
+        "bsc cs",
+        "bscs"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Science in Engineering",
+      "aliases": [
+        "b.s.e",
+        "b.s.e.",
+        "bachelor of science in engineering",
+        "bse"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Science in Information Technology",
+      "aliases": [
+        "b.sc (it)",
+        "b.sc it",
+        "b.sc. it",
+        "bachelor of science in information technology",
+        "bs in information technology",
+        "bsc it",
+        "bscit"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Statistics",
+      "aliases": [
+        "b. stat",
+        "b.stat",
+        "bachelor of statistics",
+        "bstat"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Technology",
+      "aliases": [
+        "b tech",
+        "b-tech",
+        "b. tech",
+        "b.tech",
+        "b.tech (hons)",
+        "b.tech honours",
+        "b.tech.",
+        "bachelor in technology",
+        "bachelor of technology",
+        "bachelors in technology",
+        "btech"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor of Vocation",
+      "aliases": [
+        "b. voc",
+        "b.voc",
+        "bachelor of vocation",
+        "bvoc"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Bachelor's Degree",
+      "aliases": [
+        "4-year degree",
+        "bachelor",
+        "bachelor degree",
+        "bachelor's",
+        "bachelor's degree",
+        "bachelors",
+        "bachelors degree",
+        "four-year degree",
+        "graduation",
+        "ug degree",
+        "undergraduate",
+        "undergraduate degree"
+      ],
+      "level": "bachelor"
+    },
+    {
+      "canonical": "Diploma",
+      "aliases": [
+        "diploma",
+        "diploma course",
+        "diploma holder"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Diploma in Engineering",
+      "aliases": [
+        "diploma (engineering)",
+        "diploma in computer engineering",
+        "diploma in computer science",
+        "diploma in electronics",
+        "diploma in engineering",
+        "diploma in information technology",
+        "diploma in mechanical engineering",
+        "engineering diploma",
+        "polytechnic",
+        "polytechnic diploma"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Doctor of Business Administration",
+      "aliases": [
+        "d.b.a",
+        "d.b.a.",
+        "dba (degree)",
+        "doctor of business administration"
+      ],
+      "level": "doctorate"
+    },
+    {
+      "canonical": "Doctor of Engineering",
+      "aliases": [
+        "d.eng",
+        "d.eng.",
+        "deng",
+        "doctor of engineering",
+        "eng.d"
+      ],
+      "level": "doctorate"
+    },
+    {
+      "canonical": "Doctor of Medicine",
+      "aliases": [
+        "doctor of medicine",
+        "m.d",
+        "m.d.",
+        "md"
+      ],
+      "level": "doctorate"
+    },
+    {
+      "canonical": "Doctor of Philosophy",
+      "aliases": [
+        "d.phil",
+        "d.phil.",
+        "doctor of philosophy",
+        "doctoral",
+        "doctoral degree",
+        "doctorate",
+        "doctorate degree",
+        "dphil",
+        "ph. d",
+        "ph. d.",
+        "ph.d",
+        "ph.d.",
+        "phd"
+      ],
+      "level": "doctorate"
+    },
+    {
+      "canonical": "Doctor of Science",
+      "aliases": [
+        "d.sc",
+        "d.sc.",
+        "doctor of science",
+        "dsc",
+        "sc.d",
+        "sc.d."
+      ],
+      "level": "doctorate"
+    },
+    {
+      "canonical": "Executive MBA",
+      "aliases": [
+        "emba",
+        "epgp",
+        "executive master of business administration",
+        "executive mba",
+        "pgpx"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "High School Diploma",
+      "aliases": [
+        "ged",
+        "high school diploma",
+        "high school diploma (us)",
+        "secondary school diploma"
+      ],
+      "level": "higher_secondary"
+    },
+    {
+      "canonical": "Higher Secondary Certificate (Class XII)",
+      "aliases": [
+        "+2",
+        "10+2",
+        "12th",
+        "12th class",
+        "12th grade",
+        "12th standard",
+        "aissce",
+        "cbse class 12",
+        "cbse class xii",
+        "class 12",
+        "class 12th",
+        "class xii",
+        "grade 12",
+        "higher secondary",
+        "higher secondary certificate",
+        "higher secondary certificate (class xii)",
+        "higher secondary education",
+        "hsc",
+        "intermediate",
+        "isc",
+        "isc class 12",
+        "isc class xii",
+        "plus two",
+        "pre-university",
+        "pre-university course",
+        "pu college",
+        "puc",
+        "senior school certificate",
+        "senior secondary",
+        "senior secondary (xii)",
+        "std xii",
+        "twelfth",
+        "xii std",
+        "xiith"
+      ],
+      "level": "higher_secondary"
+    },
+    {
+      "canonical": "Integrated Dual Degree (B.Tech + M.Tech)",
+      "aliases": [
+        "b.tech + m.tech",
+        "b.tech-m.tech dual degree",
+        "btech + mtech",
+        "dual degree",
+        "dual degree (b.tech + m.tech)",
+        "idd",
+        "integrated b.tech and m.tech",
+        "integrated dual degree",
+        "integrated dual degree (b.tech + m.tech)",
+        "integrated m.tech"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Integrated Master of Science",
+      "aliases": [
+        "5-year integrated m.sc",
+        "int. m.sc",
+        "integrated m.sc",
+        "integrated m.sc.",
+        "integrated master of science",
+        "integrated ms",
+        "integrated msc"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Integrated Master of Technology",
+      "aliases": [
+        "5-year integrated m.tech",
+        "int. m.tech",
+        "integrated master of technology",
+        "integrated mtech"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "International Baccalaureate Diploma",
+      "aliases": [
+        "ib diploma",
+        "ibdp",
+        "international baccalaureate",
+        "international baccalaureate diploma"
+      ],
+      "level": "higher_secondary"
+    },
+    {
+      "canonical": "ITI Certificate",
+      "aliases": [
+        "industrial training institute",
+        "iti",
+        "iti certificate",
+        "iti diploma"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Master of Architecture",
+      "aliases": [
+        "m. arch",
+        "m.arch",
+        "march (architecture)",
+        "master of architecture"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Arts",
+      "aliases": [
+        "m.a",
+        "m.a.",
+        "ma",
+        "master of arts",
+        "masters of arts"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Business Administration",
+      "aliases": [
+        "m.b.a",
+        "m.b.a.",
+        "master in business administration",
+        "master of business administration",
+        "masters of business administration",
+        "mba"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Commerce",
+      "aliases": [
+        "m com",
+        "m. com",
+        "m.com",
+        "m.com.",
+        "master of commerce",
+        "mcom"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Computer Applications",
+      "aliases": [
+        "m.c.a",
+        "m.c.a.",
+        "master in computer applications",
+        "master of computer application",
+        "master of computer applications",
+        "masters of computer applications",
+        "mca"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Design",
+      "aliases": [
+        "m. des",
+        "m.des",
+        "master of design",
+        "mdes"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Education",
+      "aliases": [
+        "m. ed",
+        "m.ed",
+        "m.ed.",
+        "master of education"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Engineering",
+      "aliases": [
+        "m. e.",
+        "m.e",
+        "m.e.",
+        "m.eng",
+        "m.eng.",
+        "master in engineering",
+        "master of engineering",
+        "masters in engineering",
+        "meng"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Finance",
+      "aliases": [
+        "m.fin",
+        "master of finance",
+        "mfin",
+        "ms in finance",
+        "msc finance"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Information Systems",
+      "aliases": [
+        "master of information systems",
+        "master of management information systems",
+        "mis (degree)",
+        "ms in information systems",
+        "msis"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Laws",
+      "aliases": [
+        "ll.m",
+        "ll.m.",
+        "llm",
+        "master of laws"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Mathematics",
+      "aliases": [
+        "m.math",
+        "master of mathematics",
+        "mmath"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Pharmacy",
+      "aliases": [
+        "m. pharm",
+        "m.pharm",
+        "master of pharmacy",
+        "mpharm"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Philosophy",
+      "aliases": [
+        "m. phil",
+        "m.phil",
+        "m.phil.",
+        "master of philosophy",
+        "mphil"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science",
+      "aliases": [
+        "m sc",
+        "m. sc",
+        "m.s",
+        "m.s.",
+        "m.sc",
+        "m.sc.",
+        "master of science",
+        "masters of science",
+        "ms",
+        "msc",
+        "s.m."
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science by Research",
+      "aliases": [
+        "m.s. (research)",
+        "m.s. by research",
+        "master of science by research",
+        "mres",
+        "ms (research)",
+        "ms by research",
+        "ms research"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science in Business Analytics",
+      "aliases": [
+        "master of business analytics",
+        "master of science in business analytics",
+        "mban",
+        "ms in business analytics",
+        "msba",
+        "msc business analytics"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science in Computer Science",
+      "aliases": [
+        "m.s. in computer science",
+        "m.sc (cs)",
+        "m.sc computer science",
+        "m.sc. computer science",
+        "master of science in computer science",
+        "ms computer science",
+        "ms cs",
+        "ms in computer science",
+        "msc computer science",
+        "mscs"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science in Data Science",
+      "aliases": [
+        "m.sc data science",
+        "m.sc. data science",
+        "master of data science",
+        "master of science in data science",
+        "mds",
+        "ms data science",
+        "ms in data science",
+        "msc data science",
+        "msds"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Science in Information Technology",
+      "aliases": [
+        "m.sc (it)",
+        "m.sc it",
+        "m.sc. it",
+        "master of science in information technology",
+        "ms in information technology",
+        "msc it",
+        "mscit"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Statistics",
+      "aliases": [
+        "m. stat",
+        "m.stat",
+        "master of statistics",
+        "mstat"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master of Technology",
+      "aliases": [
+        "m tech",
+        "m-tech",
+        "m. tech",
+        "m.tech",
+        "m.tech.",
+        "master in technology",
+        "master of technology",
+        "masters in technology",
+        "mtech"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Master's Degree",
+      "aliases": [
+        "graduate degree",
+        "master",
+        "master degree",
+        "master's",
+        "master's degree",
+        "masters",
+        "masters degree",
+        "pg",
+        "pg degree",
+        "post graduate",
+        "post graduation",
+        "post-graduate",
+        "post-graduation",
+        "postgraduate",
+        "postgraduate degree"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Post Graduate Diploma",
+      "aliases": [
+        "pg dip",
+        "pg diploma",
+        "pgd",
+        "pgdip",
+        "post graduate diploma",
+        "post-graduate diploma",
+        "postgraduate diploma"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Post Graduate Diploma in Computer Applications",
+      "aliases": [
+        "pg diploma in computer applications",
+        "pgdca",
+        "post graduate diploma in computer applications"
+      ],
+      "level": "diploma"
+    },
+    {
+      "canonical": "Post Graduate Diploma in Management",
+      "aliases": [
+        "pgdba",
+        "pgdbm",
+        "pgdm",
+        "pgdm (executive)",
+        "pgp",
+        "pgpm",
+        "post graduate diploma in business management",
+        "post graduate diploma in management",
+        "post graduate program in management",
+        "post graduate programme in management",
+        "postgraduate diploma in management"
+      ],
+      "level": "master"
+    },
+    {
+      "canonical": "Secondary School Certificate (Class X)",
+      "aliases": [
+        "10th",
+        "10th class",
+        "10th grade",
+        "10th standard",
+        "aisse",
+        "cbse class 10",
+        "cbse class x",
+        "class 10",
+        "class 10th",
+        "class x",
+        "grade 10",
+        "high school (class x)",
+        "icse",
+        "icse class 10",
+        "icse class x",
+        "matric",
+        "matriculation",
+        "secondary (x)",
+        "secondary education",
+        "secondary school",
+        "secondary school certificate",
+        "secondary school certificate (class x)",
+        "ssc",
+        "sslc",
+        "std x",
+        "tenth",
+        "x std",
+        "xth"
+      ],
+      "level": "secondary"
+    }
+  ]
+}

@@ -1,0 +1,1338 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "phrase": "ability to",
+      "severity": "low",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "able to",
+      "severity": "low",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "achieved",
+      "severity": "low",
+      "replacements": [
+        "exceeded",
+        "attained",
+        "delivered",
+        "surpassed"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "acted as",
+      "severity": "low",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "aimed to",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "assigned to",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "assisted",
+      "severity": "high",
+      "replacements": [
+        "supported",
+        "facilitated",
+        "co-led",
+        "contributed",
+        "collaborated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "assisted in",
+      "severity": "high",
+      "replacements": [
+        "supported",
+        "facilitated",
+        "co-led",
+        "contributed",
+        "collaborated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "assisted with",
+      "severity": "high",
+      "replacements": [
+        "supported",
+        "facilitated",
+        "co-led",
+        "contributed",
+        "collaborated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "assisting",
+      "severity": "medium",
+      "replacements": [
+        "supported",
+        "facilitated",
+        "co-led",
+        "contributed",
+        "collaborated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "attempted to",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "attended",
+      "severity": "low",
+      "replacements": [
+        "presented",
+        "contributed",
+        "represented"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "basic knowledge of",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "capable of",
+      "severity": "low",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "carried out",
+      "severity": "medium",
+      "replacements": [
+        "executed",
+        "conducted",
+        "performed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "charged with",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "contributed",
+      "severity": "low",
+      "replacements": [
+        "built",
+        "delivered",
+        "co-developed",
+        "implemented"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "contributed to",
+      "severity": "low",
+      "replacements": [
+        "built",
+        "delivered",
+        "co-developed",
+        "implemented"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "created",
+      "severity": "low",
+      "replacements": [
+        "built",
+        "designed",
+        "launched",
+        "authored"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "day-to-day tasks",
+      "severity": "medium",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "dealt with",
+      "severity": "medium",
+      "replacements": [
+        "resolved",
+        "negotiated",
+        "addressed",
+        "mediated"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "developed",
+      "severity": "low",
+      "replacements": [
+        "built",
+        "engineered",
+        "architected",
+        "designed"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "did",
+      "severity": "medium",
+      "replacements": [
+        "executed",
+        "created",
+        "produced",
+        "achieved",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "duties include",
+      "severity": "high",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "duties included",
+      "severity": "high",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "engaged in",
+      "severity": "medium",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "ensured",
+      "severity": "low",
+      "replacements": [
+        "verified",
+        "validated",
+        "enforced",
+        "monitored"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "entrusted with",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "exposed to",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "exposure to",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "familiar with",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "familiarity with",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "focused on",
+      "severity": "low",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "functioned as",
+      "severity": "low",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "gained experience in",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "got",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "obtained",
+        "earned",
+        "secured"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "got to",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "had the opportunity to",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "had to",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "handled",
+      "severity": "medium",
+      "replacements": [
+        "managed",
+        "processed",
+        "resolved",
+        "administered",
+        "directed"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "helped",
+      "severity": "high",
+      "replacements": [
+        "coached",
+        "clarified",
+        "resolved",
+        "enabled",
+        "facilitated"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "helped in",
+      "severity": "high",
+      "replacements": [
+        "coached",
+        "clarified",
+        "resolved",
+        "enabled",
+        "facilitated"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "helped to",
+      "severity": "high",
+      "replacements": [
+        "coached",
+        "clarified",
+        "resolved",
+        "enabled",
+        "facilitated"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "helped with",
+      "severity": "high",
+      "replacements": [
+        "coached",
+        "clarified",
+        "resolved",
+        "enabled",
+        "facilitated"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "helping",
+      "severity": "medium",
+      "replacements": [
+        "coached",
+        "clarified",
+        "resolved",
+        "enabled",
+        "facilitated"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "implemented",
+      "severity": "low",
+      "replacements": [
+        "deployed",
+        "built",
+        "launched",
+        "integrated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "improved",
+      "severity": "low",
+      "replacements": [
+        "increased",
+        "reduced",
+        "accelerated",
+        "optimized"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "in charge of",
+      "severity": "high",
+      "replacements": [
+        "directed",
+        "headed",
+        "managed",
+        "oversaw"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "involved in",
+      "severity": "high",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "job duties",
+      "severity": "high",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "job involved",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "knowledge of",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "learned",
+      "severity": "low",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "learned about",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "learnt about",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "led",
+      "severity": "low",
+      "replacements": [
+        "directed",
+        "headed",
+        "spearheaded",
+        "chaired"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "looked after",
+      "severity": "medium",
+      "replacements": [
+        "managed",
+        "maintained",
+        "administered"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "made",
+      "severity": "medium",
+      "replacements": [
+        "executed",
+        "created",
+        "produced",
+        "achieved",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "maintained",
+      "severity": "low",
+      "replacements": [
+        "operated",
+        "updated",
+        "stabilized",
+        "upgraded"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "managed",
+      "severity": "low",
+      "replacements": [
+        "directed",
+        "led",
+        "supervised",
+        "headed"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "my duties",
+      "severity": "high",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "my role was",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "other duties as assigned",
+      "severity": "high",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "oversaw",
+      "severity": "low",
+      "replacements": [
+        "directed",
+        "supervised",
+        "led"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "part of a team",
+      "severity": "medium",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "part of the team",
+      "severity": "medium",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "participated",
+      "severity": "medium",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "participated in",
+      "severity": "high",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "planned",
+      "severity": "low",
+      "replacements": [
+        "scheduled",
+        "organized",
+        "coordinated",
+        "prioritized"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "provided",
+      "severity": "low",
+      "replacements": [
+        "delivered",
+        "supplied",
+        "produced",
+        "presented"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "put",
+      "severity": "medium",
+      "replacements": [
+        "executed",
+        "created",
+        "produced",
+        "achieved",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "resolved",
+      "severity": "low",
+      "replacements": [
+        "debugged",
+        "fixed",
+        "eliminated",
+        "remediated"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "responsibilities include",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "responsibilities included",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "responsible for",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "responsible to",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "role included",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "role involved",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "served as",
+      "severity": "low",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "shadowed",
+      "severity": "low",
+      "replacements": [
+        "supported",
+        "collaborated",
+        "contributed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "strove to",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "supported",
+      "severity": "low",
+      "replacements": [
+        "enabled",
+        "facilitated",
+        "maintained",
+        "resolved"
+      ],
+      "weak_unless_metric": true,
+      "note": "Acceptable when the bullet carries a metric or scope (team size, budget, volume); otherwise use a more specific verb."
+    },
+    {
+      "phrase": "tasked with",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "took care of",
+      "severity": "medium",
+      "replacements": [
+        "managed",
+        "maintained",
+        "administered"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "took on",
+      "severity": "low",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "took part in",
+      "severity": "high",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "tried to",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "used",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "leveraged",
+        "deployed",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "Lead with the outcome and name the tool in a 'using X' clause."
+    },
+    {
+      "phrase": "utilised",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "leveraged",
+        "deployed",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "utilized",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "leveraged",
+        "deployed",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "various tasks",
+      "severity": "medium",
+      "replacements": [
+        "trained",
+        "processed",
+        "resolved",
+        "delivered",
+        "executed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Name the specific action and its result instead."
+    },
+    {
+      "phrase": "was able to",
+      "severity": "medium",
+      "replacements": [
+        "achieved",
+        "delivered",
+        "completed"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "was asked to",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was assigned",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was given",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was involved in",
+      "severity": "high",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was part of",
+      "severity": "high",
+      "replacements": [
+        "contributed",
+        "collaborated",
+        "co-organized",
+        "presented",
+        "represented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was required to",
+      "severity": "medium",
+      "replacements": [
+        "led",
+        "delivered",
+        "earned"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was responsible for",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "managed",
+        "directed",
+        "oversaw",
+        "owned",
+        "coordinated",
+        "supervised"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "was tasked with",
+      "severity": "high",
+      "replacements": [
+        "led",
+        "delivered",
+        "executed",
+        "completed"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "went",
+      "severity": "medium",
+      "replacements": [
+        "executed",
+        "created",
+        "produced",
+        "achieved",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "work included",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked",
+      "severity": "medium",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked as",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "Drop the phrase and start with the action verb."
+    },
+    {
+      "phrase": "worked closely with",
+      "severity": "medium",
+      "replacements": [
+        "collaborated",
+        "partnered",
+        "coordinated"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked for",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked in",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked on",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked under",
+      "severity": "medium",
+      "replacements": [
+        "collaborated",
+        "partnered",
+        "coordinated"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "worked with",
+      "severity": "high",
+      "replacements": [
+        "collaborated",
+        "partnered",
+        "coordinated"
+      ],
+      "weak_unless_metric": false
+    },
+    {
+      "phrase": "working knowledge of",
+      "severity": "medium",
+      "replacements": [
+        "applied",
+        "built",
+        "implemented"
+      ],
+      "weak_unless_metric": false,
+      "note": "State what was achieved, not what was attempted or learned."
+    },
+    {
+      "phrase": "working on",
+      "severity": "high",
+      "replacements": [
+        "developed",
+        "built",
+        "engineered",
+        "produced",
+        "implemented"
+      ],
+      "weak_unless_metric": false
+    }
+  ]
+}

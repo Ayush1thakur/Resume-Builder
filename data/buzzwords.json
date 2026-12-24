@@ -1,0 +1,1675 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "phrase": "110%",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a bit",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "a bunch of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a couple of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a few",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a great deal of",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "a handful of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a host of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a lot of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a majority of",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "a number of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a range of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a variety of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a wide range of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "a wide variety of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "above and beyond",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "absolutely",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "accomplished professional",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "action-oriented",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "actively",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "actually",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "adaptable",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "additionally",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "ambitious",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "among others",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "ample",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "an array of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "and many more",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "and more",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "and so forth",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "and so on",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "and the like",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "as needed",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "as required",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "as well as",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "aspiring",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "at the end of the day",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "basically",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "best of breed",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "best practices guru",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "best-in-class",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "big",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "big-picture thinker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "bleeding-edge",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "boil the ocean",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "bottom-line",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "bring to the table",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "can-do attitude",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "challenging environment",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "challenging role",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "change agent",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "circle back",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "closely",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "considerable",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "considerably",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "consistently",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "constantly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "continuously",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "contribute to the growth of the organization",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "core competencies",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "countless",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "creative",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "critical thinker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "customer-centric",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "customer-focused",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "cutting-edge",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "day-to-day",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "dedicated",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "deep dive",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "definitely",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "dependable",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "detail-driven",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "detail-oriented",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "different",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "diligent",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "diligently",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "directly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "disruptive",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "diverse",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "dramatically",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "drastically",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "driven",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "due to the fact that",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "dynamic",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "dynamic individual",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "dynamic professional",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "eager to learn",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "effectively",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "efficiently",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "energetic",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "enhance my skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "enthusiastic",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "essentially",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "esteemed organization",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "etc",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "evangelist",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "excellent",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "excellent communication skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "excellent interpersonal skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "excellent leadership skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "excellent team player",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "exceptional",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "exceptional organizational skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "experienced",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "expert",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "extensive",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "extensive experience",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "extremely",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "fast learner",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "fast-paced environment",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "flexible",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "for the purpose of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "forward-thinking",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "frequently",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "fresher seeking",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "from time to time",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "furthermore",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "game changer",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "game-changing",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "generally",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "give 110%",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "go above and beyond",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "go the extra mile",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "go-getter",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "go-to person",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "goal-driven",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "goal-oriented",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "good communication skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "greatly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "growth-oriented organization",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "guru",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "hard work",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "hard worker",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "hard-working",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "hardworking",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "high-volume",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "highly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "highly experienced",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "highly motivated",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "highly skilled",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "hit the ground running",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "holistic",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "honest",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "honestly",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "huge",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "i hereby declare",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "immensely",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "impactful",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "in an effort to",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "in order to",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "in terms of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "in the process of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "innovative",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "innovative thinker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "it should be noted that",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "jack of all trades",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "just",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "keen to learn",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "kind of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "large",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "large number of",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "large-scale",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "leading-edge",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "leverage my",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "literally",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "looking for an opportunity to",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "lots of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "low-hanging fruit",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "mainly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "major",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "many",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "massively",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "meticulous",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "minor",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "miscellaneous",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "mission-critical",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "moreover",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "most of",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "mostly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "motivated individual",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "motivated professional",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "move the needle",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "multiple",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "multitasker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "myriad",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "natural leader",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "needless to say",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "next-level",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "ninja",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "numerous",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "numerous times",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "obviously",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "occasionally",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "often",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "on a daily basis",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "on a regular basis",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "organizational",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "out-of-the-box thinker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "outside the box",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "outstanding",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "pain points",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "paradigm shift",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "passion for technology",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "passionate",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "passionate about",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "people person",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "perfectionist",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "periodically",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "personally",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "plenty of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "positive attitude",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "primarily",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "proactive",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "proactively",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "problem solver",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "proficient",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "proven ability",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "proven track record",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "punctual",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "quick learner",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "quite",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "really",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "references available upon request",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "regularly",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "reliable",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "reputed organization",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "resourceful",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "responsible",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "results-driven",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "results-focused",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "results-oriented",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "revolutionary",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "rigorously",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "robust",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "rockstar",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "salary negotiable",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "seamless",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "seamlessly",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "seasoned",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "seeking a challenging position",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "seeking a position",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "self-driven",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "self-motivated",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "self-starter",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "several",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "significant",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "significantly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "simply",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "sincere",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "single-handedly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "sizable",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "skilled",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "small",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "smart worker",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "so as to",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "so forth",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "so on",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "solely",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "solution-oriented",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "solutions-oriented",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "some",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "some of",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "sometimes",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "sort of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "specialized",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "state-of-the-art",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "strategic",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "strategic thinker",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "strong analytical skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "strong communicator",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "strong interpersonal skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "strong problem-solving skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "strong work ethic",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "stuff",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "substantial",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "substantially",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "successfully",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "superstar",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "synergies",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "synergize",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "synergy",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "take it to the next level",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "talented",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "team player",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "tech-savvy",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "things",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "think big",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "think outside the box",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "thinking outside the box",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "thoroughly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "thought leader",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "thought leadership",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "time to time",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "to obtain a position",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "to secure a position",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "to the best of my knowledge",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "to work in a challenging environment",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "tons of",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "totally",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "touch base",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "track record",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "tremendously",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "truly",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "typically",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "usually",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "utilize my knowledge",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "utilize my skills",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "value add",
+      "category": "cliche",
+      "severity": "high"
+    },
+    {
+      "phrase": "value proposition",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "value-added",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "various",
+      "category": "vague_quantifier",
+      "severity": "medium"
+    },
+    {
+      "phrase": "vast",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "vastly",
+      "category": "filler",
+      "severity": "low"
+    },
+    {
+      "phrase": "versatile",
+      "category": "cliche",
+      "severity": "low"
+    },
+    {
+      "phrase": "very",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "virtually",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "visionary",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "wealth of experience",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "wear many hats",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "when needed",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "when required",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "where necessary",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "wide-ranging",
+      "category": "vague_quantifier",
+      "severity": "low"
+    },
+    {
+      "phrase": "willing to learn",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "win-win",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "with regard to",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "with respect to",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "with the help of",
+      "category": "filler",
+      "severity": "medium"
+    },
+    {
+      "phrase": "wizard",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "works well in a team",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "works well independently",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "works well under pressure",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "world-changing",
+      "category": "cliche",
+      "severity": "medium"
+    },
+    {
+      "phrase": "world-class",
+      "category": "cliche",
+      "severity": "medium"
+    }
+  ]
+}

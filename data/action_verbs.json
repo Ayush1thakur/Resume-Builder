@@ -1,0 +1,4189 @@
+{
+  "version": 1,
+  "categories": {
+    "leadership": [
+      "administered",
+      "aligned",
+      "appointed",
+      "approved",
+      "assigned",
+      "authorized",
+      "chaired",
+      "championed",
+      "commanded",
+      "contracted",
+      "controlled",
+      "convened",
+      "coordinated",
+      "cultivated",
+      "delegated",
+      "directed",
+      "empowered",
+      "enabled",
+      "endorsed",
+      "enforced",
+      "executed",
+      "fostered",
+      "galvanized",
+      "governed",
+      "guided",
+      "headed",
+      "hired",
+      "inspired",
+      "led",
+      "managed",
+      "mobilized",
+      "motivated",
+      "onboarded",
+      "orchestrated",
+      "oversaw",
+      "owned",
+      "planned",
+      "presided",
+      "prioritized",
+      "rallied",
+      "ran",
+      "recommended",
+      "recruited",
+      "regulated",
+      "shaped",
+      "spearheaded",
+      "sponsored",
+      "staffed",
+      "steered",
+      "supervised",
+      "sustained",
+      "unified",
+      "united"
+    ],
+    "technical": [
+      "abstracted",
+      "aggregated",
+      "applied",
+      "architected",
+      "assembled",
+      "automated",
+      "backfilled",
+      "backported",
+      "benchmarked",
+      "bootstrapped",
+      "built",
+      "cached",
+      "cleaned",
+      "cleansed",
+      "clustered",
+      "coded",
+      "committed",
+      "compiled",
+      "compressed",
+      "computed",
+      "configured",
+      "containerized",
+      "crawled",
+      "debugged",
+      "decomposed",
+      "decoupled",
+      "deduplicated",
+      "denormalized",
+      "deployed",
+      "deprecated",
+      "deserialized",
+      "detected",
+      "developed",
+      "devised",
+      "diagnosed",
+      "distilled",
+      "dockerized",
+      "embedded",
+      "emulated",
+      "encapsulated",
+      "encrypted",
+      "engineered",
+      "equalized",
+      "extended",
+      "fabricated",
+      "fine-tuned",
+      "fixed",
+      "forked",
+      "hardened",
+      "hosted",
+      "implemented",
+      "imputed",
+      "indexed",
+      "ingested",
+      "installed",
+      "instrumented",
+      "integrated",
+      "interfaced",
+      "labeled",
+      "linted",
+      "load-tested",
+      "logged",
+      "maintained",
+      "merged",
+      "migrated",
+      "mocked",
+      "modified",
+      "modularized",
+      "monitored",
+      "normalized",
+      "open-sourced",
+      "operated",
+      "optimized",
+      "orchestrated",
+      "parallelized",
+      "parsed",
+      "partitioned",
+      "patched",
+      "pinpointed",
+      "ported",
+      "preprocessed",
+      "profiled",
+      "programmed",
+      "prototyped",
+      "provisioned",
+      "quantized",
+      "queried",
+      "rearchitected",
+      "rebased",
+      "reconfigured",
+      "reengineered",
+      "refactored",
+      "released",
+      "remodeled",
+      "rendered",
+      "repaired",
+      "replicated",
+      "retrofitted",
+      "reverse-engineered",
+      "rewrote",
+      "sandboxed",
+      "scaled",
+      "scanned",
+      "scraped",
+      "scripted",
+      "secured",
+      "serialized",
+      "sharded",
+      "shipped",
+      "simulated",
+      "solved",
+      "streamed",
+      "synced",
+      "systematized",
+      "systemized",
+      "templatized",
+      "tested",
+      "throttled",
+      "tokenized",
+      "trained",
+      "transpiled",
+      "triaged",
+      "troubleshot",
+      "tuned",
+      "unit-tested",
+      "updated",
+      "upgraded",
+      "validated",
+      "vectorized",
+      "versioned",
+      "virtualized",
+      "wired",
+      "wrangled"
+    ],
+    "analysis": [
+      "aggregated",
+      "analyzed",
+      "assessed",
+      "audited",
+      "backtested",
+      "benchmarked",
+      "calculated",
+      "clarified",
+      "classified",
+      "collected",
+      "compared",
+      "compiled",
+      "correlated",
+      "critiqued",
+      "cross-referenced",
+      "deduced",
+      "detected",
+      "diagnosed",
+      "discovered",
+      "dissected",
+      "estimated",
+      "evaluated",
+      "examined",
+      "experimented",
+      "explored",
+      "extracted",
+      "forecasted",
+      "gauged",
+      "hypothesized",
+      "identified",
+      "inferred",
+      "inspected",
+      "interpreted",
+      "interviewed",
+      "investigated",
+      "mapped",
+      "measured",
+      "mined",
+      "modeled",
+      "observed",
+      "pinpointed",
+      "predicted",
+      "probed",
+      "profiled",
+      "proved",
+      "qualified",
+      "quantified",
+      "queried",
+      "reported",
+      "researched",
+      "reviewed",
+      "sampled",
+      "scrutinized",
+      "segmented",
+      "simulated",
+      "studied",
+      "summarized",
+      "surveyed",
+      "synthesized",
+      "tabulated",
+      "tested",
+      "traced",
+      "tracked",
+      "triangulated",
+      "uncovered",
+      "validated",
+      "verified",
+      "vetted",
+      "visualized"
+    ],
+    "communication": [
+      "addressed",
+      "advocated",
+      "announced",
+      "arbitrated",
+      "articulated",
+      "authored",
+      "briefed",
+      "campaigned",
+      "clarified",
+      "co-authored",
+      "communicated",
+      "composed",
+      "consulted",
+      "conveyed",
+      "convinced",
+      "corresponded",
+      "debated",
+      "defined",
+      "demoed",
+      "discussed",
+      "documented",
+      "drafted",
+      "edited",
+      "enlisted",
+      "evangelized",
+      "explained",
+      "formulated",
+      "illustrated",
+      "influenced",
+      "informed",
+      "interpreted",
+      "lectured",
+      "liaised",
+      "lobbied",
+      "mediated",
+      "moderated",
+      "narrated",
+      "negotiated",
+      "notified",
+      "outlined",
+      "persuaded",
+      "pitched",
+      "presented",
+      "promoted",
+      "proofread",
+      "proposed",
+      "publicized",
+      "published",
+      "reconciled",
+      "relayed",
+      "reported",
+      "represented",
+      "responded",
+      "specified",
+      "spoke",
+      "summarized",
+      "translated",
+      "wrote"
+    ],
+    "creative": [
+      "acted",
+      "animated",
+      "brainstormed",
+      "branded",
+      "composed",
+      "conceived",
+      "conceptualized",
+      "crafted",
+      "created",
+      "curated",
+      "customized",
+      "designed",
+      "devised",
+      "drew",
+      "envisioned",
+      "fashioned",
+      "filmed",
+      "ideated",
+      "illustrated",
+      "imagined",
+      "innovated",
+      "invented",
+      "modeled",
+      "originated",
+      "performed",
+      "photographed",
+      "pioneered",
+      "produced",
+      "prototyped",
+      "redesigned",
+      "reimagined",
+      "revamped",
+      "shaped",
+      "sketched",
+      "storyboarded",
+      "strategized",
+      "structured",
+      "styled",
+      "visualized",
+      "wireframed",
+      "wrote"
+    ],
+    "achievement": [
+      "accomplished",
+      "achieved",
+      "attained",
+      "awarded",
+      "beat",
+      "captured",
+      "cleared",
+      "clinched",
+      "closed",
+      "completed",
+      "cracked",
+      "delivered",
+      "demonstrated",
+      "doubled",
+      "drove",
+      "earned",
+      "eclipsed",
+      "exceeded",
+      "excelled",
+      "gained",
+      "graduated",
+      "halved",
+      "landed",
+      "mastered",
+      "outpaced",
+      "outperformed",
+      "overcame",
+      "placed",
+      "quadrupled",
+      "qualified",
+      "ranked",
+      "reached",
+      "realized",
+      "resolved",
+      "scored",
+      "secured",
+      "shattered",
+      "showcased",
+      "succeeded",
+      "surpassed",
+      "targeted",
+      "topped",
+      "tripled",
+      "won",
+      "yielded"
+    ],
+    "improvement": [
+      "accelerated",
+      "adapted",
+      "advanced",
+      "amplified",
+      "augmented",
+      "automated",
+      "boosted",
+      "centralized",
+      "compressed",
+      "conserved",
+      "consolidated",
+      "converted",
+      "corrected",
+      "curbed",
+      "cut",
+      "decluttered",
+      "decreased",
+      "deduplicated",
+      "eased",
+      "elevated",
+      "eliminated",
+      "enhanced",
+      "enriched",
+      "expanded",
+      "expedited",
+      "fixed",
+      "furthered",
+      "grew",
+      "halved",
+      "hardened",
+      "improved",
+      "increased",
+      "lessened",
+      "leveraged",
+      "lifted",
+      "lowered",
+      "maximized",
+      "merged",
+      "minimized",
+      "mitigated",
+      "modernized",
+      "modified",
+      "optimized",
+      "overhauled",
+      "polished",
+      "propelled",
+      "pruned",
+      "raised",
+      "rationalized",
+      "rebuilt",
+      "recovered",
+      "reduced",
+      "reengineered",
+      "refactored",
+      "refined",
+      "refocused",
+      "rehabilitated",
+      "remediated",
+      "reorganized",
+      "replaced",
+      "resolved",
+      "restored",
+      "restructured",
+      "revamped",
+      "revised",
+      "revitalized",
+      "reworked",
+      "rightsized",
+      "scaled",
+      "sharpened",
+      "shortened",
+      "shrank",
+      "simplified",
+      "slashed",
+      "stabilized",
+      "standardized",
+      "stimulated",
+      "streamlined",
+      "strengthened",
+      "tightened",
+      "transformed",
+      "trimmed",
+      "tuned",
+      "unblocked",
+      "updated",
+      "upgraded",
+      "uplifted"
+    ],
+    "collaboration": [
+      "aligned",
+      "assisted",
+      "bridged",
+      "co-authored",
+      "co-created",
+      "co-designed",
+      "co-developed",
+      "co-founded",
+      "co-led",
+      "co-organized",
+      "collaborated",
+      "connected",
+      "consulted",
+      "contributed",
+      "cooperated",
+      "coordinated",
+      "crowdsourced",
+      "engaged",
+      "enlisted",
+      "facilitated",
+      "integrated",
+      "interfaced",
+      "joined",
+      "liaised",
+      "networked",
+      "paired",
+      "participated",
+      "partnered",
+      "rallied",
+      "represented",
+      "shared",
+      "supported",
+      "synced",
+      "unified",
+      "united",
+      "volunteered"
+    ],
+    "sales_customer": [
+      "acquired",
+      "advised",
+      "advocated",
+      "campaigned",
+      "canvassed",
+      "capitalized",
+      "captured",
+      "closed",
+      "consulted",
+      "converted",
+      "counseled",
+      "cross-sold",
+      "de-escalated",
+      "delivered",
+      "demoed",
+      "earned",
+      "engaged",
+      "escalated",
+      "expanded",
+      "fielded",
+      "gained",
+      "generated",
+      "grew",
+      "informed",
+      "landed",
+      "marketed",
+      "merchandised",
+      "monetized",
+      "negotiated",
+      "nurtured",
+      "onboarded",
+      "penetrated",
+      "pitched",
+      "priced",
+      "procured",
+      "promoted",
+      "prospected",
+      "purchased",
+      "qualified",
+      "quoted",
+      "referred",
+      "renewed",
+      "resolved",
+      "responded",
+      "retained",
+      "satisfied",
+      "secured",
+      "served",
+      "serviced",
+      "sold",
+      "sourced",
+      "supported",
+      "targeted",
+      "troubleshot",
+      "upsold",
+      "won",
+      "yielded"
+    ],
+    "teaching_mentoring": [
+      "adapted",
+      "advised",
+      "assessed",
+      "briefed",
+      "clarified",
+      "coached",
+      "conducted",
+      "counseled",
+      "critiqued",
+      "cultivated",
+      "demonstrated",
+      "developed",
+      "educated",
+      "empowered",
+      "enabled",
+      "encouraged",
+      "equipped",
+      "evaluated",
+      "explained",
+      "facilitated",
+      "familiarized",
+      "graded",
+      "guided",
+      "hosted",
+      "informed",
+      "inspired",
+      "instructed",
+      "lectured",
+      "mentored",
+      "modeled",
+      "moderated",
+      "motivated",
+      "nurtured",
+      "onboarded",
+      "oriented",
+      "presented",
+      "reinforced",
+      "reviewed",
+      "set goals",
+      "simplified",
+      "sponsored",
+      "stimulated",
+      "supervised",
+      "taught",
+      "trained",
+      "tutored",
+      "upskilled"
+    ],
+    "financial": [
+      "allocated",
+      "amortized",
+      "appraised",
+      "audited",
+      "balanced",
+      "billed",
+      "budgeted",
+      "calculated",
+      "capitalized",
+      "computed",
+      "conserved",
+      "cut",
+      "deducted",
+      "depreciated",
+      "disbursed",
+      "economized",
+      "estimated",
+      "financed",
+      "forecasted",
+      "funded",
+      "fundraised",
+      "hedged",
+      "invested",
+      "invoiced",
+      "itemized",
+      "liquidated",
+      "managed",
+      "modeled",
+      "monetized",
+      "negotiated",
+      "netted",
+      "offset",
+      "priced",
+      "procured",
+      "projected",
+      "purchased",
+      "raised",
+      "reconciled",
+      "recouped",
+      "recovered",
+      "reduced",
+      "reimbursed",
+      "reported",
+      "saved",
+      "secured",
+      "tallied",
+      "trimmed",
+      "underwrote",
+      "valued"
+    ],
+    "organisational": [
+      "administered",
+      "archived",
+      "arranged",
+      "blocked",
+      "booked",
+      "cataloged",
+      "catalogued",
+      "categorized",
+      "centralized",
+      "charted",
+      "classified",
+      "collated",
+      "compiled",
+      "consolidated",
+      "coordinated",
+      "dispatched",
+      "distributed",
+      "documented",
+      "ensured",
+      "executed",
+      "expedited",
+      "filed",
+      "finalized",
+      "formatted",
+      "generated",
+      "handled",
+      "indexed",
+      "inspected",
+      "inventoried",
+      "itemized",
+      "labeled",
+      "liaised",
+      "logged",
+      "maintained",
+      "mapped",
+      "monitored",
+      "obtained",
+      "ordered",
+      "organized",
+      "oversaw",
+      "planned",
+      "prepared",
+      "prioritized",
+      "processed",
+      "produced",
+      "provided",
+      "queued",
+      "recorded",
+      "registered",
+      "reserved",
+      "retrieved",
+      "routed",
+      "scheduled",
+      "screened",
+      "sequenced",
+      "sorted",
+      "specified",
+      "standardized",
+      "stocked",
+      "streamlined",
+      "structured",
+      "submitted",
+      "supplied",
+      "systematized",
+      "tabulated",
+      "tagged",
+      "tracked",
+      "transferred",
+      "triaged",
+      "updated",
+      "verified"
+    ],
+    "initiative": [
+      "activated",
+      "began",
+      "bootstrapped",
+      "championed",
+      "charted",
+      "co-founded",
+      "commissioned",
+      "conceived",
+      "created",
+      "debuted",
+      "drove",
+      "effected",
+      "enacted",
+      "envisioned",
+      "established",
+      "forged",
+      "formalized",
+      "formed",
+      "founded",
+      "ideated",
+      "implemented",
+      "inaugurated",
+      "incorporated",
+      "incubated",
+      "initiated",
+      "instigated",
+      "instituted",
+      "introduced",
+      "kicked off",
+      "launched",
+      "mobilized",
+      "navigated",
+      "opened",
+      "originated",
+      "piloted",
+      "pioneered",
+      "proposed",
+      "prototyped",
+      "pursued",
+      "rolled out",
+      "seeded",
+      "set up",
+      "sparked",
+      "spearheaded",
+      "started",
+      "undertook",
+      "unveiled",
+      "ventured",
+      "volunteered"
+    ]
+  },
+  "lemmas": {
+    "abstracted": {
+      "base": "abstract",
+      "present": "abstracts",
+      "gerund": "abstracting"
+    },
+    "accelerated": {
+      "base": "accelerate",
+      "present": "accelerates",
+      "gerund": "accelerating"
+    },
+    "accomplished": {
+      "base": "accomplish",
+      "present": "accomplishes",
+      "gerund": "accomplishing"
+    },
+    "achieved": {
+      "base": "achieve",
+      "present": "achieves",
+      "gerund": "achieving"
+    },
+    "acquired": {
+      "base": "acquire",
+      "present": "acquires",
+      "gerund": "acquiring"
+    },
+    "acted": {
+      "base": "act",
+      "present": "acts",
+      "gerund": "acting"
+    },
+    "activated": {
+      "base": "activate",
+      "present": "activates",
+      "gerund": "activating"
+    },
+    "adapted": {
+      "base": "adapt",
+      "present": "adapts",
+      "gerund": "adapting"
+    },
+    "addressed": {
+      "base": "address",
+      "present": "addresses",
+      "gerund": "addressing"
+    },
+    "administered": {
+      "base": "administer",
+      "present": "administers",
+      "gerund": "administering"
+    },
+    "advanced": {
+      "base": "advance",
+      "present": "advances",
+      "gerund": "advancing"
+    },
+    "advised": {
+      "base": "advise",
+      "present": "advises",
+      "gerund": "advising"
+    },
+    "advocated": {
+      "base": "advocate",
+      "present": "advocates",
+      "gerund": "advocating"
+    },
+    "aggregated": {
+      "base": "aggregate",
+      "present": "aggregates",
+      "gerund": "aggregating"
+    },
+    "aligned": {
+      "base": "align",
+      "present": "aligns",
+      "gerund": "aligning"
+    },
+    "allocated": {
+      "base": "allocate",
+      "present": "allocates",
+      "gerund": "allocating"
+    },
+    "amortized": {
+      "base": "amortize",
+      "present": "amortizes",
+      "gerund": "amortizing"
+    },
+    "amplified": {
+      "base": "amplify",
+      "present": "amplifies",
+      "gerund": "amplifying"
+    },
+    "analyzed": {
+      "base": "analyze",
+      "present": "analyzes",
+      "gerund": "analyzing"
+    },
+    "animated": {
+      "base": "animate",
+      "present": "animates",
+      "gerund": "animating"
+    },
+    "announced": {
+      "base": "announce",
+      "present": "announces",
+      "gerund": "announcing"
+    },
+    "applied": {
+      "base": "apply",
+      "present": "applies",
+      "gerund": "applying"
+    },
+    "appointed": {
+      "base": "appoint",
+      "present": "appoints",
+      "gerund": "appointing"
+    },
+    "appraised": {
+      "base": "appraise",
+      "present": "appraises",
+      "gerund": "appraising"
+    },
+    "approved": {
+      "base": "approve",
+      "present": "approves",
+      "gerund": "approving"
+    },
+    "arbitrated": {
+      "base": "arbitrate",
+      "present": "arbitrates",
+      "gerund": "arbitrating"
+    },
+    "architected": {
+      "base": "architect",
+      "present": "architects",
+      "gerund": "architecting"
+    },
+    "archived": {
+      "base": "archive",
+      "present": "archives",
+      "gerund": "archiving"
+    },
+    "arranged": {
+      "base": "arrange",
+      "present": "arranges",
+      "gerund": "arranging"
+    },
+    "articulated": {
+      "base": "articulate",
+      "present": "articulates",
+      "gerund": "articulating"
+    },
+    "assembled": {
+      "base": "assemble",
+      "present": "assembles",
+      "gerund": "assembling"
+    },
+    "assessed": {
+      "base": "assess",
+      "present": "assesses",
+      "gerund": "assessing"
+    },
+    "assigned": {
+      "base": "assign",
+      "present": "assigns",
+      "gerund": "assigning"
+    },
+    "assisted": {
+      "base": "assist",
+      "present": "assists",
+      "gerund": "assisting"
+    },
+    "attained": {
+      "base": "attain",
+      "present": "attains",
+      "gerund": "attaining"
+    },
+    "audited": {
+      "base": "audit",
+      "present": "audits",
+      "gerund": "auditing"
+    },
+    "augmented": {
+      "base": "augment",
+      "present": "augments",
+      "gerund": "augmenting"
+    },
+    "authored": {
+      "base": "author",
+      "present": "authors",
+      "gerund": "authoring"
+    },
+    "authorized": {
+      "base": "authorize",
+      "present": "authorizes",
+      "gerund": "authorizing"
+    },
+    "automated": {
+      "base": "automate",
+      "present": "automates",
+      "gerund": "automating"
+    },
+    "awarded": {
+      "base": "award",
+      "present": "awards",
+      "gerund": "awarding"
+    },
+    "backfilled": {
+      "base": "backfill",
+      "present": "backfills",
+      "gerund": "backfilling"
+    },
+    "backported": {
+      "base": "backport",
+      "present": "backports",
+      "gerund": "backporting"
+    },
+    "backtested": {
+      "base": "backtest",
+      "present": "backtests",
+      "gerund": "backtesting"
+    },
+    "balanced": {
+      "base": "balance",
+      "present": "balances",
+      "gerund": "balancing"
+    },
+    "beat": {
+      "base": "beat",
+      "present": "beats",
+      "gerund": "beating"
+    },
+    "began": {
+      "base": "begin",
+      "present": "begins",
+      "gerund": "beginning"
+    },
+    "benchmarked": {
+      "base": "benchmark",
+      "present": "benchmarks",
+      "gerund": "benchmarking"
+    },
+    "billed": {
+      "base": "bill",
+      "present": "bills",
+      "gerund": "billing"
+    },
+    "blocked": {
+      "base": "block",
+      "present": "blocks",
+      "gerund": "blocking"
+    },
+    "booked": {
+      "base": "book",
+      "present": "books",
+      "gerund": "booking"
+    },
+    "boosted": {
+      "base": "boost",
+      "present": "boosts",
+      "gerund": "boosting"
+    },
+    "bootstrapped": {
+      "base": "bootstrap",
+      "present": "bootstraps",
+      "gerund": "bootstrapping"
+    },
+    "brainstormed": {
+      "base": "brainstorm",
+      "present": "brainstorms",
+      "gerund": "brainstorming"
+    },
+    "branded": {
+      "base": "brand",
+      "present": "brands",
+      "gerund": "branding"
+    },
+    "bridged": {
+      "base": "bridge",
+      "present": "bridges",
+      "gerund": "bridging"
+    },
+    "briefed": {
+      "base": "brief",
+      "present": "briefs",
+      "gerund": "briefing"
+    },
+    "budgeted": {
+      "base": "budget",
+      "present": "budgets",
+      "gerund": "budgeting"
+    },
+    "built": {
+      "base": "build",
+      "present": "builds",
+      "gerund": "building"
+    },
+    "cached": {
+      "base": "cache",
+      "present": "caches",
+      "gerund": "caching"
+    },
+    "calculated": {
+      "base": "calculate",
+      "present": "calculates",
+      "gerund": "calculating"
+    },
+    "campaigned": {
+      "base": "campaign",
+      "present": "campaigns",
+      "gerund": "campaigning"
+    },
+    "canvassed": {
+      "base": "canvass",
+      "present": "canvasses",
+      "gerund": "canvassing"
+    },
+    "capitalized": {
+      "base": "capitalize",
+      "present": "capitalizes",
+      "gerund": "capitalizing"
+    },
+    "captured": {
+      "base": "capture",
+      "present": "captures",
+      "gerund": "capturing"
+    },
+    "cataloged": {
+      "base": "catalog",
+      "present": "catalogs",
+      "gerund": "cataloging"
+    },
+    "catalogued": {
+      "base": "catalogue",
+      "present": "catalogues",
+      "gerund": "cataloguing"
+    },
+    "categorized": {
+      "base": "categorize",
+      "present": "categorizes",
+      "gerund": "categorizing"
+    },
+    "centralized": {
+      "base": "centralize",
+      "present": "centralizes",
+      "gerund": "centralizing"
+    },
+    "chaired": {
+      "base": "chair",
+      "present": "chairs",
+      "gerund": "chairing"
+    },
+    "championed": {
+      "base": "champion",
+      "present": "champions",
+      "gerund": "championing"
+    },
+    "charted": {
+      "base": "chart",
+      "present": "charts",
+      "gerund": "charting"
+    },
+    "clarified": {
+      "base": "clarify",
+      "present": "clarifies",
+      "gerund": "clarifying"
+    },
+    "classified": {
+      "base": "classify",
+      "present": "classifies",
+      "gerund": "classifying"
+    },
+    "cleaned": {
+      "base": "clean",
+      "present": "cleans",
+      "gerund": "cleaning"
+    },
+    "cleansed": {
+      "base": "cleanse",
+      "present": "cleanses",
+      "gerund": "cleansing"
+    },
+    "cleared": {
+      "base": "clear",
+      "present": "clears",
+      "gerund": "clearing"
+    },
+    "clinched": {
+      "base": "clinch",
+      "present": "clinches",
+      "gerund": "clinching"
+    },
+    "closed": {
+      "base": "close",
+      "present": "closes",
+      "gerund": "closing"
+    },
+    "clustered": {
+      "base": "cluster",
+      "present": "clusters",
+      "gerund": "clustering"
+    },
+    "co-authored": {
+      "base": "co-author",
+      "present": "co-authors",
+      "gerund": "co-authoring"
+    },
+    "co-created": {
+      "base": "co-create",
+      "present": "co-creates",
+      "gerund": "co-creating"
+    },
+    "co-designed": {
+      "base": "co-design",
+      "present": "co-designs",
+      "gerund": "co-designing"
+    },
+    "co-developed": {
+      "base": "co-develop",
+      "present": "co-develops",
+      "gerund": "co-developing"
+    },
+    "co-founded": {
+      "base": "co-found",
+      "present": "co-founds",
+      "gerund": "co-founding"
+    },
+    "co-led": {
+      "base": "co-lead",
+      "present": "co-leads",
+      "gerund": "co-leading"
+    },
+    "co-organized": {
+      "base": "co-organize",
+      "present": "co-organizes",
+      "gerund": "co-organizing"
+    },
+    "coached": {
+      "base": "coach",
+      "present": "coaches",
+      "gerund": "coaching"
+    },
+    "coded": {
+      "base": "code",
+      "present": "codes",
+      "gerund": "coding"
+    },
+    "collaborated": {
+      "base": "collaborate",
+      "present": "collaborates",
+      "gerund": "collaborating"
+    },
+    "collated": {
+      "base": "collate",
+      "present": "collates",
+      "gerund": "collating"
+    },
+    "collected": {
+      "base": "collect",
+      "present": "collects",
+      "gerund": "collecting"
+    },
+    "commanded": {
+      "base": "command",
+      "present": "commands",
+      "gerund": "commanding"
+    },
+    "commissioned": {
+      "base": "commission",
+      "present": "commissions",
+      "gerund": "commissioning"
+    },
+    "committed": {
+      "base": "commit",
+      "present": "commits",
+      "gerund": "committing"
+    },
+    "communicated": {
+      "base": "communicate",
+      "present": "communicates",
+      "gerund": "communicating"
+    },
+    "compared": {
+      "base": "compare",
+      "present": "compares",
+      "gerund": "comparing"
+    },
+    "compiled": {
+      "base": "compile",
+      "present": "compiles",
+      "gerund": "compiling"
+    },
+    "completed": {
+      "base": "complete",
+      "present": "completes",
+      "gerund": "completing"
+    },
+    "composed": {
+      "base": "compose",
+      "present": "composes",
+      "gerund": "composing"
+    },
+    "compressed": {
+      "base": "compress",
+      "present": "compresses",
+      "gerund": "compressing"
+    },
+    "computed": {
+      "base": "compute",
+      "present": "computes",
+      "gerund": "computing"
+    },
+    "conceived": {
+      "base": "conceive",
+      "present": "conceives",
+      "gerund": "conceiving"
+    },
+    "conceptualized": {
+      "base": "conceptualize",
+      "present": "conceptualizes",
+      "gerund": "conceptualizing"
+    },
+    "conducted": {
+      "base": "conduct",
+      "present": "conducts",
+      "gerund": "conducting"
+    },
+    "configured": {
+      "base": "configure",
+      "present": "configures",
+      "gerund": "configuring"
+    },
+    "connected": {
+      "base": "connect",
+      "present": "connects",
+      "gerund": "connecting"
+    },
+    "conserved": {
+      "base": "conserve",
+      "present": "conserves",
+      "gerund": "conserving"
+    },
+    "consolidated": {
+      "base": "consolidate",
+      "present": "consolidates",
+      "gerund": "consolidating"
+    },
+    "consulted": {
+      "base": "consult",
+      "present": "consults",
+      "gerund": "consulting"
+    },
+    "containerized": {
+      "base": "containerize",
+      "present": "containerizes",
+      "gerund": "containerizing"
+    },
+    "contracted": {
+      "base": "contract",
+      "present": "contracts",
+      "gerund": "contracting"
+    },
+    "contributed": {
+      "base": "contribute",
+      "present": "contributes",
+      "gerund": "contributing"
+    },
+    "controlled": {
+      "base": "control",
+      "present": "controls",
+      "gerund": "controlling"
+    },
+    "convened": {
+      "base": "convene",
+      "present": "convenes",
+      "gerund": "convening"
+    },
+    "converted": {
+      "base": "convert",
+      "present": "converts",
+      "gerund": "converting"
+    },
+    "conveyed": {
+      "base": "convey",
+      "present": "conveys",
+      "gerund": "conveying"
+    },
+    "convinced": {
+      "base": "convince",
+      "present": "convinces",
+      "gerund": "convincing"
+    },
+    "cooperated": {
+      "base": "cooperate",
+      "present": "cooperates",
+      "gerund": "cooperating"
+    },
+    "coordinated": {
+      "base": "coordinate",
+      "present": "coordinates",
+      "gerund": "coordinating"
+    },
+    "corrected": {
+      "base": "correct",
+      "present": "corrects",
+      "gerund": "correcting"
+    },
+    "correlated": {
+      "base": "correlate",
+      "present": "correlates",
+      "gerund": "correlating"
+    },
+    "corresponded": {
+      "base": "correspond",
+      "present": "corresponds",
+      "gerund": "corresponding"
+    },
+    "counseled": {
+      "base": "counsel",
+      "present": "counsels",
+      "gerund": "counseling"
+    },
+    "cracked": {
+      "base": "crack",
+      "present": "cracks",
+      "gerund": "cracking"
+    },
+    "crafted": {
+      "base": "craft",
+      "present": "crafts",
+      "gerund": "crafting"
+    },
+    "crawled": {
+      "base": "crawl",
+      "present": "crawls",
+      "gerund": "crawling"
+    },
+    "created": {
+      "base": "create",
+      "present": "creates",
+      "gerund": "creating"
+    },
+    "critiqued": {
+      "base": "critique",
+      "present": "critiques",
+      "gerund": "critiquing"
+    },
+    "cross-referenced": {
+      "base": "cross-reference",
+      "present": "cross-references",
+      "gerund": "cross-referencing"
+    },
+    "cross-sold": {
+      "base": "cross-sell",
+      "present": "cross-sells",
+      "gerund": "cross-selling"
+    },
+    "crowdsourced": {
+      "base": "crowdsource",
+      "present": "crowdsources",
+      "gerund": "crowdsourcing"
+    },
+    "cultivated": {
+      "base": "cultivate",
+      "present": "cultivates",
+      "gerund": "cultivating"
+    },
+    "curated": {
+      "base": "curate",
+      "present": "curates",
+      "gerund": "curating"
+    },
+    "curbed": {
+      "base": "curb",
+      "present": "curbs",
+      "gerund": "curbing"
+    },
+    "customized": {
+      "base": "customize",
+      "present": "customizes",
+      "gerund": "customizing"
+    },
+    "cut": {
+      "base": "cut",
+      "present": "cuts",
+      "gerund": "cutting"
+    },
+    "de-escalated": {
+      "base": "de-escalate",
+      "present": "de-escalates",
+      "gerund": "de-escalating"
+    },
+    "debated": {
+      "base": "debate",
+      "present": "debates",
+      "gerund": "debating"
+    },
+    "debugged": {
+      "base": "debug",
+      "present": "debugs",
+      "gerund": "debugging"
+    },
+    "debuted": {
+      "base": "debut",
+      "present": "debuts",
+      "gerund": "debuting"
+    },
+    "decluttered": {
+      "base": "declutter",
+      "present": "declutters",
+      "gerund": "decluttering"
+    },
+    "decomposed": {
+      "base": "decompose",
+      "present": "decomposes",
+      "gerund": "decomposing"
+    },
+    "decoupled": {
+      "base": "decouple",
+      "present": "decouples",
+      "gerund": "decoupling"
+    },
+    "decreased": {
+      "base": "decrease",
+      "present": "decreases",
+      "gerund": "decreasing"
+    },
+    "deduced": {
+      "base": "deduce",
+      "present": "deduces",
+      "gerund": "deducing"
+    },
+    "deducted": {
+      "base": "deduct",
+      "present": "deducts",
+      "gerund": "deducting"
+    },
+    "deduplicated": {
+      "base": "deduplicate",
+      "present": "deduplicates",
+      "gerund": "deduplicating"
+    },
+    "defined": {
+      "base": "define",
+      "present": "defines",
+      "gerund": "defining"
+    },
+    "delegated": {
+      "base": "delegate",
+      "present": "delegates",
+      "gerund": "delegating"
+    },
+    "delivered": {
+      "base": "deliver",
+      "present": "delivers",
+      "gerund": "delivering"
+    },
+    "demoed": {
+      "base": "demo",
+      "present": "demos",
+      "gerund": "demoing"
+    },
+    "demonstrated": {
+      "base": "demonstrate",
+      "present": "demonstrates",
+      "gerund": "demonstrating"
+    },
+    "denormalized": {
+      "base": "denormalize",
+      "present": "denormalizes",
+      "gerund": "denormalizing"
+    },
+    "deployed": {
+      "base": "deploy",
+      "present": "deploys",
+      "gerund": "deploying"
+    },
+    "deprecated": {
+      "base": "deprecate",
+      "present": "deprecates",
+      "gerund": "deprecating"
+    },
+    "depreciated": {
+      "base": "depreciate",
+      "present": "depreciates",
+      "gerund": "depreciating"
+    },
+    "deserialized": {
+      "base": "deserialize",
+      "present": "deserializes",
+      "gerund": "deserializing"
+    },
+    "designed": {
+      "base": "design",
+      "present": "designs",
+      "gerund": "designing"
+    },
+    "detected": {
+      "base": "detect",
+      "present": "detects",
+      "gerund": "detecting"
+    },
+    "developed": {
+      "base": "develop",
+      "present": "develops",
+      "gerund": "developing"
+    },
+    "devised": {
+      "base": "devise",
+      "present": "devises",
+      "gerund": "devising"
+    },
+    "diagnosed": {
+      "base": "diagnose",
+      "present": "diagnoses",
+      "gerund": "diagnosing"
+    },
+    "directed": {
+      "base": "direct",
+      "present": "directs",
+      "gerund": "directing"
+    },
+    "disbursed": {
+      "base": "disburse",
+      "present": "disburses",
+      "gerund": "disbursing"
+    },
+    "discovered": {
+      "base": "discover",
+      "present": "discovers",
+      "gerund": "discovering"
+    },
+    "discussed": {
+      "base": "discuss",
+      "present": "discusses",
+      "gerund": "discussing"
+    },
+    "dispatched": {
+      "base": "dispatch",
+      "present": "dispatches",
+      "gerund": "dispatching"
+    },
+    "dissected": {
+      "base": "dissect",
+      "present": "dissects",
+      "gerund": "dissecting"
+    },
+    "distilled": {
+      "base": "distill",
+      "present": "distills",
+      "gerund": "distilling"
+    },
+    "distributed": {
+      "base": "distribute",
+      "present": "distributes",
+      "gerund": "distributing"
+    },
+    "dockerized": {
+      "base": "dockerize",
+      "present": "dockerizes",
+      "gerund": "dockerizing"
+    },
+    "documented": {
+      "base": "document",
+      "present": "documents",
+      "gerund": "documenting"
+    },
+    "doubled": {
+      "base": "double",
+      "present": "doubles",
+      "gerund": "doubling"
+    },
+    "drafted": {
+      "base": "draft",
+      "present": "drafts",
+      "gerund": "drafting"
+    },
+    "drew": {
+      "base": "draw",
+      "present": "draws",
+      "gerund": "drawing"
+    },
+    "drove": {
+      "base": "drive",
+      "present": "drives",
+      "gerund": "driving"
+    },
+    "earned": {
+      "base": "earn",
+      "present": "earns",
+      "gerund": "earning"
+    },
+    "eased": {
+      "base": "ease",
+      "present": "eases",
+      "gerund": "easing"
+    },
+    "eclipsed": {
+      "base": "eclipse",
+      "present": "eclipses",
+      "gerund": "eclipsing"
+    },
+    "economized": {
+      "base": "economize",
+      "present": "economizes",
+      "gerund": "economizing"
+    },
+    "edited": {
+      "base": "edit",
+      "present": "edits",
+      "gerund": "editing"
+    },
+    "educated": {
+      "base": "educate",
+      "present": "educates",
+      "gerund": "educating"
+    },
+    "effected": {
+      "base": "effect",
+      "present": "effects",
+      "gerund": "effecting"
+    },
+    "elevated": {
+      "base": "elevate",
+      "present": "elevates",
+      "gerund": "elevating"
+    },
+    "eliminated": {
+      "base": "eliminate",
+      "present": "eliminates",
+      "gerund": "eliminating"
+    },
+    "embedded": {
+      "base": "embed",
+      "present": "embeds",
+      "gerund": "embedding"
+    },
+    "empowered": {
+      "base": "empower",
+      "present": "empowers",
+      "gerund": "empowering"
+    },
+    "emulated": {
+      "base": "emulate",
+      "present": "emulates",
+      "gerund": "emulating"
+    },
+    "enabled": {
+      "base": "enable",
+      "present": "enables",
+      "gerund": "enabling"
+    },
+    "enacted": {
+      "base": "enact",
+      "present": "enacts",
+      "gerund": "enacting"
+    },
+    "encapsulated": {
+      "base": "encapsulate",
+      "present": "encapsulates",
+      "gerund": "encapsulating"
+    },
+    "encouraged": {
+      "base": "encourage",
+      "present": "encourages",
+      "gerund": "encouraging"
+    },
+    "encrypted": {
+      "base": "encrypt",
+      "present": "encrypts",
+      "gerund": "encrypting"
+    },
+    "endorsed": {
+      "base": "endorse",
+      "present": "endorses",
+      "gerund": "endorsing"
+    },
+    "enforced": {
+      "base": "enforce",
+      "present": "enforces",
+      "gerund": "enforcing"
+    },
+    "engaged": {
+      "base": "engage",
+      "present": "engages",
+      "gerund": "engaging"
+    },
+    "engineered": {
+      "base": "engineer",
+      "present": "engineers",
+      "gerund": "engineering"
+    },
+    "enhanced": {
+      "base": "enhance",
+      "present": "enhances",
+      "gerund": "enhancing"
+    },
+    "enlisted": {
+      "base": "enlist",
+      "present": "enlists",
+      "gerund": "enlisting"
+    },
+    "enriched": {
+      "base": "enrich",
+      "present": "enriches",
+      "gerund": "enriching"
+    },
+    "ensured": {
+      "base": "ensure",
+      "present": "ensures",
+      "gerund": "ensuring"
+    },
+    "envisioned": {
+      "base": "envision",
+      "present": "envisions",
+      "gerund": "envisioning"
+    },
+    "equalized": {
+      "base": "equalize",
+      "present": "equalizes",
+      "gerund": "equalizing"
+    },
+    "equipped": {
+      "base": "equip",
+      "present": "equips",
+      "gerund": "equipping"
+    },
+    "escalated": {
+      "base": "escalate",
+      "present": "escalates",
+      "gerund": "escalating"
+    },
+    "established": {
+      "base": "establish",
+      "present": "establishes",
+      "gerund": "establishing"
+    },
+    "estimated": {
+      "base": "estimate",
+      "present": "estimates",
+      "gerund": "estimating"
+    },
+    "evaluated": {
+      "base": "evaluate",
+      "present": "evaluates",
+      "gerund": "evaluating"
+    },
+    "evangelized": {
+      "base": "evangelize",
+      "present": "evangelizes",
+      "gerund": "evangelizing"
+    },
+    "examined": {
+      "base": "examine",
+      "present": "examines",
+      "gerund": "examining"
+    },
+    "exceeded": {
+      "base": "exceed",
+      "present": "exceeds",
+      "gerund": "exceeding"
+    },
+    "excelled": {
+      "base": "excel",
+      "present": "excels",
+      "gerund": "excelling"
+    },
+    "executed": {
+      "base": "execute",
+      "present": "executes",
+      "gerund": "executing"
+    },
+    "expanded": {
+      "base": "expand",
+      "present": "expands",
+      "gerund": "expanding"
+    },
+    "expedited": {
+      "base": "expedite",
+      "present": "expedites",
+      "gerund": "expediting"
+    },
+    "experimented": {
+      "base": "experiment",
+      "present": "experiments",
+      "gerund": "experimenting"
+    },
+    "explained": {
+      "base": "explain",
+      "present": "explains",
+      "gerund": "explaining"
+    },
+    "explored": {
+      "base": "explore",
+      "present": "explores",
+      "gerund": "exploring"
+    },
+    "extended": {
+      "base": "extend",
+      "present": "extends",
+      "gerund": "extending"
+    },
+    "extracted": {
+      "base": "extract",
+      "present": "extracts",
+      "gerund": "extracting"
+    },
+    "fabricated": {
+      "base": "fabricate",
+      "present": "fabricates",
+      "gerund": "fabricating"
+    },
+    "facilitated": {
+      "base": "facilitate",
+      "present": "facilitates",
+      "gerund": "facilitating"
+    },
+    "familiarized": {
+      "base": "familiarize",
+      "present": "familiarizes",
+      "gerund": "familiarizing"
+    },
+    "fashioned": {
+      "base": "fashion",
+      "present": "fashions",
+      "gerund": "fashioning"
+    },
+    "fielded": {
+      "base": "field",
+      "present": "fields",
+      "gerund": "fielding"
+    },
+    "filed": {
+      "base": "file",
+      "present": "files",
+      "gerund": "filing"
+    },
+    "filmed": {
+      "base": "film",
+      "present": "films",
+      "gerund": "filming"
+    },
+    "finalized": {
+      "base": "finalize",
+      "present": "finalizes",
+      "gerund": "finalizing"
+    },
+    "financed": {
+      "base": "finance",
+      "present": "finances",
+      "gerund": "financing"
+    },
+    "fine-tuned": {
+      "base": "fine-tune",
+      "present": "fine-tunes",
+      "gerund": "fine-tuning"
+    },
+    "fixed": {
+      "base": "fix",
+      "present": "fixes",
+      "gerund": "fixing"
+    },
+    "forecasted": {
+      "base": "forecast",
+      "present": "forecasts",
+      "gerund": "forecasting"
+    },
+    "forged": {
+      "base": "forge",
+      "present": "forges",
+      "gerund": "forging"
+    },
+    "forked": {
+      "base": "fork",
+      "present": "forks",
+      "gerund": "forking"
+    },
+    "formalized": {
+      "base": "formalize",
+      "present": "formalizes",
+      "gerund": "formalizing"
+    },
+    "formatted": {
+      "base": "format",
+      "present": "formats",
+      "gerund": "formatting"
+    },
+    "formed": {
+      "base": "form",
+      "present": "forms",
+      "gerund": "forming"
+    },
+    "formulated": {
+      "base": "formulate",
+      "present": "formulates",
+      "gerund": "formulating"
+    },
+    "fostered": {
+      "base": "foster",
+      "present": "fosters",
+      "gerund": "fostering"
+    },
+    "founded": {
+      "base": "found",
+      "present": "founds",
+      "gerund": "founding"
+    },
+    "funded": {
+      "base": "fund",
+      "present": "funds",
+      "gerund": "funding"
+    },
+    "fundraised": {
+      "base": "fundraise",
+      "present": "fundraises",
+      "gerund": "fundraising"
+    },
+    "furthered": {
+      "base": "further",
+      "present": "furthers",
+      "gerund": "furthering"
+    },
+    "gained": {
+      "base": "gain",
+      "present": "gains",
+      "gerund": "gaining"
+    },
+    "galvanized": {
+      "base": "galvanize",
+      "present": "galvanizes",
+      "gerund": "galvanizing"
+    },
+    "gauged": {
+      "base": "gauge",
+      "present": "gauges",
+      "gerund": "gauging"
+    },
+    "generated": {
+      "base": "generate",
+      "present": "generates",
+      "gerund": "generating"
+    },
+    "governed": {
+      "base": "govern",
+      "present": "governs",
+      "gerund": "governing"
+    },
+    "graded": {
+      "base": "grade",
+      "present": "grades",
+      "gerund": "grading"
+    },
+    "graduated": {
+      "base": "graduate",
+      "present": "graduates",
+      "gerund": "graduating"
+    },
+    "grew": {
+      "base": "grow",
+      "present": "grows",
+      "gerund": "growing"
+    },
+    "guided": {
+      "base": "guide",
+      "present": "guides",
+      "gerund": "guiding"
+    },
+    "halved": {
+      "base": "halve",
+      "present": "halves",
+      "gerund": "halving"
+    },
+    "handled": {
+      "base": "handle",
+      "present": "handles",
+      "gerund": "handling"
+    },
+    "hardened": {
+      "base": "harden",
+      "present": "hardens",
+      "gerund": "hardening"
+    },
+    "headed": {
+      "base": "head",
+      "present": "heads",
+      "gerund": "heading"
+    },
+    "hedged": {
+      "base": "hedge",
+      "present": "hedges",
+      "gerund": "hedging"
+    },
+    "hired": {
+      "base": "hire",
+      "present": "hires",
+      "gerund": "hiring"
+    },
+    "hosted": {
+      "base": "host",
+      "present": "hosts",
+      "gerund": "hosting"
+    },
+    "hypothesized": {
+      "base": "hypothesize",
+      "present": "hypothesizes",
+      "gerund": "hypothesizing"
+    },
+    "ideated": {
+      "base": "ideate",
+      "present": "ideates",
+      "gerund": "ideating"
+    },
+    "identified": {
+      "base": "identify",
+      "present": "identifies",
+      "gerund": "identifying"
+    },
+    "illustrated": {
+      "base": "illustrate",
+      "present": "illustrates",
+      "gerund": "illustrating"
+    },
+    "imagined": {
+      "base": "imagine",
+      "present": "imagines",
+      "gerund": "imagining"
+    },
+    "implemented": {
+      "base": "implement",
+      "present": "implements",
+      "gerund": "implementing"
+    },
+    "improved": {
+      "base": "improve",
+      "present": "improves",
+      "gerund": "improving"
+    },
+    "imputed": {
+      "base": "impute",
+      "present": "imputes",
+      "gerund": "imputing"
+    },
+    "inaugurated": {
+      "base": "inaugurate",
+      "present": "inaugurates",
+      "gerund": "inaugurating"
+    },
+    "incorporated": {
+      "base": "incorporate",
+      "present": "incorporates",
+      "gerund": "incorporating"
+    },
+    "increased": {
+      "base": "increase",
+      "present": "increases",
+      "gerund": "increasing"
+    },
+    "incubated": {
+      "base": "incubate",
+      "present": "incubates",
+      "gerund": "incubating"
+    },
+    "indexed": {
+      "base": "index",
+      "present": "indexes",
+      "gerund": "indexing"
+    },
+    "inferred": {
+      "base": "infer",
+      "present": "infers",
+      "gerund": "inferring"
+    },
+    "influenced": {
+      "base": "influence",
+      "present": "influences",
+      "gerund": "influencing"
+    },
+    "informed": {
+      "base": "inform",
+      "present": "informs",
+      "gerund": "informing"
+    },
+    "ingested": {
+      "base": "ingest",
+      "present": "ingests",
+      "gerund": "ingesting"
+    },
+    "initiated": {
+      "base": "initiate",
+      "present": "initiates",
+      "gerund": "initiating"
+    },
+    "innovated": {
+      "base": "innovate",
+      "present": "innovates",
+      "gerund": "innovating"
+    },
+    "inspected": {
+      "base": "inspect",
+      "present": "inspects",
+      "gerund": "inspecting"
+    },
+    "inspired": {
+      "base": "inspire",
+      "present": "inspires",
+      "gerund": "inspiring"
+    },
+    "installed": {
+      "base": "install",
+      "present": "installs",
+      "gerund": "installing"
+    },
+    "instigated": {
+      "base": "instigate",
+      "present": "instigates",
+      "gerund": "instigating"
+    },
+    "instituted": {
+      "base": "institute",
+      "present": "institutes",
+      "gerund": "instituting"
+    },
+    "instructed": {
+      "base": "instruct",
+      "present": "instructs",
+      "gerund": "instructing"
+    },
+    "instrumented": {
+      "base": "instrument",
+      "present": "instruments",
+      "gerund": "instrumenting"
+    },
+    "integrated": {
+      "base": "integrate",
+      "present": "integrates",
+      "gerund": "integrating"
+    },
+    "interfaced": {
+      "base": "interface",
+      "present": "interfaces",
+      "gerund": "interfacing"
+    },
+    "interpreted": {
+      "base": "interpret",
+      "present": "interprets",
+      "gerund": "interpreting"
+    },
+    "interviewed": {
+      "base": "interview",
+      "present": "interviews",
+      "gerund": "interviewing"
+    },
+    "introduced": {
+      "base": "introduce",
+      "present": "introduces",
+      "gerund": "introducing"
+    },
+    "invented": {
+      "base": "invent",
+      "present": "invents",
+      "gerund": "inventing"
+    },
+    "inventoried": {
+      "base": "inventory",
+      "present": "inventories",
+      "gerund": "inventorying"
+    },
+    "invested": {
+      "base": "invest",
+      "present": "invests",
+      "gerund": "investing"
+    },
+    "investigated": {
+      "base": "investigate",
+      "present": "investigates",
+      "gerund": "investigating"
+    },
+    "invoiced": {
+      "base": "invoice",
+      "present": "invoices",
+      "gerund": "invoicing"
+    },
+    "itemized": {
+      "base": "itemize",
+      "present": "itemizes",
+      "gerund": "itemizing"
+    },
+    "joined": {
+      "base": "join",
+      "present": "joins",
+      "gerund": "joining"
+    },
+    "kicked off": {
+      "base": "kick off",
+      "present": "kicks off",
+      "gerund": "kicking off"
+    },
+    "labeled": {
+      "base": "label",
+      "present": "labels",
+      "gerund": "labeling"
+    },
+    "landed": {
+      "base": "land",
+      "present": "lands",
+      "gerund": "landing"
+    },
+    "launched": {
+      "base": "launch",
+      "present": "launches",
+      "gerund": "launching"
+    },
+    "lectured": {
+      "base": "lecture",
+      "present": "lectures",
+      "gerund": "lecturing"
+    },
+    "led": {
+      "base": "lead",
+      "present": "leads",
+      "gerund": "leading"
+    },
+    "lessened": {
+      "base": "lessen",
+      "present": "lessens",
+      "gerund": "lessening"
+    },
+    "leveraged": {
+      "base": "leverage",
+      "present": "leverages",
+      "gerund": "leveraging"
+    },
+    "liaised": {
+      "base": "liaise",
+      "present": "liaises",
+      "gerund": "liaising"
+    },
+    "lifted": {
+      "base": "lift",
+      "present": "lifts",
+      "gerund": "lifting"
+    },
+    "linted": {
+      "base": "lint",
+      "present": "lints",
+      "gerund": "linting"
+    },
+    "liquidated": {
+      "base": "liquidate",
+      "present": "liquidates",
+      "gerund": "liquidating"
+    },
+    "load-tested": {
+      "base": "load-test",
+      "present": "load-tests",
+      "gerund": "load-testing"
+    },
+    "lobbied": {
+      "base": "lobby",
+      "present": "lobbies",
+      "gerund": "lobbying"
+    },
+    "logged": {
+      "base": "log",
+      "present": "logs",
+      "gerund": "logging"
+    },
+    "lowered": {
+      "base": "lower",
+      "present": "lowers",
+      "gerund": "lowering"
+    },
+    "maintained": {
+      "base": "maintain",
+      "present": "maintains",
+      "gerund": "maintaining"
+    },
+    "managed": {
+      "base": "manage",
+      "present": "manages",
+      "gerund": "managing"
+    },
+    "mapped": {
+      "base": "map",
+      "present": "maps",
+      "gerund": "mapping"
+    },
+    "marketed": {
+      "base": "market",
+      "present": "markets",
+      "gerund": "marketing"
+    },
+    "mastered": {
+      "base": "master",
+      "present": "masters",
+      "gerund": "mastering"
+    },
+    "maximized": {
+      "base": "maximize",
+      "present": "maximizes",
+      "gerund": "maximizing"
+    },
+    "measured": {
+      "base": "measure",
+      "present": "measures",
+      "gerund": "measuring"
+    },
+    "mediated": {
+      "base": "mediate",
+      "present": "mediates",
+      "gerund": "mediating"
+    },
+    "mentored": {
+      "base": "mentor",
+      "present": "mentors",
+      "gerund": "mentoring"
+    },
+    "merchandised": {
+      "base": "merchandise",
+      "present": "merchandises",
+      "gerund": "merchandising"
+    },
+    "merged": {
+      "base": "merge",
+      "present": "merges",
+      "gerund": "merging"
+    },
+    "migrated": {
+      "base": "migrate",
+      "present": "migrates",
+      "gerund": "migrating"
+    },
+    "mined": {
+      "base": "mine",
+      "present": "mines",
+      "gerund": "mining"
+    },
+    "minimized": {
+      "base": "minimize",
+      "present": "minimizes",
+      "gerund": "minimizing"
+    },
+    "mitigated": {
+      "base": "mitigate",
+      "present": "mitigates",
+      "gerund": "mitigating"
+    },
+    "mobilized": {
+      "base": "mobilize",
+      "present": "mobilizes",
+      "gerund": "mobilizing"
+    },
+    "mocked": {
+      "base": "mock",
+      "present": "mocks",
+      "gerund": "mocking"
+    },
+    "modeled": {
+      "base": "model",
+      "present": "models",
+      "gerund": "modeling"
+    },
+    "moderated": {
+      "base": "moderate",
+      "present": "moderates",
+      "gerund": "moderating"
+    },
+    "modernized": {
+      "base": "modernize",
+      "present": "modernizes",
+      "gerund": "modernizing"
+    },
+    "modified": {
+      "base": "modify",
+      "present": "modifies",
+      "gerund": "modifying"
+    },
+    "modularized": {
+      "base": "modularize",
+      "present": "modularizes",
+      "gerund": "modularizing"
+    },
+    "monetized": {
+      "base": "monetize",
+      "present": "monetizes",
+      "gerund": "monetizing"
+    },
+    "monitored": {
+      "base": "monitor",
+      "present": "monitors",
+      "gerund": "monitoring"
+    },
+    "motivated": {
+      "base": "motivate",
+      "present": "motivates",
+      "gerund": "motivating"
+    },
+    "narrated": {
+      "base": "narrate",
+      "present": "narrates",
+      "gerund": "narrating"
+    },
+    "navigated": {
+      "base": "navigate",
+      "present": "navigates",
+      "gerund": "navigating"
+    },
+    "negotiated": {
+      "base": "negotiate",
+      "present": "negotiates",
+      "gerund": "negotiating"
+    },
+    "netted": {
+      "base": "net",
+      "present": "nets",
+      "gerund": "netting"
+    },
+    "networked": {
+      "base": "network",
+      "present": "networks",
+      "gerund": "networking"
+    },
+    "normalized": {
+      "base": "normalize",
+      "present": "normalizes",
+      "gerund": "normalizing"
+    },
+    "notified": {
+      "base": "notify",
+      "present": "notifies",
+      "gerund": "notifying"
+    },
+    "nurtured": {
+      "base": "nurture",
+      "present": "nurtures",
+      "gerund": "nurturing"
+    },
+    "observed": {
+      "base": "observe",
+      "present": "observes",
+      "gerund": "observing"
+    },
+    "obtained": {
+      "base": "obtain",
+      "present": "obtains",
+      "gerund": "obtaining"
+    },
+    "offset": {
+      "base": "offset",
+      "present": "offsets",
+      "gerund": "offsetting"
+    },
+    "onboarded": {
+      "base": "onboard",
+      "present": "onboards",
+      "gerund": "onboarding"
+    },
+    "open-sourced": {
+      "base": "open-source",
+      "present": "open-sources",
+      "gerund": "open-sourcing"
+    },
+    "opened": {
+      "base": "open",
+      "present": "opens",
+      "gerund": "opening"
+    },
+    "operated": {
+      "base": "operate",
+      "present": "operates",
+      "gerund": "operating"
+    },
+    "optimized": {
+      "base": "optimize",
+      "present": "optimizes",
+      "gerund": "optimizing"
+    },
+    "orchestrated": {
+      "base": "orchestrate",
+      "present": "orchestrates",
+      "gerund": "orchestrating"
+    },
+    "ordered": {
+      "base": "order",
+      "present": "orders",
+      "gerund": "ordering"
+    },
+    "organized": {
+      "base": "organize",
+      "present": "organizes",
+      "gerund": "organizing"
+    },
+    "oriented": {
+      "base": "orient",
+      "present": "orients",
+      "gerund": "orienting"
+    },
+    "originated": {
+      "base": "originate",
+      "present": "originates",
+      "gerund": "originating"
+    },
+    "outlined": {
+      "base": "outline",
+      "present": "outlines",
+      "gerund": "outlining"
+    },
+    "outpaced": {
+      "base": "outpace",
+      "present": "outpaces",
+      "gerund": "outpacing"
+    },
+    "outperformed": {
+      "base": "outperform",
+      "present": "outperforms",
+      "gerund": "outperforming"
+    },
+    "overcame": {
+      "base": "overcome",
+      "present": "overcomes",
+      "gerund": "overcoming"
+    },
+    "overhauled": {
+      "base": "overhaul",
+      "present": "overhauls",
+      "gerund": "overhauling"
+    },
+    "oversaw": {
+      "base": "oversee",
+      "present": "oversees",
+      "gerund": "overseeing"
+    },
+    "owned": {
+      "base": "own",
+      "present": "owns",
+      "gerund": "owning"
+    },
+    "paired": {
+      "base": "pair",
+      "present": "pairs",
+      "gerund": "pairing"
+    },
+    "parallelized": {
+      "base": "parallelize",
+      "present": "parallelizes",
+      "gerund": "parallelizing"
+    },
+    "parsed": {
+      "base": "parse",
+      "present": "parses",
+      "gerund": "parsing"
+    },
+    "participated": {
+      "base": "participate",
+      "present": "participates",
+      "gerund": "participating"
+    },
+    "partitioned": {
+      "base": "partition",
+      "present": "partitions",
+      "gerund": "partitioning"
+    },
+    "partnered": {
+      "base": "partner",
+      "present": "partners",
+      "gerund": "partnering"
+    },
+    "patched": {
+      "base": "patch",
+      "present": "patches",
+      "gerund": "patching"
+    },
+    "penetrated": {
+      "base": "penetrate",
+      "present": "penetrates",
+      "gerund": "penetrating"
+    },
+    "performed": {
+      "base": "perform",
+      "present": "performs",
+      "gerund": "performing"
+    },
+    "persuaded": {
+      "base": "persuade",
+      "present": "persuades",
+      "gerund": "persuading"
+    },
+    "photographed": {
+      "base": "photograph",
+      "present": "photographs",
+      "gerund": "photographing"
+    },
+    "piloted": {
+      "base": "pilot",
+      "present": "pilots",
+      "gerund": "piloting"
+    },
+    "pinpointed": {
+      "base": "pinpoint",
+      "present": "pinpoints",
+      "gerund": "pinpointing"
+    },
+    "pioneered": {
+      "base": "pioneer",
+      "present": "pioneers",
+      "gerund": "pioneering"
+    },
+    "pitched": {
+      "base": "pitch",
+      "present": "pitches",
+      "gerund": "pitching"
+    },
+    "placed": {
+      "base": "place",
+      "present": "places",
+      "gerund": "placing"
+    },
+    "planned": {
+      "base": "plan",
+      "present": "plans",
+      "gerund": "planning"
+    },
+    "polished": {
+      "base": "polish",
+      "present": "polishes",
+      "gerund": "polishing"
+    },
+    "ported": {
+      "base": "port",
+      "present": "ports",
+      "gerund": "porting"
+    },
+    "predicted": {
+      "base": "predict",
+      "present": "predicts",
+      "gerund": "predicting"
+    },
+    "prepared": {
+      "base": "prepare",
+      "present": "prepares",
+      "gerund": "preparing"
+    },
+    "preprocessed": {
+      "base": "preprocess",
+      "present": "preprocesses",
+      "gerund": "preprocessing"
+    },
+    "presented": {
+      "base": "present",
+      "present": "presents",
+      "gerund": "presenting"
+    },
+    "presided": {
+      "base": "preside",
+      "present": "presides",
+      "gerund": "presiding"
+    },
+    "priced": {
+      "base": "price",
+      "present": "prices",
+      "gerund": "pricing"
+    },
+    "prioritized": {
+      "base": "prioritize",
+      "present": "prioritizes",
+      "gerund": "prioritizing"
+    },
+    "probed": {
+      "base": "probe",
+      "present": "probes",
+      "gerund": "probing"
+    },
+    "processed": {
+      "base": "process",
+      "present": "processes",
+      "gerund": "processing"
+    },
+    "procured": {
+      "base": "procure",
+      "present": "procures",
+      "gerund": "procuring"
+    },
+    "produced": {
+      "base": "produce",
+      "present": "produces",
+      "gerund": "producing"
+    },
+    "profiled": {
+      "base": "profile",
+      "present": "profiles",
+      "gerund": "profiling"
+    },
+    "programmed": {
+      "base": "program",
+      "present": "programs",
+      "gerund": "programming"
+    },
+    "projected": {
+      "base": "project",
+      "present": "projects",
+      "gerund": "projecting"
+    },
+    "promoted": {
+      "base": "promote",
+      "present": "promotes",
+      "gerund": "promoting"
+    },
+    "proofread": {
+      "base": "proofread",
+      "present": "proofreads",
+      "gerund": "proofreading"
+    },
+    "propelled": {
+      "base": "propel",
+      "present": "propels",
+      "gerund": "propelling"
+    },
+    "proposed": {
+      "base": "propose",
+      "present": "proposes",
+      "gerund": "proposing"
+    },
+    "prospected": {
+      "base": "prospect",
+      "present": "prospects",
+      "gerund": "prospecting"
+    },
+    "prototyped": {
+      "base": "prototype",
+      "present": "prototypes",
+      "gerund": "prototyping"
+    },
+    "proved": {
+      "base": "prove",
+      "present": "proves",
+      "gerund": "proving"
+    },
+    "provided": {
+      "base": "provide",
+      "present": "provides",
+      "gerund": "providing"
+    },
+    "provisioned": {
+      "base": "provision",
+      "present": "provisions",
+      "gerund": "provisioning"
+    },
+    "pruned": {
+      "base": "prune",
+      "present": "prunes",
+      "gerund": "pruning"
+    },
+    "publicized": {
+      "base": "publicize",
+      "present": "publicizes",
+      "gerund": "publicizing"
+    },
+    "published": {
+      "base": "publish",
+      "present": "publishes",
+      "gerund": "publishing"
+    },
+    "purchased": {
+      "base": "purchase",
+      "present": "purchases",
+      "gerund": "purchasing"
+    },
+    "pursued": {
+      "base": "pursue",
+      "present": "pursues",
+      "gerund": "pursuing"
+    },
+    "quadrupled": {
+      "base": "quadruple",
+      "present": "quadruples",
+      "gerund": "quadrupling"
+    },
+    "qualified": {
+      "base": "qualify",
+      "present": "qualifies",
+      "gerund": "qualifying"
+    },
+    "quantified": {
+      "base": "quantify",
+      "present": "quantifies",
+      "gerund": "quantifying"
+    },
+    "quantized": {
+      "base": "quantize",
+      "present": "quantizes",
+      "gerund": "quantizing"
+    },
+    "queried": {
+      "base": "query",
+      "present": "queries",
+      "gerund": "querying"
+    },
+    "queued": {
+      "base": "queue",
+      "present": "queues",
+      "gerund": "queuing"
+    },
+    "quoted": {
+      "base": "quote",
+      "present": "quotes",
+      "gerund": "quoting"
+    },
+    "raised": {
+      "base": "raise",
+      "present": "raises",
+      "gerund": "raising"
+    },
+    "rallied": {
+      "base": "rally",
+      "present": "rallies",
+      "gerund": "rallying"
+    },
+    "ran": {
+      "base": "run",
+      "present": "runs",
+      "gerund": "running"
+    },
+    "ranked": {
+      "base": "rank",
+      "present": "ranks",
+      "gerund": "ranking"
+    },
+    "rationalized": {
+      "base": "rationalize",
+      "present": "rationalizes",
+      "gerund": "rationalizing"
+    },
+    "reached": {
+      "base": "reach",
+      "present": "reaches",
+      "gerund": "reaching"
+    },
+    "realized": {
+      "base": "realize",
+      "present": "realizes",
+      "gerund": "realizing"
+    },
+    "rearchitected": {
+      "base": "rearchitect",
+      "present": "rearchitects",
+      "gerund": "rearchitecting"
+    },
+    "rebased": {
+      "base": "rebase",
+      "present": "rebases",
+      "gerund": "rebasing"
+    },
+    "rebuilt": {
+      "base": "rebuild",
+      "present": "rebuilds",
+      "gerund": "rebuilding"
+    },
+    "recommended": {
+      "base": "recommend",
+      "present": "recommends",
+      "gerund": "recommending"
+    },
+    "reconciled": {
+      "base": "reconcile",
+      "present": "reconciles",
+      "gerund": "reconciling"
+    },
+    "reconfigured": {
+      "base": "reconfigure",
+      "present": "reconfigures",
+      "gerund": "reconfiguring"
+    },
+    "recorded": {
+      "base": "record",
+      "present": "records",
+      "gerund": "recording"
+    },
+    "recouped": {
+      "base": "recoup",
+      "present": "recoups",
+      "gerund": "recouping"
+    },
+    "recovered": {
+      "base": "recover",
+      "present": "recovers",
+      "gerund": "recovering"
+    },
+    "recruited": {
+      "base": "recruit",
+      "present": "recruits",
+      "gerund": "recruiting"
+    },
+    "redesigned": {
+      "base": "redesign",
+      "present": "redesigns",
+      "gerund": "redesigning"
+    },
+    "reduced": {
+      "base": "reduce",
+      "present": "reduces",
+      "gerund": "reducing"
+    },
+    "reengineered": {
+      "base": "reengineer",
+      "present": "reengineers",
+      "gerund": "reengineering"
+    },
+    "refactored": {
+      "base": "refactor",
+      "present": "refactors",
+      "gerund": "refactoring"
+    },
+    "referred": {
+      "base": "refer",
+      "present": "refers",
+      "gerund": "referring"
+    },
+    "refined": {
+      "base": "refine",
+      "present": "refines",
+      "gerund": "refining"
+    },
+    "refocused": {
+      "base": "refocus",
+      "present": "refocuses",
+      "gerund": "refocusing"
+    },
+    "registered": {
+      "base": "register",
+      "present": "registers",
+      "gerund": "registering"
+    },
+    "regulated": {
+      "base": "regulate",
+      "present": "regulates",
+      "gerund": "regulating"
+    },
+    "rehabilitated": {
+      "base": "rehabilitate",
+      "present": "rehabilitates",
+      "gerund": "rehabilitating"
+    },
+    "reimagined": {
+      "base": "reimagine",
+      "present": "reimagines",
+      "gerund": "reimagining"
+    },
+    "reimbursed": {
+      "base": "reimburse",
+      "present": "reimburses",
+      "gerund": "reimbursing"
+    },
+    "reinforced": {
+      "base": "reinforce",
+      "present": "reinforces",
+      "gerund": "reinforcing"
+    },
+    "relayed": {
+      "base": "relay",
+      "present": "relays",
+      "gerund": "relaying"
+    },
+    "released": {
+      "base": "release",
+      "present": "releases",
+      "gerund": "releasing"
+    },
+    "remediated": {
+      "base": "remediate",
+      "present": "remediates",
+      "gerund": "remediating"
+    },
+    "remodeled": {
+      "base": "remodel",
+      "present": "remodels",
+      "gerund": "remodeling"
+    },
+    "rendered": {
+      "base": "render",
+      "present": "renders",
+      "gerund": "rendering"
+    },
+    "renewed": {
+      "base": "renew",
+      "present": "renews",
+      "gerund": "renewing"
+    },
+    "reorganized": {
+      "base": "reorganize",
+      "present": "reorganizes",
+      "gerund": "reorganizing"
+    },
+    "repaired": {
+      "base": "repair",
+      "present": "repairs",
+      "gerund": "repairing"
+    },
+    "replaced": {
+      "base": "replace",
+      "present": "replaces",
+      "gerund": "replacing"
+    },
+    "replicated": {
+      "base": "replicate",
+      "present": "replicates",
+      "gerund": "replicating"
+    },
+    "reported": {
+      "base": "report",
+      "present": "reports",
+      "gerund": "reporting"
+    },
+    "represented": {
+      "base": "represent",
+      "present": "represents",
+      "gerund": "representing"
+    },
+    "researched": {
+      "base": "research",
+      "present": "researches",
+      "gerund": "researching"
+    },
+    "reserved": {
+      "base": "reserve",
+      "present": "reserves",
+      "gerund": "reserving"
+    },
+    "resolved": {
+      "base": "resolve",
+      "present": "resolves",
+      "gerund": "resolving"
+    },
+    "responded": {
+      "base": "respond",
+      "present": "responds",
+      "gerund": "responding"
+    },
+    "restored": {
+      "base": "restore",
+      "present": "restores",
+      "gerund": "restoring"
+    },
+    "restructured": {
+      "base": "restructure",
+      "present": "restructures",
+      "gerund": "restructuring"
+    },
+    "retained": {
+      "base": "retain",
+      "present": "retains",
+      "gerund": "retaining"
+    },
+    "retrieved": {
+      "base": "retrieve",
+      "present": "retrieves",
+      "gerund": "retrieving"
+    },
+    "retrofitted": {
+      "base": "retrofit",
+      "present": "retrofits",
+      "gerund": "retrofitting"
+    },
+    "revamped": {
+      "base": "revamp",
+      "present": "revamps",
+      "gerund": "revamping"
+    },
+    "reverse-engineered": {
+      "base": "reverse-engineer",
+      "present": "reverse-engineers",
+      "gerund": "reverse-engineering"
+    },
+    "reviewed": {
+      "base": "review",
+      "present": "reviews",
+      "gerund": "reviewing"
+    },
+    "revised": {
+      "base": "revise",
+      "present": "revises",
+      "gerund": "revising"
+    },
+    "revitalized": {
+      "base": "revitalize",
+      "present": "revitalizes",
+      "gerund": "revitalizing"
+    },
+    "reworked": {
+      "base": "rework",
+      "present": "reworks",
+      "gerund": "reworking"
+    },
+    "rewrote": {
+      "base": "rewrite",
+      "present": "rewrites",
+      "gerund": "rewriting"
+    },
+    "rightsized": {
+      "base": "rightsize",
+      "present": "rightsizes",
+      "gerund": "rightsizing"
+    },
+    "rolled out": {
+      "base": "roll out",
+      "present": "rolls out",
+      "gerund": "rolling out"
+    },
+    "routed": {
+      "base": "route",
+      "present": "routes",
+      "gerund": "routing"
+    },
+    "sampled": {
+      "base": "sample",
+      "present": "samples",
+      "gerund": "sampling"
+    },
+    "sandboxed": {
+      "base": "sandbox",
+      "present": "sandboxes",
+      "gerund": "sandboxing"
+    },
+    "satisfied": {
+      "base": "satisfy",
+      "present": "satisfies",
+      "gerund": "satisfying"
+    },
+    "saved": {
+      "base": "save",
+      "present": "saves",
+      "gerund": "saving"
+    },
+    "scaled": {
+      "base": "scale",
+      "present": "scales",
+      "gerund": "scaling"
+    },
+    "scanned": {
+      "base": "scan",
+      "present": "scans",
+      "gerund": "scanning"
+    },
+    "scheduled": {
+      "base": "schedule",
+      "present": "schedules",
+      "gerund": "scheduling"
+    },
+    "scored": {
+      "base": "score",
+      "present": "scores",
+      "gerund": "scoring"
+    },
+    "scraped": {
+      "base": "scrape",
+      "present": "scrapes",
+      "gerund": "scraping"
+    },
+    "screened": {
+      "base": "screen",
+      "present": "screens",
+      "gerund": "screening"
+    },
+    "scripted": {
+      "base": "script",
+      "present": "scripts",
+      "gerund": "scripting"
+    },
+    "scrutinized": {
+      "base": "scrutinize",
+      "present": "scrutinizes",
+      "gerund": "scrutinizing"
+    },
+    "secured": {
+      "base": "secure",
+      "present": "secures",
+      "gerund": "securing"
+    },
+    "seeded": {
+      "base": "seed",
+      "present": "seeds",
+      "gerund": "seeding"
+    },
+    "segmented": {
+      "base": "segment",
+      "present": "segments",
+      "gerund": "segmenting"
+    },
+    "sequenced": {
+      "base": "sequence",
+      "present": "sequences",
+      "gerund": "sequencing"
+    },
+    "serialized": {
+      "base": "serialize",
+      "present": "serializes",
+      "gerund": "serializing"
+    },
+    "served": {
+      "base": "serve",
+      "present": "serves",
+      "gerund": "serving"
+    },
+    "serviced": {
+      "base": "service",
+      "present": "services",
+      "gerund": "servicing"
+    },
+    "set goals": {
+      "base": "set goals",
+      "present": "sets goals",
+      "gerund": "setting goals"
+    },
+    "set up": {
+      "base": "set up",
+      "present": "sets up",
+      "gerund": "setting up"
+    },
+    "shaped": {
+      "base": "shape",
+      "present": "shapes",
+      "gerund": "shaping"
+    },
+    "sharded": {
+      "base": "shard",
+      "present": "shards",
+      "gerund": "sharding"
+    },
+    "shared": {
+      "base": "share",
+      "present": "shares",
+      "gerund": "sharing"
+    },
+    "sharpened": {
+      "base": "sharpen",
+      "present": "sharpens",
+      "gerund": "sharpening"
+    },
+    "shattered": {
+      "base": "shatter",
+      "present": "shatters",
+      "gerund": "shattering"
+    },
+    "shipped": {
+      "base": "ship",
+      "present": "ships",
+      "gerund": "shipping"
+    },
+    "shortened": {
+      "base": "shorten",
+      "present": "shortens",
+      "gerund": "shortening"
+    },
+    "showcased": {
+      "base": "showcase",
+      "present": "showcases",
+      "gerund": "showcasing"
+    },
+    "shrank": {
+      "base": "shrink",
+      "present": "shrinks",
+      "gerund": "shrinking"
+    },
+    "simplified": {
+      "base": "simplify",
+      "present": "simplifies",
+      "gerund": "simplifying"
+    },
+    "simulated": {
+      "base": "simulate",
+      "present": "simulates",
+      "gerund": "simulating"
+    },
+    "sketched": {
+      "base": "sketch",
+      "present": "sketches",
+      "gerund": "sketching"
+    },
+    "slashed": {
+      "base": "slash",
+      "present": "slashes",
+      "gerund": "slashing"
+    },
+    "sold": {
+      "base": "sell",
+      "present": "sells",
+      "gerund": "selling"
+    },
+    "solved": {
+      "base": "solve",
+      "present": "solves",
+      "gerund": "solving"
+    },
+    "sorted": {
+      "base": "sort",
+      "present": "sorts",
+      "gerund": "sorting"
+    },
+    "sourced": {
+      "base": "source",
+      "present": "sources",
+      "gerund": "sourcing"
+    },
+    "sparked": {
+      "base": "spark",
+      "present": "sparks",
+      "gerund": "sparking"
+    },
+    "spearheaded": {
+      "base": "spearhead",
+      "present": "spearheads",
+      "gerund": "spearheading"
+    },
+    "specified": {
+      "base": "specify",
+      "present": "specifies",
+      "gerund": "specifying"
+    },
+    "spoke": {
+      "base": "speak",
+      "present": "speaks",
+      "gerund": "speaking"
+    },
+    "sponsored": {
+      "base": "sponsor",
+      "present": "sponsors",
+      "gerund": "sponsoring"
+    },
+    "stabilized": {
+      "base": "stabilize",
+      "present": "stabilizes",
+      "gerund": "stabilizing"
+    },
+    "staffed": {
+      "base": "staff",
+      "present": "staffs",
+      "gerund": "staffing"
+    },
+    "standardized": {
+      "base": "standardize",
+      "present": "standardizes",
+      "gerund": "standardizing"
+    },
+    "started": {
+      "base": "start",
+      "present": "starts",
+      "gerund": "starting"
+    },
+    "steered": {
+      "base": "steer",
+      "present": "steers",
+      "gerund": "steering"
+    },
+    "stimulated": {
+      "base": "stimulate",
+      "present": "stimulates",
+      "gerund": "stimulating"
+    },
+    "stocked": {
+      "base": "stock",
+      "present": "stocks",
+      "gerund": "stocking"
+    },
+    "storyboarded": {
+      "base": "storyboard",
+      "present": "storyboards",
+      "gerund": "storyboarding"
+    },
+    "strategized": {
+      "base": "strategize",
+      "present": "strategizes",
+      "gerund": "strategizing"
+    },
+    "streamed": {
+      "base": "stream",
+      "present": "streams",
+      "gerund": "streaming"
+    },
+    "streamlined": {
+      "base": "streamline",
+      "present": "streamlines",
+      "gerund": "streamlining"
+    },
+    "strengthened": {
+      "base": "strengthen",
+      "present": "strengthens",
+      "gerund": "strengthening"
+    },
+    "structured": {
+      "base": "structure",
+      "present": "structures",
+      "gerund": "structuring"
+    },
+    "studied": {
+      "base": "study",
+      "present": "studies",
+      "gerund": "studying"
+    },
+    "styled": {
+      "base": "style",
+      "present": "styles",
+      "gerund": "styling"
+    },
+    "submitted": {
+      "base": "submit",
+      "present": "submits",
+      "gerund": "submitting"
+    },
+    "succeeded": {
+      "base": "succeed",
+      "present": "succeeds",
+      "gerund": "succeeding"
+    },
+    "summarized": {
+      "base": "summarize",
+      "present": "summarizes",
+      "gerund": "summarizing"
+    },
+    "supervised": {
+      "base": "supervise",
+      "present": "supervises",
+      "gerund": "supervising"
+    },
+    "supplied": {
+      "base": "supply",
+      "present": "supplies",
+      "gerund": "supplying"
+    },
+    "supported": {
+      "base": "support",
+      "present": "supports",
+      "gerund": "supporting"
+    },
+    "surpassed": {
+      "base": "surpass",
+      "present": "surpasses",
+      "gerund": "surpassing"
+    },
+    "surveyed": {
+      "base": "survey",
+      "present": "surveys",
+      "gerund": "surveying"
+    },
+    "sustained": {
+      "base": "sustain",
+      "present": "sustains",
+      "gerund": "sustaining"
+    },
+    "synced": {
+      "base": "sync",
+      "present": "syncs",
+      "gerund": "syncing"
+    },
+    "synthesized": {
+      "base": "synthesize",
+      "present": "synthesizes",
+      "gerund": "synthesizing"
+    },
+    "systematized": {
+      "base": "systematize",
+      "present": "systematizes",
+      "gerund": "systematizing"
+    },
+    "systemized": {
+      "base": "systemize",
+      "present": "systemizes",
+      "gerund": "systemizing"
+    },
+    "tabulated": {
+      "base": "tabulate",
+      "present": "tabulates",
+      "gerund": "tabulating"
+    },
+    "tagged": {
+      "base": "tag",
+      "present": "tags",
+      "gerund": "tagging"
+    },
+    "tallied": {
+      "base": "tally",
+      "present": "tallies",
+      "gerund": "tallying"
+    },
+    "targeted": {
+      "base": "target",
+      "present": "targets",
+      "gerund": "targeting"
+    },
+    "taught": {
+      "base": "teach",
+      "present": "teaches",
+      "gerund": "teaching"
+    },
+    "templatized": {
+      "base": "templatize",
+      "present": "templatizes",
+      "gerund": "templatizing"
+    },
+    "tested": {
+      "base": "test",
+      "present": "tests",
+      "gerund": "testing"
+    },
+    "throttled": {
+      "base": "throttle",
+      "present": "throttles",
+      "gerund": "throttling"
+    },
+    "tightened": {
+      "base": "tighten",
+      "present": "tightens",
+      "gerund": "tightening"
+    },
+    "tokenized": {
+      "base": "tokenize",
+      "present": "tokenizes",
+      "gerund": "tokenizing"
+    },
+    "topped": {
+      "base": "top",
+      "present": "tops",
+      "gerund": "topping"
+    },
+    "traced": {
+      "base": "trace",
+      "present": "traces",
+      "gerund": "tracing"
+    },
+    "tracked": {
+      "base": "track",
+      "present": "tracks",
+      "gerund": "tracking"
+    },
+    "trained": {
+      "base": "train",
+      "present": "trains",
+      "gerund": "training"
+    },
+    "transferred": {
+      "base": "transfer",
+      "present": "transfers",
+      "gerund": "transferring"
+    },
+    "transformed": {
+      "base": "transform",
+      "present": "transforms",
+      "gerund": "transforming"
+    },
+    "translated": {
+      "base": "translate",
+      "present": "translates",
+      "gerund": "translating"
+    },
+    "transpiled": {
+      "base": "transpile",
+      "present": "transpiles",
+      "gerund": "transpiling"
+    },
+    "triaged": {
+      "base": "triage",
+      "present": "triages",
+      "gerund": "triaging"
+    },
+    "triangulated": {
+      "base": "triangulate",
+      "present": "triangulates",
+      "gerund": "triangulating"
+    },
+    "trimmed": {
+      "base": "trim",
+      "present": "trims",
+      "gerund": "trimming"
+    },
+    "tripled": {
+      "base": "triple",
+      "present": "triples",
+      "gerund": "tripling"
+    },
+    "troubleshot": {
+      "base": "troubleshoot",
+      "present": "troubleshoots",
+      "gerund": "troubleshooting"
+    },
+    "tuned": {
+      "base": "tune",
+      "present": "tunes",
+      "gerund": "tuning"
+    },
+    "tutored": {
+      "base": "tutor",
+      "present": "tutors",
+      "gerund": "tutoring"
+    },
+    "unblocked": {
+      "base": "unblock",
+      "present": "unblocks",
+      "gerund": "unblocking"
+    },
+    "uncovered": {
+      "base": "uncover",
+      "present": "uncovers",
+      "gerund": "uncovering"
+    },
+    "undertook": {
+      "base": "undertake",
+      "present": "undertakes",
+      "gerund": "undertaking"
+    },
+    "underwrote": {
+      "base": "underwrite",
+      "present": "underwrites",
+      "gerund": "underwriting"
+    },
+    "unified": {
+      "base": "unify",
+      "present": "unifies",
+      "gerund": "unifying"
+    },
+    "unit-tested": {
+      "base": "unit-test",
+      "present": "unit-tests",
+      "gerund": "unit-testing"
+    },
+    "united": {
+      "base": "unite",
+      "present": "unites",
+      "gerund": "uniting"
+    },
+    "unveiled": {
+      "base": "unveil",
+      "present": "unveils",
+      "gerund": "unveiling"
+    },
+    "updated": {
+      "base": "update",
+      "present": "updates",
+      "gerund": "updating"
+    },
+    "upgraded": {
+      "base": "upgrade",
+      "present": "upgrades",
+      "gerund": "upgrading"
+    },
+    "uplifted": {
+      "base": "uplift",
+      "present": "uplifts",
+      "gerund": "uplifting"
+    },
+    "upskilled": {
+      "base": "upskill",
+      "present": "upskills",
+      "gerund": "upskilling"
+    },
+    "upsold": {
+      "base": "upsell",
+      "present": "upsells",
+      "gerund": "upselling"
+    },
+    "validated": {
+      "base": "validate",
+      "present": "validates",
+      "gerund": "validating"
+    },
+    "valued": {
+      "base": "value",
+      "present": "values",
+      "gerund": "valuing"
+    },
+    "vectorized": {
+      "base": "vectorize",
+      "present": "vectorizes",
+      "gerund": "vectorizing"
+    },
+    "ventured": {
+      "base": "venture",
+      "present": "ventures",
+      "gerund": "venturing"
+    },
+    "verified": {
+      "base": "verify",
+      "present": "verifies",
+      "gerund": "verifying"
+    },
+    "versioned": {
+      "base": "version",
+      "present": "versions",
+      "gerund": "versioning"
+    },
+    "vetted": {
+      "base": "vet",
+      "present": "vets",
+      "gerund": "vetting"
+    },
+    "virtualized": {
+      "base": "virtualize",
+      "present": "virtualizes",
+      "gerund": "virtualizing"
+    },
+    "visualized": {
+      "base": "visualize",
+      "present": "visualizes",
+      "gerund": "visualizing"
+    },
+    "volunteered": {
+      "base": "volunteer",
+      "present": "volunteers",
+      "gerund": "volunteering"
+    },
+    "wired": {
+      "base": "wire",
+      "present": "wires",
+      "gerund": "wiring"
+    },
+    "wireframed": {
+      "base": "wireframe",
+      "present": "wireframes",
+      "gerund": "wireframing"
+    },
+    "won": {
+      "base": "win",
+      "present": "wins",
+      "gerund": "winning"
+    },
+    "wrangled": {
+      "base": "wrangle",
+      "present": "wrangles",
+      "gerund": "wrangling"
+    },
+    "wrote": {
+      "base": "write",
+      "present": "writes",
+      "gerund": "writing"
+    },
+    "yielded": {
+      "base": "yield",
+      "present": "yields",
+      "gerund": "yielding"
+    }
+  },
+  "british_variants": {
+    "amortised": {
+      "canonical": "amortized",
+      "base": "amortise",
+      "present": "amortises",
+      "gerund": "amortising"
+    },
+    "analysed": {
+      "canonical": "analyzed",
+      "base": "analyse",
+      "present": "analyses",
+      "gerund": "analysing"
+    },
+    "authorised": {
+      "canonical": "authorized",
+      "base": "authorise",
+      "present": "authorises",
+      "gerund": "authorising"
+    },
+    "capitalised": {
+      "canonical": "capitalized",
+      "base": "capitalise",
+      "present": "capitalises",
+      "gerund": "capitalising"
+    },
+    "categorised": {
+      "canonical": "categorized",
+      "base": "categorise",
+      "present": "categorises",
+      "gerund": "categorising"
+    },
+    "centralised": {
+      "canonical": "centralized",
+      "base": "centralise",
+      "present": "centralises",
+      "gerund": "centralising"
+    },
+    "co-organised": {
+      "canonical": "co-organized",
+      "base": "co-organise",
+      "present": "co-organises",
+      "gerund": "co-organising"
+    },
+    "conceptualised": {
+      "canonical": "conceptualized",
+      "base": "conceptualise",
+      "present": "conceptualises",
+      "gerund": "conceptualising"
+    },
+    "containerised": {
+      "canonical": "containerized",
+      "base": "containerise",
+      "present": "containerises",
+      "gerund": "containerising"
+    },
+    "customised": {
+      "canonical": "customized",
+      "base": "customise",
+      "present": "customises",
+      "gerund": "customising"
+    },
+    "denormalised": {
+      "canonical": "denormalized",
+      "base": "denormalise",
+      "present": "denormalises",
+      "gerund": "denormalising"
+    },
+    "deserialised": {
+      "canonical": "deserialized",
+      "base": "deserialise",
+      "present": "deserialises",
+      "gerund": "deserialising"
+    },
+    "dockerised": {
+      "canonical": "dockerized",
+      "base": "dockerise",
+      "present": "dockerises",
+      "gerund": "dockerising"
+    },
+    "economised": {
+      "canonical": "economized",
+      "base": "economise",
+      "present": "economises",
+      "gerund": "economising"
+    },
+    "equalised": {
+      "canonical": "equalized",
+      "base": "equalise",
+      "present": "equalises",
+      "gerund": "equalising"
+    },
+    "evangelised": {
+      "canonical": "evangelized",
+      "base": "evangelise",
+      "present": "evangelises",
+      "gerund": "evangelising"
+    },
+    "familiarised": {
+      "canonical": "familiarized",
+      "base": "familiarise",
+      "present": "familiarises",
+      "gerund": "familiarising"
+    },
+    "finalised": {
+      "canonical": "finalized",
+      "base": "finalise",
+      "present": "finalises",
+      "gerund": "finalising"
+    },
+    "formalised": {
+      "canonical": "formalized",
+      "base": "formalise",
+      "present": "formalises",
+      "gerund": "formalising"
+    },
+    "galvanised": {
+      "canonical": "galvanized",
+      "base": "galvanise",
+      "present": "galvanises",
+      "gerund": "galvanising"
+    },
+    "itemised": {
+      "canonical": "itemized",
+      "base": "itemise",
+      "present": "itemises",
+      "gerund": "itemising"
+    },
+    "labelled": {
+      "canonical": "labeled",
+      "base": "label",
+      "present": "labels",
+      "gerund": "labelling"
+    },
+    "maximised": {
+      "canonical": "maximized",
+      "base": "maximise",
+      "present": "maximises",
+      "gerund": "maximising"
+    },
+    "minimised": {
+      "canonical": "minimized",
+      "base": "minimise",
+      "present": "minimises",
+      "gerund": "minimising"
+    },
+    "mobilised": {
+      "canonical": "mobilized",
+      "base": "mobilise",
+      "present": "mobilises",
+      "gerund": "mobilising"
+    },
+    "modelled": {
+      "canonical": "modeled",
+      "base": "model",
+      "present": "models",
+      "gerund": "modelling"
+    },
+    "modernised": {
+      "canonical": "modernized",
+      "base": "modernise",
+      "present": "modernises",
+      "gerund": "modernising"
+    },
+    "modularised": {
+      "canonical": "modularized",
+      "base": "modularise",
+      "present": "modularises",
+      "gerund": "modularising"
+    },
+    "monetised": {
+      "canonical": "monetized",
+      "base": "monetise",
+      "present": "monetises",
+      "gerund": "monetising"
+    },
+    "normalised": {
+      "canonical": "normalized",
+      "base": "normalise",
+      "present": "normalises",
+      "gerund": "normalising"
+    },
+    "optimised": {
+      "canonical": "optimized",
+      "base": "optimise",
+      "present": "optimises",
+      "gerund": "optimising"
+    },
+    "organised": {
+      "canonical": "organized",
+      "base": "organise",
+      "present": "organises",
+      "gerund": "organising"
+    },
+    "parallelised": {
+      "canonical": "parallelized",
+      "base": "parallelise",
+      "present": "parallelises",
+      "gerund": "parallelising"
+    },
+    "prioritised": {
+      "canonical": "prioritized",
+      "base": "prioritise",
+      "present": "prioritises",
+      "gerund": "prioritising"
+    },
+    "publicised": {
+      "canonical": "publicized",
+      "base": "publicise",
+      "present": "publicises",
+      "gerund": "publicising"
+    },
+    "quantised": {
+      "canonical": "quantized",
+      "base": "quantise",
+      "present": "quantises",
+      "gerund": "quantising"
+    },
+    "rationalised": {
+      "canonical": "rationalized",
+      "base": "rationalise",
+      "present": "rationalises",
+      "gerund": "rationalising"
+    },
+    "realised": {
+      "canonical": "realized",
+      "base": "realise",
+      "present": "realises",
+      "gerund": "realising"
+    },
+    "remodelled": {
+      "canonical": "remodeled",
+      "base": "remodel",
+      "present": "remodels",
+      "gerund": "remodelling"
+    },
+    "reorganised": {
+      "canonical": "reorganized",
+      "base": "reorganise",
+      "present": "reorganises",
+      "gerund": "reorganising"
+    },
+    "revitalised": {
+      "canonical": "revitalized",
+      "base": "revitalise",
+      "present": "revitalises",
+      "gerund": "revitalising"
+    },
+    "scrutinised": {
+      "canonical": "scrutinized",
+      "base": "scrutinise",
+      "present": "scrutinises",
+      "gerund": "scrutinising"
+    },
+    "serialised": {
+      "canonical": "serialized",
+      "base": "serialise",
+      "present": "serialises",
+      "gerund": "serialising"
+    },
+    "stabilised": {
+      "canonical": "stabilized",
+      "base": "stabilise",
+      "present": "stabilises",
+      "gerund": "stabilising"
+    },
+    "standardised": {
+      "canonical": "standardized",
+      "base": "standardise",
+      "present": "standardises",
+      "gerund": "standardising"
+    },
+    "strategised": {
+      "canonical": "strategized",
+      "base": "strategise",
+      "present": "strategises",
+      "gerund": "strategising"
+    },
+    "summarised": {
+      "canonical": "summarized",
+      "base": "summarise",
+      "present": "summarises",
+      "gerund": "summarising"
+    },
+    "systematised": {
+      "canonical": "systematized",
+      "base": "systematise",
+      "present": "systematises",
+      "gerund": "systematising"
+    },
+    "systemised": {
+      "canonical": "systemized",
+      "base": "systemise",
+      "present": "systemises",
+      "gerund": "systemising"
+    },
+    "templatised": {
+      "canonical": "templatized",
+      "base": "templatise",
+      "present": "templatises",
+      "gerund": "templatising"
+    },
+    "tokenised": {
+      "canonical": "tokenized",
+      "base": "tokenise",
+      "present": "tokenises",
+      "gerund": "tokenising"
+    },
+    "vectorised": {
+      "canonical": "vectorized",
+      "base": "vectorise",
+      "present": "vectorises",
+      "gerund": "vectorising"
+    },
+    "virtualised": {
+      "canonical": "virtualized",
+      "base": "virtualise",
+      "present": "virtualises",
+      "gerund": "virtualising"
+    },
+    "visualised": {
+      "canonical": "visualized",
+      "base": "visualise",
+      "present": "visualises",
+      "gerund": "visualising"
+    }
+  }
+}
