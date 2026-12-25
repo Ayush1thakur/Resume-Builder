@@ -1,0 +1,102 @@
+# Resume-Builder scoring configuration.
+# Every weight here is a project default: no ATS vendor publishes scoring weights (see docs/BUILD_SPEC.md §8).
+config_version: "1.0.0"
+
+profiles:
+  default_region: india_private      # india_campus | india_private | global
+  default_strictness: strict         # strict | lenient
+
+overall:
+  weights_without_jd: {parseability: 0.60, quality: 0.40}
+  weights_with_jd: {parseability: 0.30, quality: 0.20, jd_match: 0.50}
+  bands:
+    - {min: 80, label: strong}
+    - {min: 65, label: competitive}
+    - {min: 50, label: needs work}
+    - {min: 0, label: weak}
+
+scores:
+  parseability:
+    categories: {file: 20, layout: 25, typography: 10, sections: 20, contact: 15, dates: 10}
+  quality:
+    categories: {impact: 30, wording: 25, bullets: 15, length: 10, conventions: 10, integrity: 10}
+  ceilings:
+    FILE-07: {parseability: 60}
+    STUFF-01: {quality: 50, overall: 50}
+    STUFF-04: {quality: 50, overall: 50}
+
+jd_match:
+  weights: {hard_required: 35, hard_preferred: 10, title: 10, experience_years: 15, education: 10,
+            soft_skills: 5, other_keywords: 10, placement_recency: 5}
+  credit: {exact: 1.0, alias: 0.8, stem: 0.5, missing: 0}
+  experience_blend: {overall: 0.7, per_skill: 0.3}
+  education: {one_level_below: 0.5, field_mismatch: 0.8}
+  placement: {dated_role: 1.0, project: 0.75, summary_or_other: 0.25, skills_list_only: 0}
+  stuffing_multiplier: 0.9
+  section_weights: {required: 1.0, responsibilities: 0.7, body: 0.6, preferred: 0.4}
+  repeat_step: 0.25
+  title_boost: 1.5
+  position_boost: 1.1
+  max_other_keywords: 20
+
+grade:
+  most_fraction: 0.5
+  a_min_average: 0.75
+
+experience:
+  internship_factor: 0
+  years_tolerance_months: 0
+  gap_months: 6
+  old_role_months: 180
+
+stage:
+  fresher_max_months: 36
+
+matching:
+  stem_window: 8
+  recent_months: 36
+  fuzzy_min_ratio: 90
+
+# Per-rule overrides. A rule that is not listed uses the catalogue default in src/resume_ats/rules/.
+# Keys: enabled, severity, points, params.
+rules:
+  LAY-01: {points: 10, severity: high}
+  LAY-02: {points: 8, severity: high}
+  CON-04: {params: {require_country_code: true}}
+  CON-08: {params: {points_each: 1, cap: 3}}
+  CON-09: {points: 3, severity: medium}
+  DATE-01: {params: {year_only_pts: 2.5}}
+  TYP-03: {params: {body_min_pt: 10}}
+  TYP-04: {params: {min_any_pt: 9}}
+  STUFF-02: {params: {density_max: 0.03}}
+  LEN-02: {params: {pass_min: 400, pass_max: 1000, warn_min: 300, warn_max: 1600}}
+  QUANT-01: {params: {target: 0.40, floor: 0.10}}
+  LANG-03: {params: {target: 0.90, floor: 0.50}}
+
+# Overlays: dotted path -> value. A mapping is merged into the target; a scalar replaces it.
+overlays:
+  strictness:
+    strict: {}
+    lenient:
+      jd_match.credit.alias: 1.0
+      jd_match.credit.stem: 1.0
+      experience.internship_factor: 1
+      experience.years_tolerance_months: 6
+      rules.LAY-01: {points: 4, severity: medium}
+      rules.LAY-02: {points: 4, severity: medium}
+      rules.SEC-02: {params: {contested_points: 0}}
+      rules.DATE-01: {params: {year_only_pts: 1}}
+      rules.TYP-03: {params: {body_min_pt: 8.5}}
+      rules.TYP-04: {params: {min_any_pt: 8}}
+      rules.STUFF-02: {params: {density_max: 0.04}}
+  region:
+    india_private: {}
+    global:
+      rules.CON-08: {params: {points_each: 1.5, cap: 4}}
+      rules.CON-09: {points: 4, severity: high}
+    india_campus:
+      rules.CON-04: {params: {require_country_code: false}}
+      rules.CON-08: {severity: info, points: 0}
+      rules.CON-09: {severity: info, points: 0}
+      rules.CON-10: {enabled: false}
+      rules.LEN-01: {params: {fresher_two_pages: fail}}

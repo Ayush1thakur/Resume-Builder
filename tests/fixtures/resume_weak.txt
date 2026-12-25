@@ -1,0 +1,43 @@
+Resume
+Priya Sharma
+Software Engineer
+priya.sharma1998@yahoo.com | 9876543210 | linkedin.com/in/priya-sharma | github.com/priyasharma
+Pune, Maharashtra
+
+ABOUT ME
+I am a hard-working team player seeking an opportunity to grow. Software engineer with 3 years of experience in python and javascript building web applications.
+
+WORK EXPERIENCE
+Software Engineer | Acme Technologies Pvt Ltd | Pune, India | Jan 2022 - Till date
+- Responsible for developing REST APIs in Python and Django serving 40k users
+- Successfully reduced API latency by 35% by adding Redis caching
+- Worked on the payments module using Postgres and Docker
+- Helped the team with code reviews, bug fixes, etc.
+- Developing CI/CD pipelines on Jenkins for 12 microservices
+
+Junior Developer | Globex Solutions | Mumbai, India | 2020 - 2021
+- I developed internal dashboards with React and Node js
+- Managed various tasks for the support team
+- Wrote unit tests
+
+PROJECTS
+Expense Tracker
+- Built a full-stack expense tracker using React, Node.js and MongoDB with 500+ downloads
+- Deployed on AWS EC2 with Docker
+
+TECHNICAL SKILLS
+Languages: Python, Javascript, SQL, Java
+Frameworks: Django, React, Node.js
+Tools: Docker, Git, Jenkins, Postgres, Redis
+Soft Skills: Leadership, Communication, Teamwork, Problem Solving
+
+EDUCATION
+B.Tech in Computer Science, Pune Institute of Technology, 2016 - 2020, CGPA: 8.1
+
+PERSONAL DETAILS
+Date of Birth: 12/05/1998
+Marital Status: Single
+
+DECLARATION
+I hereby declare that the above information is true to the best of my knowledge.
+References available on request

@@ -1,0 +1,26 @@
+Job Title: Senior Backend Engineer
+
+About Us
+Initech is a fast-growing fintech company. We love Kubernetes memes and free snacks.
+
+Responsibilities
+- Design and build scalable REST APIs and microservices in Python
+- Own CI/CD pipelines and improve deployment reliability
+- Collaborate with product managers and mentor junior engineers
+- Improve observability and performance of payment processing systems
+
+Requirements
+- 4+ years of experience in backend development
+- Strong proficiency in Python and Django or FastAPI
+- Experience with PostgreSQL and Redis
+- Hands-on experience with Docker and AWS
+- Bachelor's degree in Computer Science or related field
+- Excellent communication and problem solving skills
+
+Nice to have
+- Kubernetes and Terraform
+- Experience with Kafka
+- GraphQL is a plus
+
+Benefits
+- Health insurance, stock options, and flexible working hours

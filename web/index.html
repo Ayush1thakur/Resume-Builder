@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume ATS Checker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div>
+      <h1>Resume ATS Checker</h1>
+      <p class="sub">Match a resume to a job description, find the missing keywords, and update the resume. Runs on this computer only.</p>
+    </div>
+    <span id="version" class="muted small"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="input-card">
+    <div class="grid2">
+      <div>
+        <label class="lbl">Resume</label>
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a resume file">
+          <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+          <div id="drop-text"><strong>Drop a PDF, DOCX or TXT here</strong><br><span class="muted">or click to choose a file</span></div>
+        </div>
+        <details id="paste-box">
+          <summary>Or paste the resume text</summary>
+          <textarea id="resume-text" rows="8" placeholder="Paste resume text. Layout and font checks need the real file."></textarea>
+        </details>
+      </div>
+      <div>
+        <label class="lbl" for="jd">Job description <span class="muted">(optional, needed for matching and keywords)</span></label>
+        <textarea id="jd" rows="9" placeholder="Paste the full job description here."></textarea>
+      </div>
+    </div>
+    <div class="opts">
+      <label>Region <select id="region"></select></label>
+      <label>Strictness <select id="strictness"></select></label>
+      <label>Career stage
+        <select id="stage">
+          <option value="auto">Auto</option><option value="fresher">Fresher</option><option value="experienced">Experienced</option>
+        </select>
+      </label>
+      <label>As-of date <input type="date" id="asof"></label>
+      <button id="go" class="btn primary">Analyse resume</button>
+      <span id="busy" class="muted" hidden>Working…</span>
+    </div>
+    <div id="error" class="alert bad" hidden></div>
+  </section>
+
+  <div id="results" hidden>
+    <section id="scores" class="scores"></section>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <section id="panel" class="card"></section>
+  </div>
+
+  <footer class="foot muted small" id="foot"></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
