@@ -112,7 +112,13 @@ use them to improve its products and human reviewers may read them; with billing
 | `ai_runs` | agent run | analysis it started from, status, message, hashes, settings used, scores before and after |
 | `ai_steps` | agent call | round, agent, model, time, tokens, the agent's answer |
 | `ai_suggestions` | resume line | before, after, accepted / rejected / unchanged, reason, review score, score change, attempts, the update run that applied it |
+| `ai_events` | log entry of an agent run | time, level, agent, round, message: every call, check and decision in order |
 | `format_runs` | layout design | who chose it (agent, rules or default), visual score before and after, pages, font, sizes, margins, section order, every plan tried and why it was refused |
+
+### Logs
+
+- **In the app**: the agent panel shows the run's log live: each model call with its time and tokens, each line blocked, accepted or rejected with the reason, each score the scorer measured, and why the run stopped.
+- **On disk**: `output/ats.log` (next to the database, rotated at 1 MB) and the server's console get one line per API request and per agent event. The Gemini key is never logged.
 
 ### Guardrails of the rewriting agents
 
@@ -137,7 +143,8 @@ layout facts + outline --> rules plan ----------+
                                  +------------------- problems, next round ---------------------------------- no | yes --> preview --> apply
 ```
 
-- "Fix the layout" uses rules only and needs no key. "Design with the format agent" asks Gemini for a plan and falls back to the rules plan, then to the plain default, when its plans fail.
+- The format agent runs in the same run as the rewriting agents: "Run agents" rewrites the lines, then designs the layout, under one harness and one log. Its plan falls back to the rules plan, then to the plain default, when it fails the checks. It is not called when the rules layout already scores at or above the target score.
+- "Fix the layout without AI" uses rules only and needs no key.
 - A plan can set the font (nine standard ones), text size (10-12 pt), margins (0.5-1 in), line spacing, heading style and section order. Anything else in the model's answer is ignored, and values outside the ranges are pulled back in.
 - A layout cannot change, add or drop a word: sections move whole, and the file built in the new layout is read back and compared word for word.
 - The agent is sent section names and sizes, not the text of the resume or the job description.

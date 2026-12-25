@@ -13,7 +13,7 @@ function Score({ label, value }) {
 }
 
 /** How the resume looks, and a layout that fixes it. The layout never changes a word: it sets fonts, sizes, spacing and section order. */
-export default function FormatPanel({ visual, look, style, setStyle, running, onDesign, onClear, busy }) {
+export default function FormatPanel({ visual, look, style, setStyle, running, onDesign, onClear, busy, agentsRunning = false }) {
   const open = (visual?.findings || []).filter((f) => f.fixed_by_layout);
   const manual = (visual?.findings || []).filter((f) => !f.fixed_by_layout);
   const set = (k, v) => setStyle({ ...style, [k]: v });
@@ -30,11 +30,8 @@ export default function FormatPanel({ visual, look, style, setStyle, running, on
       <div className="row">
         <h3>Layout and look</h3><span className="spacer" />
         {look && <button type="button" className="btn sm" onClick={onClear}>Remove layout</button>}
-        <button type="button" className="btn" disabled={running || busy} onClick={() => onDesign(false)}>
-          {running === "rules" ? <span className="spinner" aria-hidden="true" /> : <Icon name="check" />} Fix the layout
-        </button>
-        <button type="button" className="btn primary" disabled={running || busy} onClick={() => onDesign(true)}>
-          {running === "ai" ? <span className="spinner" aria-hidden="true" /> : <Icon name="spark" />} {running === "ai" ? "Designing…" : "Design with the format agent"}
+        <button type="button" className="btn" disabled={running || busy || agentsRunning} onClick={() => onDesign(false)}>
+          {running === "rules" ? <span className="spinner" aria-hidden="true" /> : <Icon name="check" />} Fix the layout without AI
         </button>
       </div>
       {visual && !look && (
@@ -43,7 +40,7 @@ export default function FormatPanel({ visual, look, style, setStyle, running, on
             ? <>Your file scores <strong>{visual.score} / 100</strong> for how it looks: {visual.facts.columns > 1 ? `${visual.facts.columns} columns` : "one column"}
               {visual.facts.fonts.length > 0 && <>, {visual.facts.fonts.slice(0, 2).join(" and ")}</>}{visual.facts.body_pt && <> at {visual.facts.body_pt} pt</>}
               {visual.facts.pages && <>, {plural(visual.facts.pages, "page")}</>}.</>
-            : "Pasted text and LaTeX code have no measurable layout, so only section order and length are judged here."} The layout this tool builds is one column with a standard font. “Fix the layout” picks sizes, spacing and section order by rule; the format agent proposes its own, and code checks it before it is used. Neither changes a word, and the agent is sent no text from your resume.</p>
+            : "Pasted text and LaTeX code have no measurable layout, so only section order and length are judged here."} The layout this tool builds is one column with a standard font. “Run agents” above designs the layout in the same run as the rewrites: the format agent proposes a plan and code checks it before it is used. “Fix the layout without AI” picks sizes, spacing and section order by rule alone. Neither changes a word.{agentsRunning && " The agents are working; the layout arrives when they finish."}</p>
           {open.length > 0 && <ul className="applied">{open.map((f) => <li key={f.rule_id}><Pill kind={f.status === "fail" ? "bad" : "warn"}>{f.rule_id}</Pill> {f.title}<div className="muted small">{f.message}</div></li>)}</ul>}
         </>
       )}

@@ -36,6 +36,12 @@ $env:ATS_DB="D:\somewhere\ats.db"; .venv\Scripts\ats serve     # keep the histor
 Saved to `output\ats.db` (not committed), an ordinary SQLite file that never leaves this computer.
 Browse it in the app under History → Database, or open the file in DB Browser for SQLite (File → Open Database).
 
+## Logs
+
+```powershell
+Get-Content output\ats.log -Tail 40 -Wait      # follow requests and agent events live
+```
+
 ## Command line
 
 ```powershell

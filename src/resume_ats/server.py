@@ -19,7 +19,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import __version__, db, layout, llm
+import logging
+import time
+
+from . import __version__, db, layout, llm, logs
 from .agents import ai_edit, design_layout, find_targets, optimise
 from .config import REGIONS, STRICTNESS, load_config
 from .datafiles import load_data
@@ -121,6 +124,10 @@ class ApiKey(BaseModel):
     key: str = Field(min_length=20, max_length=300, pattern=r"^\s*[\x21-\x7e]+\s*$")
 
 
+log = logging.getLogger("resume_ats.api")
+agent_log = logging.getLogger("resume_ats.agents")
+LEVELS = {"info": logging.INFO, "warn": logging.WARNING, "error": logging.ERROR}
+
 AI_LOCK = threading.Lock()      # one agent run at a time, to stay inside free-tier rate limits
 AI_ACTIVE: set[int] = set()     # runs alive in this process; a 'running' row that is not here was interrupted
 
@@ -188,8 +195,27 @@ def _ai_edits(ai_run: dict, a: Analysis) -> dict[str, object]:
     return out
 
 
+def _layout_payload(result: dict, before: dict, saved: int | None) -> dict:
+    """A designed layout as the API reports it (without the page preview, which needs the resume)."""
+    check = result["check"]
+    return {"format_run_id": saved, "source": result["source"], "style": result["style"].public(), "reasons": result["reasons"],
+            "notes": result["notes"], "message": result["warning"], "attempts": result["attempts"], "before": before,
+            "after": {k: check[k] for k in ("visual", "pages", "last_page_fill", "overall", "parseability", "findings")}}
+
+
 def _agent_job(ai_run_id: int, a: Analysis, settings: dict, client: llm.GeminiClient, rescore) -> None:
+    """One run of the whole loop: the rewriting agents, then the format agent, under one harness and one log."""
+    def event(message: str, agent: str | None = None, round: int | None = None, level: str = "info") -> None:
+        agent_log.log(LEVELS.get(level, logging.INFO), "run %d [%s%s] %s", ai_run_id, agent or "harness", f" r{round}" if round else "", message)
+        try:
+            db.add_ai_event(ai_run_id, message, agent, round, level)
+        except Exception:                               # the log is a convenience; it must not stop the run
+            agent_log.exception("run %d: could not store the event", ai_run_id)
+
     try:
+        t0 = time.monotonic()
+        event(f"Run started. Model calls go to {', '.join(sorted({settings[k] for k in settings if k.startswith('model_')}))}; "
+              f"up to {settings['max_rounds']} rounds, target score {settings.get('target_score', 0):g}.")
         targets = {t.id: t for t in find_targets(a)}
 
         def score(texts: dict[str, str]) -> dict:
@@ -199,11 +225,28 @@ def _agent_job(ai_run_id: int, a: Analysis, settings: dict, client: llm.GeminiCl
             return {"overall": float(s["overall"]["score"]), "jd_match": float(s["jd_match"]["score"])}
 
         with client:
-            result = optimise(a, data_bundle(), settings, client, score, lambda step: db.add_ai_step(ai_run_id, step))
-        db.finish_ai_run(ai_run_id, result)
+            event("Step 1 of 2: rewriting the lines for the job.")
+            result = optimise(a, data_bundle(), settings, client, score, lambda step: db.add_ai_step(ai_run_id, step), event)
+            event("Step 2 of 2: designing the layout.")
+            look = None
+            try:
+                lines = _plain_lines(a.report)
+                designed = design_layout(a.report, _merged(lines), settings, client, _layout_verifier(lines, a.res.contact.get("name"), rescore), log=event)
+                before = layout.audit(a.report)
+                saved = db.save_format_run(None, a.report["inputs"]["resume_sha256"], designed, before["score"] if before["judged"] else None,
+                                           settings["model_format"] if any(x["source"] == "agent" for x in designed["attempts"]) else None)
+                look = _layout_payload(designed, before, saved)
+            except Exception as exc:                    # the rewrites are still good without a layout
+                agent_log.exception("run %d: layout step failed", ai_run_id)
+                event(f"The layout step failed ({type(exc).__name__}); the rewrites are kept.", "harness", level="error")
+        db.finish_ai_run(ai_run_id, result, look)
+        event(f"Run finished in {time.monotonic() - t0:.1f} s.")
     except llm.LLMError as exc:
+        event(f"Run failed: {exc}", level="error")
         db.fail_ai_run(ai_run_id, str(exc))
     except Exception as exc:
+        agent_log.exception("run %d crashed", ai_run_id)
+        event(f"Run stopped on an internal error ({type(exc).__name__}).", level="error")
         db.fail_ai_run(ai_run_id, f"The agents stopped on an internal error ({type(exc).__name__}).")
         raise
     finally:
@@ -213,10 +256,21 @@ def _agent_job(ai_run_id: int, a: Analysis, settings: dict, client: llm.GeminiCl
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Resume-Builder", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
+    logs.setup()
+    log.info("Server ready, version %s. Database %s, log file %s", __version__, db.db_path(), logs.log_path())
 
     @app.middleware("http")
     async def headers(request, call_next):
-        resp = await call_next(request)
+        t0 = time.monotonic()
+        try:
+            resp = await call_next(request)
+        except Exception:
+            log.exception("%s %s crashed", request.method, request.url.path)
+            raise
+        polling = request.method == "GET" and request.url.path.startswith("/api/ai/runs/")      # every 1.5 s while agents work
+        if not polling or resp.status_code >= 400:
+            log.log(logging.WARNING if resp.status_code >= 400 else logging.INFO, "%s %s -> %d in %d ms",
+                    request.method, request.url.path, resp.status_code, (time.monotonic() - t0) * 1000)
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
@@ -460,10 +514,12 @@ def create_app() -> FastAPI:
             verify = _layout_verifier(lines, person, rescore)
 
             def work():
+                say = lambda message, agent=None, round=None, level="info": agent_log.log(LEVELS.get(level, logging.INFO), "layout [%s] %s", agent or "harness", message)
                 if client is None:
-                    return design_layout(a.report, _merged(lines), settings, None, verify)
+                    return design_layout(a.report, _merged(lines), settings, None, verify, log=say)
                 with client:
-                    return design_layout(a.report, _merged(lines), settings, client, verify)
+                    # asked for by name, so the target score does not skip the agent here
+                    return design_layout(a.report, _merged(lines), {**settings, "target_score": 0}, client, verify, log=say)
 
             result = await run_in_threadpool(work)
         finally:
@@ -476,11 +532,7 @@ def create_app() -> FastAPI:
                                        before["score"] if before["judged"] else None, settings["model_format"] if ai else None)
         except Exception:
             pass                                       # history is a convenience, as in _save
-        check = result["check"]
-        return {"format_run_id": saved, "source": result["source"], "style": result["style"].public(), "reasons": result["reasons"],
-                "notes": result["notes"], "message": result["warning"], "attempts": result["attempts"], "before": before,
-                "after": {k: check[k] for k in ("visual", "pages", "last_page_fill", "overall", "parseability", "findings")},
-                "view": view_of(lines, person, style=result["style"])}
+        return {**_layout_payload(result, before, saved), "view": view_of(lines, person, style=result["style"])}
 
     @app.get("/api/format/runs")
     def format_runs(limit: int = 100):
@@ -506,7 +558,14 @@ def create_app() -> FastAPI:
             raise HTTPException(404, "That agent run is not in the history.")
         data, name = await _resume_bytes(resume, resume_text)
         a = _run(data, name, jd_text, region, strictness, stage, as_of, "", "")
-        return {"proposals": [e.public() for e in _ai_edits(row, a).values()] if a.res else []}
+        if a.res is None:
+            return {"proposals": [], "layout": None}
+        look = row.get("layout")
+        if look:                                       # the stored style is validated again, then laid over the resume that was sent
+            lines = _plain_lines(a.report)
+            style = layout.validate_plan(look["style"], [ln["section"] for ln in lines])[0]
+            look = {**look, "style": style.public(), "view": view_of(lines, a.res.contact.get("name"), style=style)}
+        return {"proposals": [e.public() for e in _ai_edits(row, a).values()], "layout": look}
 
     @app.get("/")
     def root():

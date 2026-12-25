@@ -90,7 +90,8 @@ CREATE TABLE IF NOT EXISTS ai_runs (
     settings_json  TEXT    NOT NULL,                   -- the settings used, for comparing runs later
     overall_before REAL, overall_after REAL,
     jd_before      REAL, jd_after      REAL,
-    lines_skipped  INTEGER
+    lines_skipped  INTEGER,
+    layout_json    TEXT                                -- the layout designed in the same run: style, reasons, checks
 );
 CREATE TABLE IF NOT EXISTS ai_steps (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,6 +139,16 @@ CREATE TABLE IF NOT EXISTS format_runs (               -- one row each time a la
     attempts_json  TEXT    NOT NULL,                   -- every plan that was tried, with the checks it failed
     message        TEXT
 );
+CREATE TABLE IF NOT EXISTS ai_events (                 -- the log of an agent run: everything the harness did and decided, in order
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    ai_run_id  INTEGER NOT NULL REFERENCES ai_runs(id) ON DELETE CASCADE,
+    at         TEXT    NOT NULL,
+    level      TEXT    NOT NULL CHECK (level IN ('info', 'warn', 'error')),
+    agent      TEXT,                                   -- implementation, feedback, validation, format, scorer or harness
+    round      INTEGER,
+    message    TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_events_run ON ai_events(ai_run_id);
 CREATE INDEX IF NOT EXISTS idx_ai_runs_run ON ai_runs(run_id);
 CREATE INDEX IF NOT EXISTS idx_ai_steps_run ON ai_steps(ai_run_id);
 CREATE INDEX IF NOT EXISTS idx_runs_created ON runs(created_at DESC);
@@ -157,6 +168,8 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    if "layout_json" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_runs)")}:
+        con.execute("ALTER TABLE ai_runs ADD COLUMN layout_json TEXT")       # the layout designed in the same run
     have = {r["name"] for r in con.execute("PRAGMA table_info(ai_settings)")}
     for col, kind in (("model_format", "TEXT"), ("target_score", "REAL")):       # settings added after the table was first made
         if col not in have:
@@ -262,7 +275,13 @@ def add_ai_step(ai_run_id: int, step: dict) -> None:
                      step["output_tokens"], json.dumps(step["output"], ensure_ascii=False)))
 
 
-def finish_ai_run(ai_run_id: int, result: dict) -> None:
+def add_ai_event(ai_run_id: int, message: str, agent: str | None = None, round: int | None = None, level: str = "info") -> None:
+    with closing(connect()) as con, con:
+        con.execute("INSERT INTO ai_events (ai_run_id, at, level, agent, round, message) VALUES (?, ?, ?, ?, ?, ?)",
+                    (ai_run_id, _now(), level if level in ("info", "warn", "error") else "info", agent, round, message[:1000]))
+
+
+def finish_ai_run(ai_run_id: int, result: dict, layout: dict | None = None) -> None:
     b, a = result["before"], result["after"]
     with closing(connect()) as con, con:
         con.executemany("INSERT INTO ai_suggestions (ai_run_id, target, before_text, after_text, status, reason, feedback_score, ats_delta, jd_delta, attempts) "
@@ -270,8 +289,9 @@ def finish_ai_run(ai_run_id: int, result: dict) -> None:
                         [(ai_run_id, s["target"].id, s["target"].text, s["after"], s["status"], s["reason"], s["feedback_score"],
                           s["ats_delta"], s["jd_delta"], s["attempts"]) for s in result["items"]])
         con.execute("UPDATE ai_runs SET status = 'done', finished_at = ?, message = ?, overall_before = ?, overall_after = ?, jd_before = ?, jd_after = ?, "
-                    "lines_skipped = ? WHERE id = ?",
-                    (_now(), result["warning"], b["overall"], a["overall"], b["jd_match"], a["jd_match"], result["skipped"], ai_run_id))
+                    "lines_skipped = ?, layout_json = ? WHERE id = ?",
+                    (_now(), result["warning"], b["overall"], a["overall"], b["jd_match"], a["jd_match"], result["skipped"],
+                     json.dumps(layout, ensure_ascii=False) if layout else None, ai_run_id))
 
 
 def fail_ai_run(ai_run_id: int, message: str) -> None:
@@ -286,6 +306,9 @@ def get_ai_run(ai_run_id: int) -> dict | None:
             return None
         out = dict(row)
         out["settings"] = json.loads(out.pop("settings_json"))
+        raw = out.pop("layout_json", None)
+        out["layout"] = json.loads(raw) if raw else None
+        out["events"] = [dict(r) for r in con.execute("SELECT at, level, agent, round, message FROM ai_events WHERE ai_run_id = ? ORDER BY id", (ai_run_id,))]
         out["steps"] = [dict(r) for r in con.execute(
             "SELECT round, agent, model, duration_ms, input_tokens, output_tokens FROM ai_steps WHERE ai_run_id = ? ORDER BY id", (ai_run_id,))]
         out["suggestions"] = [dict(r) for r in con.execute("SELECT * FROM ai_suggestions WHERE ai_run_id = ? ORDER BY id", (ai_run_id,))]

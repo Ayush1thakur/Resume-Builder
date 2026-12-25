@@ -196,9 +196,20 @@ def _by_id(out: dict, ids: set[str]) -> dict[str, dict]:
     return {i["id"]: i for i in items if isinstance(i, dict) and i.get("id") in ids} if isinstance(items, list) else {}
 
 
+def _quiet(message: str, agent: str | None = None, round: int | None = None, level: str = "info") -> None:
+    pass
+
+
+def _short(text: str, n: int = 70) -> str:
+    return text if len(text) <= n else text[:n - 1] + "…"
+
+
 def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Callable[[dict[str, str]], dict],
-             on_step: Callable[[dict], None]) -> dict:
-    """Run the loop. `score` takes {target id: new text} and returns {'overall', 'jd_match'} for the resume with those rewrites."""
+             on_step: Callable[[dict], None], log: Callable = _quiet) -> dict:
+    """Run the loop. `score` takes {target id: new text} and returns {'overall', 'jd_match'} for the resume with those rewrites.
+
+    `log(message, agent, round, level)` is told everything the harness does and decides, as it happens.
+    """
     everything = find_targets(a)
     usable = [t for t in everything if len(t.text) <= MAX_LINE_CHARS]
     targets = usable[:settings["max_lines"]]
@@ -207,9 +218,12 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
     jd = a.jd
     job = {"title": jd.title_raw, "description": jd.text[:MAX_JD_CHARS]}
     base = score({})
+    log(f"Found {len(everything)} lines to work on; sending {len(targets)}. The resume scores {base['overall']:.1f} overall, "
+        f"{base['jd_match']:.1f} JD match.", "scorer")
     target = float(settings.get("target_score") or 0)          # 0: no early stop
     if target and base["overall"] >= target:                   # nothing to buy with model calls: make none
         done = "The resume already scores at or above the target, so no model was called."
+        log(f"Target score {target:g} is already met. The rewriting agents are not called.", "scorer")
         return {"items": [{"target": t, "status": "unchanged", "after": None, "reason": done, "feedback_score": None, "feedback": None,
                            "ats_delta": None, "jd_delta": None, "attempts": 0} for t in targets],
                 "before": base, "after": base, "skipped": len(everything) - len(targets),
@@ -222,8 +236,15 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
     def call(agent: str, payload: dict) -> tuple[dict, dict]:
         t0 = time.monotonic()
         model = settings[f"model_{agent}"]
-        out, usage = client.complete(model, SYSTEM[agent] + DATA_NOTE, json.dumps(payload, ensure_ascii=False), SCHEMAS[agent])
-        return out, {"agent": agent, "model": model, "duration_ms": round((time.monotonic() - t0) * 1000), **usage}
+        log(f"Calling {model} with {len(payload['lines'])} lines.", agent, rnd)
+        try:
+            out, usage = client.complete(model, SYSTEM[agent] + DATA_NOTE, json.dumps(payload, ensure_ascii=False), SCHEMAS[agent])
+        except LLMError as exc:
+            log(f"The call failed: {exc}", agent, rnd, "error")
+            raise
+        ms = round((time.monotonic() - t0) * 1000)
+        log(f"Answered in {ms / 1000:.1f} s ({usage.get('input_tokens', 0)} tokens in, {usage.get('output_tokens', 0)} out).", agent, rnd)
+        return out, {"agent": agent, "model": model, "duration_ms": ms, **usage}
 
     pending = list(targets)
     for rnd in range(1, settings["max_rounds"] + 1):
@@ -243,6 +264,7 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                 item = got.get(t.id)
                 if item is None or not isinstance(item.get("text"), str):       # no answer, or one that is not text
                     s["reason"] = "No usable rewrite was returned."
+                    log(f"{t.id}: no usable rewrite came back.", "harness", rnd, "warn")
                     retry.append(t)
                     continue
                 text = RX_BULLET.sub("", item["text"][:4 * MAX_LINE_CHARS].strip(), count=1).strip()
@@ -253,6 +275,7 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                 problem = guard(t.text, text, data)
                 if problem:
                     s["reason"] = problem
+                    log(f"{t.id} blocked by the hard checks before any review: {problem}", "harness", rnd, "warn")
                     retry.append(t)
                 else:
                     review.append(t)
@@ -281,16 +304,22 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                         problems.append(f"Recruiter review: {s['feedback'] or 'no review was given.'}")
                     if s["ats_delta"] < -0.05:
                         problems.append(f"It lowers the ATS score by {-s['ats_delta']:.1f}.")
+                    review_score = "none" if s["feedback_score"] is None else f"{s['feedback_score']:g}/10"
                     if problems:
                         s["reason"] = " ".join(problems)
+                        log(f"{t.id} rejected (review {review_score}, ATS {s['ats_delta']:+.1f}): {_short(s['reason'], 200)}", "harness", rnd, "warn")
                         retry.append(t)
                     else:
                         s.update(status="accepted", reason=s["feedback"])
+                        log(f"{t.id} accepted (review {review_score}, ATS {s['ats_delta']:+.1f}): {_short(s['after'])}", "harness", rnd)
+            tally = lambda status: sum(1 for s in state.values() if s["status"] == status)
+            log(f"Round {rnd} done: {tally('accepted')} accepted, {tally('unchanged')} left unchanged, {len(retry)} to try again.", "harness", rnd)
             pending = retry
         except LLMError as exc:
             if not any(s["status"] == "accepted" for s in state.values()):
                 raise
             warning = f"Stopped early in round {rnd}: {exc}"
+            log(warning + " The rewrites accepted so far are kept.", "harness", rnd, "error")
             break
         if not pending:
             break
@@ -300,7 +329,9 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                 for t in pending:
                     state[t.id]["reason"] += " Not tried again: the target score was reached."
                 warning = f"Stopped after round {rnd}: the score reached the target of {target:g} ({so_far['overall']:.1f})."
+                log(warning + " No further model calls.", "scorer", rnd)
                 break
+            log(f"Score with the accepted rewrites: {so_far['overall']:.1f}. Target {target:g} not reached, so another round runs.", "scorer", rnd)
 
     # Rewrites that are fine alone can still clash, for example by repeating a verb. Keep only those that hold up together.
     kept, current = {}, base
@@ -310,8 +341,11 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
         now = score({**kept, tid: s["after"]})
         if now["overall"] < current["overall"] - 0.05:
             s.update(status="rejected", reason="It lowers the ATS score when combined with the other rewrites.")
+            log(f"{tid} dropped: fine alone, but it lowers the score together with the other rewrites.", "scorer", level="warn")
         else:
             kept[tid], current = s["after"], now
+    log(f"Rewriting finished: {len(kept)} rewrites offered. Overall {base['overall']:.1f} → {current['overall']:.1f}, "
+        f"JD match {base['jd_match']:.1f} → {current['jd_match']:.1f}.", "scorer")
     return {"items": list(state.values()), "before": base, "after": current, "skipped": len(everything) - len(targets), "warning": warning}
 
 
@@ -330,7 +364,7 @@ def _reasons(raw: object) -> list[dict]:
 
 
 def design_layout(report: dict, items: list[dict], settings: dict, client, verify: Callable[[layout.Style], dict],
-                  on_step: Callable[[dict], None] = lambda step: None) -> dict:
+                  on_step: Callable[[dict], None] = lambda step: None, log: Callable = _quiet) -> dict:
     """Choose how the resume should look. `verify` renders the resume in a style, reads it back and returns
     {'problems': [...], 'overall', 'parseability', 'visual', 'pages', 'last_page_fill'}.
 
@@ -363,6 +397,10 @@ def design_layout(report: dict, items: list[dict], settings: dict, client, verif
         problems = worse(check, than) if than else list(check["problems"])
         attempts.append({"source": source, "style": style.public(), "problems": problems, "pages": check["pages"], "visual": check["visual"],
                          "overall": check["overall"], **extra})
+        log(f"Layout from {'the format agent' if source == 'agent' else 'the rules' if source == 'rules' else 'the plain default'} "
+            f"({style.font}, {style.body_pt:g} pt, {style.margin_in:g} in margins) built and read back: visual {check['visual']}, "
+            f"{check['pages']} page(s), overall {check['overall']:.1f}. " + ("Passed every check." if not problems else "Refused: " + _short(" ".join(problems), 220)),
+            "format" if source == "agent" else "harness", extra.get("round"), "info" if not problems or source == "default" else "warn")
         return check, problems
 
     plain, _ = layout.validate_plan({}, sections)
@@ -376,6 +414,10 @@ def design_layout(report: dict, items: list[dict], settings: dict, client, verif
         best = {"source": "rules", "style": rules, "reasons": why, "notes": [], "check": check}
 
     warning = None
+    target = float(settings.get("target_score") or 0)
+    if client is not None and target and best["check"]["visual"] >= target:
+        log(f"The layout already scores {best['check']['visual']} for its look, at or above the target of {target:g}. The format agent is not called.", "scorer")
+        client = None
     if client is not None:
         payload = {"career_stage": report["parsed"]["derived"].get("career_stage"), "current_file": layout.audit(report)["facts"],
                    "problems_in_current_file": [{"rule": f["rule_id"], "title": f["title"], "severity": f["severity"]} for f in layout.audit(report)["findings"]],
@@ -386,10 +428,13 @@ def design_layout(report: dict, items: list[dict], settings: dict, client, verif
         for rnd in range(1, settings["max_rounds"] + 1):
             try:
                 t0 = time.monotonic()
+                log(f"Calling {model} for a layout plan (section names and sizes only, no resume text).", "format", rnd)
                 out, usage = client.complete(model, SYSTEM["format"] + DATA_NOTE, json.dumps(payload | (last or {}), ensure_ascii=False), SCHEMAS["format"])
                 meta = {"round": rnd, "agent": "format", "model": model, "duration_ms": round((time.monotonic() - t0) * 1000), **usage}
+                log(f"Answered in {meta['duration_ms'] / 1000:.1f} s ({usage.get('input_tokens', 0)} tokens in, {usage.get('output_tokens', 0)} out).", "format", rnd)
             except LLMError as exc:
                 warning = f"The format agent stopped in round {rnd}: {exc}"
+                log(warning + " The layout chosen so far is kept.", "format", rnd, "error")
                 break
             on_step({**meta, "output": out})
             style, notes = layout.validate_plan(out, sections)
@@ -402,4 +447,7 @@ def design_layout(report: dict, items: list[dict], settings: dict, client, verif
             last = {"previous_plan": style.public(), "problems": problems + notes}
         else:
             warning = "The format agent's plans did not pass the checks, so the layout chosen by the rules is used."
+            log(warning, "harness", level="warn")
+    log(f"Layout chosen by {'the format agent' if best['source'] == 'agent' else 'the rules' if best['source'] == 'rules' else 'default'}: "
+        f"{best['style'].font}, {best['style'].body_pt:g} pt, visual score {best['check']['visual']}.", "harness")
     return {**best, "attempts": attempts, "warning": warning}

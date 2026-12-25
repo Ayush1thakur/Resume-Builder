@@ -245,3 +245,97 @@ def test_old_databases_gain_the_format_model_setting(tmp_path, monkeypatch):
     assert s["model_implementation"] == "a-model" and s["max_rounds"] == 3 and s["model_format"] == db.AI_DEFAULTS["model_format"]
     assert s["target_score"] == db.AI_DEFAULTS["target_score"]
     assert db.save_ai_settings({**s, "model_format": "other-model"})["model_format"] == "other-model" and db.get_ai_settings()["model_format"] == "other-model"
+
+
+# ------------------------------------------------------------------------------------------- one loop, one log
+
+class Team:
+    """All four agents behind one client: a writer that improves L9, reviewers that approve, and a format agent."""
+    PLAN = {"font": "Georgia", "body_pt": 11, "margin_in": 0.8, "line_spacing": 1.05, "heading_caps": True, "heading_rule": True,
+            "section_order": ["summary", "experience", "skills", "education", "projects", "personal_details", "references", "declaration"],
+            "reasons": [{"setting": "font", "reason": "A serif face suits a text-heavy resume."}]}
+
+    def __init__(self):
+        self.agents = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        pass
+
+    def complete(self, model, system, prompt, schema):
+        use = {"input_tokens": 5, "output_tokens": 4}
+        if "font" in schema["properties"]:
+            self.agents.append("format")
+            return self.PLAN, use
+        lines, props = json.loads(prompt)["lines"], schema["properties"]["items"]["items"]["properties"]
+        if "faithful" in props:
+            self.agents.append("validation")
+            return {"items": [{"id": x["id"], "faithful": True, "problem": ""} for x in lines]}, use
+        if "score" in props:
+            self.agents.append("feedback")
+            return {"items": [{"id": x["id"], "score": 9, "comment": "Clear."} for x in lines]}, use
+        self.agents.append("implementation")
+        return {"items": [{"id": x["id"], "text": "Developed REST APIs in Python and Django serving 40k users" if x["id"] == "L9" else x["text"]} for x in lines]}, use
+
+
+def run_agents(monkeypatch, **settings):
+    team = Team()
+    monkeypatch.setattr(server, "_need_client", lambda: team)
+    db.save_ai_settings({**db.AI_DEFAULTS, **settings})
+    run_id = client.post("/api/ai/optimize", **upload()).json()["ai_run_id"]
+    for _ in range(300):
+        row = client.get(f"/api/ai/runs/{run_id}").json()
+        if row["status"] != "running":
+            return team, row
+        import time
+        time.sleep(0.05)
+    raise AssertionError("the run did not finish")
+
+
+def test_one_run_rewrites_then_designs_the_layout_and_logs_every_decision(monkeypatch):
+    team, row = run_agents(monkeypatch, target_score=0)
+    assert row["status"] == "done", row["message"]
+    assert team.agents[0] == "implementation" and team.agents[-1] == "format"                 # one loop: rewrite, review, then layout
+    assert sorted(team.agents[1:3]) == ["feedback", "validation"] and len(team.agents) == 4   # the two reviewers run side by side
+    assert row["layout"]["source"] == "agent" and row["layout"]["style"]["font"] == "Georgia"
+    said = [e["message"] for e in row["events"]]
+    order = [next(i for i, m in enumerate(said) if key in m) for key in
+             ("Run started", "Step 1 of 2", "Calling", "L9 accepted", "Round 1 done", "Rewriting finished", "Step 2 of 2", "Layout chosen by the format agent", "Run finished")]
+    assert order == sorted(order)
+    assert {e["agent"] for e in row["events"]} >= {"implementation", "feedback", "validation", "format", "scorer", "harness"}
+    assert all(e["at"] and e["level"] in ("info", "warn", "error") for e in row["events"])
+    got = client.post(f"/api/ai/runs/{row['id']}/proposals", **upload()).json()
+    assert [p["after"] for p in got["proposals"]] == ["Developed REST APIs in Python and Django serving 40k users"]
+    assert got["layout"]["view"]["style"]["font"] == "Georgia" and got["layout"]["view"]["items"]
+    assert db.list_format_runs()[0]["source"] == "agent"
+    from resume_ats import logs
+    text = logs.log_path().read_text(encoding="utf-8")
+    assert f"run {row['id']} [harness] Run started" in text and "POST /api/ai/optimize -> 202" in text and "L9 accepted" in text
+
+
+def test_the_target_score_stops_both_kinds_of_model_call_in_the_shared_run(monkeypatch):
+    team, row = run_agents(monkeypatch, target_score=1)                                       # any resume scores above 1
+    assert row["status"] == "done" and team.agents == []                                      # no model was called at all
+    assert row["layout"]["source"] == "rules"                                                 # the layout is still designed, by the rules
+    said = " ".join(e["message"] for e in row["events"])
+    assert "rewriting agents are not called" in said and "format agent is not called" in said
+    db.save_ai_settings(dict(db.AI_DEFAULTS))
+
+
+def test_a_failed_run_is_logged_with_its_reason(monkeypatch):
+    class Down(Team):
+        def complete(self, *a):
+            raise llm.LLMError("The Gemini usage limit was reached.")
+    monkeypatch.setattr(server, "_need_client", lambda: Down())
+    db.save_ai_settings({**db.AI_DEFAULTS, "target_score": 0})
+    run_id = client.post("/api/ai/optimize", **upload()).json()["ai_run_id"]
+    import time
+    for _ in range(300):
+        row = client.get(f"/api/ai/runs/{run_id}").json()
+        if row["status"] != "running":
+            break
+        time.sleep(0.05)
+    assert row["status"] == "error" and any(e["level"] == "error" and "usage limit" in e["message"] for e in row["events"])
+    db.save_ai_settings(dict(db.AI_DEFAULTS))

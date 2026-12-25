@@ -137,6 +137,7 @@ export default function App() {
     const old = new Set(report.proposals.filter((p) => p.category === "ai").map((p) => p.id));      // the last run's rewrites
     setPicked((s) => new Set([...s].filter((x) => !old.has(x))));
     setReport((r) => ({ ...r, proposals: r.proposals.filter((p) => !old.has(p.id)) }));
+    clearLook();                                      // the run designs a layout too
     setAiRunning(true);
     setAiRun(null);
     try {
@@ -147,8 +148,9 @@ export default function App() {
         const run = await send(`/api/ai/runs/${id}`);
         if (!current()) return;
         if (run.status !== "running") {
-          const { proposals } = run.status === "done" ? await post(`/api/ai/runs/${id}/proposals`, form()) : { proposals: [] };
+          const { proposals, layout } = run.status === "done" ? await post(`/api/ai/runs/${id}/proposals`, form()) : { proposals: [] };
           if (!current()) return;
+          if (layout) { setLook(layout); setLookStyle(layout.style); }
           setReport((r) => ({ ...r, proposals: [...proposals, ...r.proposals] }));
           setAiRun(run);
           return;
@@ -238,7 +240,7 @@ export default function App() {
       layoutOnly={!!lookStyle}
       agents={<>
         <AgentPanel run={aiRun} running={aiRunning} hasJd={!!report.coverage} onStart={runAgents} onSettings={() => go("ai")} busy={busy} />
-        <FormatPanel visual={report.visual} look={look} style={lookStyle} setStyle={setLookStyle} running={lookRunning} onDesign={designLayout} onClear={clearLook} busy={busy} />
+        <FormatPanel visual={report.visual} look={look} style={lookStyle} setStyle={setLookStyle} running={lookRunning} onDesign={designLayout} onClear={clearLook} busy={busy} agentsRunning={aiRunning} />
       </>} />,
     viewer: <Viewer r={report} file={analysedFile} onOpenStudio={openInStudio} />,
     rules: <Rules r={report} />,

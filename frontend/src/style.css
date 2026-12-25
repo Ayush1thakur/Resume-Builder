@@ -364,4 +364,8 @@ input[type="password"].ai-key { width: auto; }
 .fmt-pick select { font: inherit; color: var(--ink); background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 10px; }
 .fmt-check { display: flex; align-items: center; gap: 7px; padding-bottom: 8px; }
 .fmt-preview { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-top: 8px; overflow: hidden; } .fmt-preview .paper-stage { max-height: 520px; }
+.ai-log { margin: 10px 0; } .ai-log summary { cursor: pointer; font-weight: 600; }
+.ai-log ol { list-style: none; margin: 8px 0 0; padding: 8px 10px; max-height: 300px; overflow: auto; display: grid; gap: 5px; background: var(--card-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: .88rem; }
+.ai-log li { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; } .ai-log li.lv-error span:last-child { color: var(--bad, #c62828); }
 .ai-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
