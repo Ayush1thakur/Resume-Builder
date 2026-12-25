@@ -3,11 +3,11 @@ import { motion } from "motion/react";
 import { Icon } from "./ui.jsx";
 
 export const THEMES = [
-  { id: "indigo", label: "Indigo" },
-  { id: "ocean", label: "Ocean" },
-  { id: "emerald", label: "Emerald" },
-  { id: "sunset", label: "Sunset" },
-  { id: "orchid", label: "Orchid" },
+  { id: "indigo", label: "Navy" },
+  { id: "ocean", label: "Teal" },
+  { id: "emerald", label: "Forest" },
+  { id: "sunset", label: "Bronze" },
+  { id: "orchid", label: "Graphite" },
 ];
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

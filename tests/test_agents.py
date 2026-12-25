@@ -42,7 +42,7 @@ class FakeModel:
         self.calls.append((model, lines))
         use = {"input_tokens": 10, "output_tokens": 5}
         if "faithful" in props:
-            return {"items": [{"id": x["id"], "faithful": "Led" not in x["rewrite"], "problem": "Led" if "Led" in x["rewrite"] else ""} for x in lines]}, use
+            return {"items": [{"id": x["id"], "faithful": "Led" not in x["rewrite"], "jd_ok": True, "ats_ok": True, "problem": "Led" if "Led" in x["rewrite"] else ""} for x in lines]}, use
         if "score" in props:
             return {"items": [{"id": x["id"], "score": 8, "comment": "Clear."} for x in lines]}, use
         second = any("problems" in x for x in lines)
@@ -57,6 +57,7 @@ class FakeModel:
 def client(monkeypatch):
     fake = FakeModel()
     monkeypatch.setattr(server, "_need_client", lambda: fake)
+    monkeypatch.setattr(db, "AI_DEFAULTS", {**db.AI_DEFAULTS, "batch_size": 40})      # one call per agent and round, as these tests count calls
     c = TestClient(server.app)
     c.fake = fake
     return c
@@ -188,3 +189,38 @@ def test_gemini_client_request_and_errors():
     replies.append(httpx.Response(200, json={**ok, "status": "incomplete"}))
     with pytest.raises(llm.LLMError, match="did not finish"):
         g.complete("m", "s", "p", {})
+
+
+def test_client_asks_for_low_thinking_gives_up_on_timeouts_quickly_and_reports_retries():
+    seen, waits, told = [], [], []
+
+    def slow(request):
+        seen.append(json.loads(request.content))
+        raise httpx.ReadTimeout("slow", request=request)
+    g = llm.GeminiClient(KEY, transport=httpx.MockTransport(slow), wait=waits.append)
+    g.on_retry = told.append
+    with pytest.raises(llm.LLMError, match="did not answer within 90 seconds") as err:
+        g.complete("m", "sys", "{}", {"type": "object"})
+    assert err.value.transient and len(seen) == llm.TIMEOUT_TRIES == 2 and len(waits) == 1          # two tries, not three: about 3 minutes at worst
+    assert seen[0]["generation_config"] == {"thinking_level": "low"} and "Attempt 1 failed" in told[0]
+    assert KEY not in str(err.value) and KEY not in " ".join(told)
+
+    busy = llm.GeminiClient(KEY, transport=httpx.MockTransport(lambda r: httpx.Response(503, json={"error": {"message": "high demand"}})), wait=lambda s: None)
+    with pytest.raises(llm.LLMError) as err:
+        busy.complete("m", "sys", "{}", {"type": "object"})
+    assert err.value.transient                                                                      # so the harness may try the fallback model
+    denied = llm.GeminiClient(KEY, transport=httpx.MockTransport(lambda r: httpx.Response(403, json={"error": {"message": "no"}})), wait=lambda s: None)
+    with pytest.raises(llm.LLMError) as err:
+        denied.complete("m", "sys", "{}", {"type": "object"})
+    assert not err.value.transient
+
+    calls = []
+
+    def picky(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if "generation_config" in body:
+            return httpx.Response(400, json={"error": {"message": "thinking_level is not supported by this model"}})
+        return httpx.Response(200, json={"status": "completed", "steps": [{"type": "model_output", "content": [{"type": "text", "text": "{\"ok\": 1}"}]}]})
+    out, _ = llm.GeminiClient(KEY, transport=httpx.MockTransport(picky), wait=lambda s: None).complete("m", "sys", "{}", {"type": "object"})
+    assert out == {"ok": 1} and len(calls) == 2 and "generation_config" not in calls[1]

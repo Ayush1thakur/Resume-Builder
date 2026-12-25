@@ -122,7 +122,7 @@ test("runs a recruiter search and switches theme", async () => {
   await screen.findByText("Your searches");
   expect(calls.find((c) => c.url.includes("/search")).body.get("query")).toBe("python AND (django OR flask)");
 
-  fireEvent.click(screen.getByRole("radio", { name: "Sunset theme" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Bronze theme" }));
   await waitFor(() => expect(document.documentElement.dataset.theme).toBe("sunset"));
   const before = document.documentElement.dataset.mode;
   fireEvent.click(screen.getByRole("button", { name: /Switch to (light|dark) mode/ }));

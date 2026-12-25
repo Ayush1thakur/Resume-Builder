@@ -272,7 +272,7 @@ class Team:
         lines, props = json.loads(prompt)["lines"], schema["properties"]["items"]["items"]["properties"]
         if "faithful" in props:
             self.agents.append("validation")
-            return {"items": [{"id": x["id"], "faithful": True, "problem": ""} for x in lines]}, use
+            return {"items": [{"id": x["id"], "faithful": True, "jd_ok": True, "ats_ok": True, "problem": ""} for x in lines]}, use
         if "score" in props:
             self.agents.append("feedback")
             return {"items": [{"id": x["id"], "score": 9, "comment": "Clear."} for x in lines]}, use
@@ -283,7 +283,7 @@ class Team:
 def run_agents(monkeypatch, **settings):
     team = Team()
     monkeypatch.setattr(server, "_need_client", lambda: team)
-    db.save_ai_settings({**db.AI_DEFAULTS, **settings})
+    db.save_ai_settings({**db.AI_DEFAULTS, "batch_size": 40, **settings})
     run_id = client.post("/api/ai/optimize", **upload()).json()["ai_run_id"]
     for _ in range(300):
         row = client.get(f"/api/ai/runs/{run_id}").json()
@@ -301,7 +301,7 @@ def test_one_run_rewrites_then_designs_the_layout_and_logs_every_decision(monkey
     assert sorted(team.agents[1:3]) == ["feedback", "validation"] and len(team.agents) == 4   # the two reviewers run side by side
     assert row["layout"]["source"] == "agent" and row["layout"]["style"]["font"] == "Georgia"
     said = [e["message"] for e in row["events"]]
-    order = [next(i for i, m in enumerate(said) if key in m) for key in
+    order = [next((i for i, m in enumerate(said) if key in m), f"missing: {key} in {said}") for key in
              ("Run started", "Step 1 of 2", "Calling", "L9 accepted", "Round 1 done", "Rewriting finished", "Step 2 of 2", "Layout chosen by the format agent", "Run finished")]
     assert order == sorted(order)
     assert {e["agent"] for e in row["events"]} >= {"implementation", "feedback", "validation", "format", "scorer", "harness"}

@@ -230,6 +230,14 @@ def lay_12(c, r):
         r.warn(msg, fix)
 
 
+@rule("LAY-13", "Divider lines used sparingly", "layout", "low", 1, "Santa Clara, Rice; threshold PD", geometry=True)
+def lay_13(c, r):
+    n, limit = c.lay.get("horizontal_rules") or 0, len(c.res.sections) + 2
+    r.measured, r.threshold = f"{n} lines", f"≤ {limit}"
+    if n > limit:
+        r.warn(f"{n} divider lines found.", "Use simple lines sparingly, between sections only.")
+
+
 @rule("LAY-14", "Standard page size", "layout", "info", 0, "project default", geometry=True)
 def lay_14(c, r):
     ps = c.lay["page_size_pt"]

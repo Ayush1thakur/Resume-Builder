@@ -118,6 +118,8 @@ class AiSettings(BaseModel):
     max_lines: int = Field(ge=1, le=40)
     min_score: float = Field(ge=0, le=10)
     target_score: float = Field(default=db.AI_DEFAULTS["target_score"], ge=0, le=100)
+    model_fallback: str = Field(default=db.AI_DEFAULTS["model_fallback"], pattern=r"^$|" + MODEL_ID)
+    batch_size: int = Field(default=db.AI_DEFAULTS["batch_size"], ge=1, le=40)
 
 
 class ApiKey(BaseModel):
@@ -195,6 +197,26 @@ def _ai_edits(ai_run: dict, a: Analysis) -> dict[str, object]:
     return out
 
 
+def _rounds_suggestion(history: dict) -> dict:
+    """How many rounds to allow. From this computer's own finished runs when there are any, otherwise a reasoned default."""
+    by = history["accepted_by_round"]
+    total = sum(by.values())
+    if total < 5:
+        return {"suggested": 2, "based_on": "default",
+                "text": "Suggested: 2. Round 1 does most of the work; round 2 retries the lines the checks sent back with the reasons. "
+                        "A third round rarely adds much and each round costs up to 3 model calls. After a few runs this suggestion uses your own results."}
+    reached, suggested = 0, max(by)
+    for rnd in sorted(by):
+        reached += by[rnd]
+        if reached / total >= 0.9:                     # the fewest rounds that produced nine in ten of the accepted rewrites
+            suggested = rnd
+            break
+    share = ", ".join(f"round {r}: {by[r] / total:.0%}" for r in sorted(by))
+    return {"suggested": suggested, "based_on": "history",
+            "text": f"Suggested: {suggested}. In your {history['runs']} finished runs, {total} rewrites were accepted ({share}). "
+                    f"{suggested} round(s) produced at least 90% of them; more rounds cost up to 3 calls each for little gain."}
+
+
 def _layout_payload(result: dict, before: dict, saved: int | None) -> dict:
     """A designed layout as the API reports it (without the page preview, which needs the resume)."""
     check = result["check"]
@@ -217,6 +239,8 @@ def _agent_job(ai_run_id: int, a: Analysis, settings: dict, client: llm.GeminiCl
         event(f"Run started. Model calls go to {', '.join(sorted({settings[k] for k in settings if k.startswith('model_')}))}; "
               f"up to {settings['max_rounds']} rounds, target score {settings.get('target_score', 0):g}.")
         targets = {t.id: t for t in find_targets(a)}
+        if hasattr(client, "on_retry"):
+            client.on_retry = lambda message: event(message, "harness", level="warn")
 
         def score(texts: dict[str, str]) -> dict:
             edits = [ai_edit(ai_run_id, targets[k], v, "") for k, v in texts.items()]
@@ -239,8 +263,10 @@ def _agent_job(ai_run_id: int, a: Analysis, settings: dict, client: llm.GeminiCl
             except Exception as exc:                    # the rewrites are still good without a layout
                 agent_log.exception("run %d: layout step failed", ai_run_id)
                 event(f"The layout step failed ({type(exc).__name__}); the rewrites are kept.", "harness", level="error")
+        calls = sum(r["calls"] for r in result["rounds"]) + sum(1 for x in (look or {}).get("attempts", []) if x["source"] == "agent")
+        event(f"Summary: {len(result['rounds'])} round(s), {calls} model call(s). {result['advice']}", "harness")
+        event(f"Run finished in {time.monotonic() - t0:.1f} s.")          # logged before the run is marked done, so a reader sees the whole log
         db.finish_ai_run(ai_run_id, result, look)
-        event(f"Run finished in {time.monotonic() - t0:.1f} s.")
     except llm.LLMError as exc:
         event(f"Run failed: {exc}", level="error")
         db.fail_ai_run(ai_run_id, str(exc))
@@ -430,7 +456,8 @@ def create_app() -> FastAPI:
 
     def ai_state() -> dict:
         _, source = llm.get_key()
-        return {"settings": db.get_ai_settings(), "defaults": db.AI_DEFAULTS, "key_source": source}     # the key itself is never returned
+        return {"settings": db.get_ai_settings(), "defaults": db.AI_DEFAULTS, "key_source": source,      # the key itself is never returned
+                "rounds_advice": _rounds_suggestion(db.rounds_history())}
 
     @app.get("/api/ai/settings")
     def ai_settings():

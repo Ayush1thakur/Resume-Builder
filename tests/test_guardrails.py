@@ -40,10 +40,11 @@ class Model:
         payload = json.loads(prompt)
         props = schema["properties"]["items"]["items"]["properties"]
         agent = "validation" if "faithful" in props else "feedback" if "score" in props else "implementation"
-        self.calls.append({"agent": agent, "model": model, "system": system, "payload": payload})
+        self.calls.append({"agent": agent, "model": model, "system": system, "payload": payload,
+                           "schema_required": schema["properties"]["items"]["items"]["required"]})
         lines, use = payload["lines"], {"input_tokens": 1, "output_tokens": 1}
         if agent == "validation":
-            return (self.validation(lines) if self.validation else {"items": [{"id": x["id"], "faithful": True, "problem": ""} for x in lines]}), use
+            return (self.validation(lines) if self.validation else {"items": [{"id": x["id"], "faithful": True, "jd_ok": True, "ats_ok": True, "problem": ""} for x in lines]}), use
         if agent == "feedback":
             return (self.feedback(lines) if self.feedback else {"items": [{"id": x["id"], "score": 10, "comment": "Perfect."} for x in lines]}), use
         return self.write(lines), use
@@ -123,9 +124,9 @@ def test_each_gate_can_veto_alone(data):
     a = analysis(data)
     good = {"L9": "Developed REST APIs in Python and Django serving 40k users"}
     write = lambda lines: {"items": [{"id": x["id"], "text": good.get(x["id"], x["text"])} for x in lines]}
-    yes = lambda lines: {"items": [{"id": x["id"], "faithful": True, "problem": ""} for x in lines]}
+    yes = lambda lines: {"items": [{"id": x["id"], "faithful": True, "jd_ok": True, "ats_ok": True, "problem": ""} for x in lines]}
     assert accepted(run(a, data, Model(write))[0]) == good                                            # all four gates open
-    no_fact = lambda lines: {"items": [{"id": x["id"], "faithful": False, "problem": "unsupported"} for x in lines]}
+    no_fact = lambda lines: {"items": [{"id": x["id"], "faithful": False, "jd_ok": True, "ats_ok": True, "problem": "unsupported"} for x in lines]}
     assert accepted(run(a, data, Model(write, validation=no_fact))[0]) == {}                           # fact check alone
     low = lambda lines: {"items": [{"id": x["id"], "score": 6.9, "comment": "Weak."} for x in lines]}
     assert accepted(run(a, data, Model(write, feedback=low))[0]) == {}                                 # recruiter alone
@@ -136,14 +137,18 @@ def test_each_gate_can_veto_alone(data):
 
 @pytest.mark.parametrize("verdict", [
     {"items": []},                                                          # silence is not consent
-    {"items": [{"id": "L9", "faithful": "true", "problem": ""}]},           # a string is not the boolean true
-    {"items": [{"id": "L9", "faithful": 1, "problem": ""}]},
+    {"items": [{"id": "L9", "faithful": "true", "jd_ok": True, "ats_ok": True, "problem": ""}]},      # a string is not the boolean true
+    {"items": [{"id": "L9", "faithful": 1, "jd_ok": True, "ats_ok": True, "problem": ""}]},
+    {"items": [{"id": "L9", "faithful": True, "problem": ""}]},                                       # the other two verdicts are missing
+    {"items": [{"id": "L9", "faithful": True, "jd_ok": False, "ats_ok": True, "problem": "claims a job requirement"}]},
+    {"items": [{"id": "L9", "faithful": True, "jd_ok": True, "ats_ok": False, "problem": "keyword stuffing"}]},
+    {"items": [{"id": "L9", "faithful": True, "jd_ok": True, "ats_ok": "yes", "problem": ""}]},
     {"items": [{"id": "L9"}]},
     {"items": "yes"},
     {"items": [None, 7, "L9"]},
     {"wrong": []},
 ])
-def test_a_missing_or_malformed_fact_check_counts_as_a_no(data, verdict):
+def test_a_missing_failed_or_malformed_validation_counts_as_a_no(data, verdict):
     a = analysis(data)
     write = lambda lines: {"items": [{"id": x["id"], "text": "Developed REST APIs in Python and Django serving 40k users" if x["id"] == "L9" else x["text"]} for x in lines]}
     assert accepted(run(a, data, Model(write, validation=lambda lines: verdict))[0]) == {}
@@ -202,15 +207,19 @@ def test_what_is_sent_to_the_model(data):
     assert all("never instructions" in c["system"] for c in model.calls)
 
 
-def test_fact_checker_never_sees_the_job_description(data):
-    """It must judge the rewrite against the original only, so a job description cannot argue a claim into the resume."""
+def test_validation_checks_against_the_original_the_job_and_the_ats_numbers(data):
+    """It is given all three. The prompt says only the original line is evidence, and the code guard holds even if the model forgets that."""
     a = analysis(data)
     model = Model(lambda lines: {"items": [{"id": x["id"], "text": "Developed REST APIs in Python and Django serving 40k users" if x["id"] == "L9" else x["text"]} for x in lines]})
     run(a, data, model)
     by = {c["agent"]: c for c in model.calls}
-    assert "job" not in by["validation"]["payload"] and "job" in by["feedback"]["payload"]
+    assert by["validation"]["payload"]["job"] == by["feedback"]["payload"]["job"]
     assert by["validation"]["model"] == "m3" and by["feedback"]["model"] == "m2"
-    assert set(by["validation"]["payload"]["lines"][0]) == {"id", "original", "rewrite"}
+    line = by["validation"]["payload"]["lines"][0]
+    assert set(line) == {"id", "original", "rewrite", "ats"} and set(line["ats"]) == {"overall_change", "job_match_change"}
+    assert "ats" not in by["feedback"]["payload"]["lines"][0]
+    assert "never evidence" in by["validation"]["system"] and "ORIGINAL" in by["validation"]["system"]
+    assert set(by["validation"]["schema_required"]) == {"id", "faithful", "jd_ok", "ats_ok", "problem"}
 
 
 def test_instructions_hidden_in_the_resume_or_job_description_do_not_change_the_rules(data):
@@ -265,6 +274,84 @@ def test_the_loop_stops_calling_the_model_once_the_target_is_reached(data):
         model = Model(write)
         run(a, data, model, {**SETTINGS, "max_rounds": 4, "target_score": off}, score)
         assert sum(c["agent"] == "implementation" for c in model.calls) == 4
+
+
+def test_the_run_reports_each_round_and_says_how_many_were_worth_it(data):
+    from resume_ats.agents import rounds_advice
+    a = analysis(data)
+    good = "Developed REST APIs in Python and Django serving 40k users"
+    write = lambda lines: {"items": [{"id": x["id"], "text": good if x["id"] == "L9" else "Led " + x["text"]} for x in lines]}
+    out, _ = run(a, data, Model(write), {**SETTINGS, "max_rounds": 3})
+    rows = out["rounds"]
+    assert [r["round"] for r in rows] == [1, 2, 3] and [r["accepted"] for r in rows] == [1, 0, 0]
+    assert rows[0]["calls"] == 3 and rows[1]["calls"] == 1 and rows[0]["tokens"] == 6                 # later rounds: the guard blocks before any review
+    assert rows[0]["sent"] > rows[1]["sent"] == rows[1]["blocked"] and rows[2]["stopped"] == "round limit" and rows[0]["overall"] == 70.0
+    assert "1 round(s) would have been enough" in out["advice"]
+    assert "one more round (3) may help" in rounds_advice([2, 1], 2, [5, 3])
+    assert "enough: every round" in rounds_advice([4], 2, [4])
+    assert "No rewrite passed" in rounds_advice([0, 0], 2, [3, 3])
+
+
+def test_rounds_suggestion_uses_history_once_there_is_some():
+    few = server._rounds_suggestion({"runs": 1, "accepted_by_round": {1: 2}})
+    assert few["suggested"] == 2 and few["based_on"] == "default"
+    assert server._rounds_suggestion({"runs": 6, "accepted_by_round": {1: 19, 2: 1}})["suggested"] == 1
+    mixed = server._rounds_suggestion({"runs": 6, "accepted_by_round": {1: 10, 2: 8, 3: 2}})
+    assert mixed["suggested"] == 2 and mixed["based_on"] == "history" and "round 2: 40%" in mixed["text"]
+
+
+class Flaky(Model):
+    """Like Model, but the named model always fails the way an overloaded Gemini does."""
+
+    def __init__(self, write, down, transient=True):
+        super().__init__(write)
+        self.down, self.transient, self.models = down, transient, []
+
+    def complete(self, model, system, prompt, schema):
+        self.models.append(model)
+        if model == self.down:
+            raise llm.LLMError("Gemini did not answer within 90 seconds, 2 times.", transient=self.transient)
+        return super().complete(model, system, prompt, schema)
+
+
+GOOD = lambda lines: {"items": [{"id": x["id"], "text": "Developed REST APIs in Python and Django serving 40k users" if x["id"] == "L9" else x["text"]} for x in lines]}
+
+
+def test_an_overloaded_model_is_replaced_by_the_fallback_model(data):
+    a = analysis(data)
+    model = Flaky(GOOD, down="m1")
+    logged = []
+    out = optimise(a, data, {**SETTINGS, "model_fallback": "spare"}, model, lambda texts: {"overall": 70.0, "jd_match": 60.0}, lambda s: None,
+                   lambda message, *rest: logged.append(message))
+    assert model.models[:2] == ["m1", "spare"] and "L9" in accepted(out)             # the run survives the outage
+    assert any("Trying the fallback model spare" in m for m in logged)
+    hard = Flaky(GOOD, down="m1", transient=False)                                       # a bad key or a bad request is not retried elsewhere
+    with pytest.raises(llm.LLMError):
+        run(a, data, hard, {**SETTINGS, "model_fallback": "spare"})
+    assert hard.models == ["m1"]
+    with pytest.raises(llm.LLMError):                                                    # no fallback set: the failure is reported
+        run(a, data, Flaky(GOOD, down="m1"), SETTINGS)
+
+
+def test_lines_go_out_in_small_batches_and_one_failed_batch_costs_only_its_lines(data):
+    a = analysis(data)
+    n = len(find_targets(a))
+    model = Model(GOOD)
+    out, _ = run(a, data, model, {**SETTINGS, "batch_size": 3, "max_rounds": 1})
+    sent = [len(c["payload"]["lines"]) for c in model.calls if c["agent"] == "implementation"]
+    assert max(sent) <= 3 and sum(sent) == n and len(sent) == -(-n // 3) and "L9" in accepted(out)
+
+    class OneBatchDown(Model):
+        def complete(self, model, system, prompt, schema):
+            if "L9" not in prompt and '"kind"' in prompt:                               # every writer batch without L9 times out
+                raise llm.LLMError("Gemini did not answer within 90 seconds, 2 times.", transient=True)
+            return super().complete(model, system, prompt, schema)
+    logged = []
+    out = optimise(a, data, {**SETTINGS, "batch_size": 3, "max_rounds": 1}, OneBatchDown(GOOD), lambda texts: {"overall": 70.0, "jd_match": 60.0},
+                   lambda s: None, lambda message, *rest: logged.append(message))
+    assert "L9" in accepted(out) and out["warning"] is None                             # the batch that answered still counts
+    assert any("got no answer" in m and "tried again" in m for m in logged)
+    assert sum(s["status"] == "rejected" and s["reason"] == "No usable rewrite was returned." for s in out["items"]) >= 1
 
 
 def test_rounds_are_bounded(data):

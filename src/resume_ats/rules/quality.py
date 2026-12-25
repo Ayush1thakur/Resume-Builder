@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from collections import Counter
 
 from ..parse_resume import ADVERB_ALLOW, has_headword, phrase_hits
@@ -297,6 +298,44 @@ def lang_01(c, r):
 ENGLISH_COMMON = frozenset("and of in the to for with on at a an by from as is using".split())
 
 
+@lru_cache(maxsize=2)
+def _wordlist(path: str) -> frozenset:
+    with open(path, encoding="utf-8") as f:
+        return frozenset(w.strip().lower() for w in f if w.strip())
+
+
+RX_RUPEE = re.compile(r"₹|\bRs\.?\s?\d|\bINR\b|\d\s?(?:lakhs?|lacs?|crores?|cr)\b", re.I)
+RX_OTHER_MONEY = re.compile(r"[$€£]\s?\d|\b(?:USD|EUR|GBP)\b|\d\s?(?:million|billion|mn|bn)\b", re.I)
+
+
+@rule("QUANT-05", "Currency fits the audience", "impact", "info", 0, "India resume guide (Avua)")
+def quant_05(c, r):
+    if c.cfg.region != "global":
+        return r.na("Checked for the global region only.")
+    text = c.res.text
+    if RX_RUPEE.search(text) and not RX_OTHER_MONEY.search(text):
+        r.info("All amounts are in rupees.", "For multinational and overseas roles, one India guide advises USD; keep rupees, lakh and crore for India-only companies.")
+
+
+@rule("LANG-02", "Spelling (optional)", "wording", "medium", 3, "Harvard, MIT")
+def lang_02(c, r):
+    from pathlib import Path
+    words_file = Path(__file__).resolve().parents[3] / "data" / "external" / "wordlist_en.txt"
+    if not words_file.exists():
+        return r.skipped("No word list is installed (data/external/wordlist_en.txt), so spelling is not checked.")
+    known = _wordlist(str(words_file))
+    skill_words = {t.text for name in c.data.skills for t in c.data.toks(name)}
+    allow = {str(w).lower() for w in c.cfg.param("LANG-02", "allow", []) or []}
+    seen = set()
+    for ln in c.res.lines:
+        if ln.section == "contact":
+            continue
+        for w in re.findall(r"\b[a-z]{4,}\b", ln.text):          # lower-case words only: names and acronyms are left alone
+            if w not in known and w not in skill_words and w not in allow and w not in seen:
+                seen.add(w)
+                r.hit("0.5", f"'{w}'", f"'{w}' is not in the word list. Check the spelling.", ln.index)
+
+
 @rule("LANG-08", "Written in English", "wording", "high", 0, "project default")
 def lang_08(c, r):
     """The word lists, verb forms and skill dictionary are English, so no other language can be scored fairly."""
@@ -538,6 +577,16 @@ def len_01(c, r):
             r.fail(msg, "Cut it to one page.")
         else:
             r.warn(msg, "Cut it to one page.")
+
+
+@rule("LEN-03", "The last page is not nearly empty", "length", "low", 1, "project default")
+def len_03(c, r):
+    fill, pages = c.lay.get("last_page_fill"), c.lay.get("page_count") or 0
+    if c.kind != "pdf" or pages < 2 or fill is None:
+        return r.na("Applies to PDFs of two or more pages.")
+    r.measured, r.threshold = f"{fill:.0%} of the last page", "≥ 33%"
+    if fill < 1 / 3:
+        r.warn(f"The last page is only {fill:.0%} full.", f"Cut back to {pages - 1} page{'s' if pages > 2 else ''} or fill the page.")
 
 
 @rule("LEN-02", "Word count", "length", "medium", 4, "vendor dataset (400–1000; best 475–600); 300 floor PD")
@@ -783,6 +832,11 @@ def stuff_02(c, r):
     in_skills = sum(len(c.data.toks(m.surface)) for m in c.res.mentions if c.data.skills[m.canonical].type == "hard")
     if in_skills > 0.30 * max(len(c.res.tokens), 1):
         r.fail(f"Skill names make up {in_skills / len(c.res.tokens):.0%} of the resume's words.", "Describe what you did with the skills instead of listing them repeatedly.")
+
+
+@rule("STUFF-03", "Text present but not visible when rendered", "integrity", "critical", 0, "project default")
+def stuff_03(c, r):
+    r.skipped("Reserved: it needs a page renderer, which this version does not include. Hidden text that can be measured is covered by STUFF-01.")
 
 
 @rule("STUFF-04", "Instructions addressed to an AI", "integrity", "critical", 10, "Built In")

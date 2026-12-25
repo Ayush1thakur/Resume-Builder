@@ -6,7 +6,7 @@ import { Empty, Icon, Pill } from "../ui.jsx";
 const AGENTS = [
   ["model_implementation", "Implementation agent", "Rewrites each line for the job."],
   ["model_feedback", "Feedback agent", "Reviews the rewrites as a recruiter would."],
-  ["model_validation", "Validation agent", "Checks that no fact was added or changed. A different model from the first agent is less likely to share its mistakes."],
+  ["model_validation", "Validation agent", "Checks each rewrite against the original line (no new facts), the job description (no borrowed claims) and the ATS scorer's numbers."],
   ["model_format", "Format agent", "Designs the layout: font, sizes, spacing and section order. It is sent no text from the resume."],
 ];
 
@@ -95,10 +95,29 @@ export default function AiSettings({ onError }) {
               <span className="muted small">{help}</span>
             </label>
           ))}
-          {number("max_rounds", "Rounds", 1, 4, 1, "How often a rejected line may be tried. Each round makes up to 3 calls.")}
           {number("max_lines", "Lines per run", 1, 40, 1, "Lines are taken from the top of the resume.")}
           {number("min_score", "Passing review score", 0, 10, 0.5, "Lowest recruiter review score, out of 10, that is accepted.")}
+        </div>
+        <div className="ai-grid ai-gap">
+          <label className="ai-field">Fallback model
+            <input type="text" list="ai-models" value={form.model_fallback ?? ""} onChange={(e) => set("model_fallback", e.target.value.trim())} />
+            <span className="muted small">Used for a call when an agent's model is overloaded or does not answer in 90 seconds. Leave empty for none.</span>
+          </label>
+          {number("batch_size", "Lines per model call", 1, 40, 1, "Small calls answer faster, and a call that fails costs only its own lines. 6 suits the Flash models.")}
+        </div>
+        <h3 className="ai-sub">When the loop stops</h3>
+        <p className="muted">The loop ends at whichever comes first: the target score is reached, the rounds run out, or nothing is left to retry.</p>
+        <div className="ai-grid">
           {number("target_score", "Target ATS score", 0, 100, 1, "The scorer checks the resume before and after each round. At this overall score the agents stop calling the model. 0 turns this off.")}
+          <label className="ai-field">Rounds of the loop
+            <input type="number" min={1} max={4} step={1} value={form.max_rounds} onChange={(e) => set("max_rounds", e.target.value === "" ? "" : Number(e.target.value))} />
+            <span className="muted small">How many times a rejected line may be tried. Each round makes up to 3 model calls.</span>
+            {state.rounds_advice && (
+              <span className="small ai-advice">{state.rounds_advice.text}{" "}
+                {state.rounds_advice.suggested !== form.max_rounds && <button type="button" className="link" onClick={() => set("max_rounds", state.rounds_advice.suggested)}>Use {state.rounds_advice.suggested}</button>}
+              </span>
+            )}
+          </label>
         </div>
         <div className="row actions">
           <button type="submit" className="btn primary" disabled={busy}>Save settings</button>

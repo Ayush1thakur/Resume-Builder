@@ -76,7 +76,9 @@ CREATE TABLE IF NOT EXISTS ai_settings (
     max_rounds           INTEGER NOT NULL,
     max_lines            INTEGER NOT NULL,
     min_score            REAL    NOT NULL,             -- lowest feedback score (0-10) that passes
-    target_score         REAL    NOT NULL DEFAULT 80   -- overall ATS score at which the agents stop calling the model; 0 = never stop early
+    target_score         REAL    NOT NULL DEFAULT 80,  -- overall ATS score at which the agents stop calling the model; 0 = never stop early
+    model_fallback       TEXT    NOT NULL DEFAULT 'gemini-3.5-flash-lite',     -- used when an agent's model is overloaded or too slow; '' = none
+    batch_size           INTEGER NOT NULL DEFAULT 6    -- lines per model call; small calls answer faster and fail smaller
 );
 CREATE TABLE IF NOT EXISTS ai_runs (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -91,7 +93,8 @@ CREATE TABLE IF NOT EXISTS ai_runs (
     overall_before REAL, overall_after REAL,
     jd_before      REAL, jd_after      REAL,
     lines_skipped  INTEGER,
-    layout_json    TEXT                                -- the layout designed in the same run: style, reasons, checks
+    layout_json    TEXT,                               -- the layout designed in the same run: style, reasons, checks
+    summary_json   TEXT                                -- one row per round (lines sent, accepted, calls, tokens, score) and the advice on rounds
 );
 CREATE TABLE IF NOT EXISTS ai_steps (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -168,10 +171,12 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
-    if "layout_json" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_runs)")}:
-        con.execute("ALTER TABLE ai_runs ADD COLUMN layout_json TEXT")       # the layout designed in the same run
+    runs_have = {r["name"] for r in con.execute("PRAGMA table_info(ai_runs)")}
+    for col in ("layout_json", "summary_json"):                             # columns added after the table was first made
+        if col not in runs_have:
+            con.execute(f"ALTER TABLE ai_runs ADD COLUMN {col} TEXT")
     have = {r["name"] for r in con.execute("PRAGMA table_info(ai_settings)")}
-    for col, kind in (("model_format", "TEXT"), ("target_score", "REAL")):       # settings added after the table was first made
+    for col, kind in (("model_format", "TEXT"), ("target_score", "REAL"), ("model_fallback", "TEXT"), ("batch_size", "INTEGER")):       # settings added after the table was first made
         if col not in have:
             con.execute(f"ALTER TABLE ai_settings ADD COLUMN {col} {kind} NOT NULL DEFAULT {AI_DEFAULTS[col]!r}")
     return con
@@ -240,7 +245,7 @@ def clear_runs() -> int:
 
 AI_DEFAULTS = {"provider": "gemini", "model_implementation": "gemini-3.8-flash", "model_feedback": "gemini-3.8-flash",
                "model_validation": "gemini-3.8-flash", "model_format": "gemini-3.8-flash", "max_rounds": 2, "max_lines": 12, "min_score": 7.0,
-               "target_score": 80.0}
+               "target_score": 80.0, "model_fallback": "gemini-3.5-flash-lite", "batch_size": 6}
 
 
 def get_ai_settings() -> dict:
@@ -289,9 +294,10 @@ def finish_ai_run(ai_run_id: int, result: dict, layout: dict | None = None) -> N
                         [(ai_run_id, s["target"].id, s["target"].text, s["after"], s["status"], s["reason"], s["feedback_score"],
                           s["ats_delta"], s["jd_delta"], s["attempts"]) for s in result["items"]])
         con.execute("UPDATE ai_runs SET status = 'done', finished_at = ?, message = ?, overall_before = ?, overall_after = ?, jd_before = ?, jd_after = ?, "
-                    "lines_skipped = ?, layout_json = ? WHERE id = ?",
+                    "lines_skipped = ?, layout_json = ?, summary_json = ? WHERE id = ?",
                     (_now(), result["warning"], b["overall"], a["overall"], b["jd_match"], a["jd_match"], result["skipped"],
-                     json.dumps(layout, ensure_ascii=False) if layout else None, ai_run_id))
+                     json.dumps(layout, ensure_ascii=False) if layout else None,
+                     json.dumps({"rounds": result.get("rounds", []), "advice": result.get("advice", "")}, ensure_ascii=False), ai_run_id))
 
 
 def fail_ai_run(ai_run_id: int, message: str) -> None:
@@ -308,6 +314,8 @@ def get_ai_run(ai_run_id: int) -> dict | None:
         out["settings"] = json.loads(out.pop("settings_json"))
         raw = out.pop("layout_json", None)
         out["layout"] = json.loads(raw) if raw else None
+        raw = out.pop("summary_json", None)
+        out["summary"] = json.loads(raw) if raw else None
         out["events"] = [dict(r) for r in con.execute("SELECT at, level, agent, round, message FROM ai_events WHERE ai_run_id = ? ORDER BY id", (ai_run_id,))]
         out["steps"] = [dict(r) for r in con.execute(
             "SELECT round, agent, model, duration_ms, input_tokens, output_tokens FROM ai_steps WHERE ai_run_id = ? ORDER BY id", (ai_run_id,))]
@@ -360,3 +368,12 @@ def table_rows(name: str, limit: int = 50, offset: int = 0) -> dict | None:
     with closing(connect()) as con:
         rows = con.execute(f'SELECT * FROM "{name}" ORDER BY rowid DESC LIMIT ? OFFSET ?', (max(1, min(limit, 500)), max(0, offset))).fetchall()
     return {"table": name, "columns": known[name]["columns"], "total": known[name]["rows"], "rows": [list(r) for r in rows]}
+
+
+def rounds_history() -> dict:
+    """In which round rewrites were accepted, over every finished agent run: the basis for suggesting how many rounds to allow."""
+    with closing(connect()) as con:
+        rows = con.execute("SELECT s.attempts AS round, COUNT(*) AS n FROM ai_suggestions s JOIN ai_runs r ON r.id = s.ai_run_id "
+                           "WHERE r.status = 'done' AND s.status = 'accepted' AND s.attempts > 0 GROUP BY s.attempts ORDER BY s.attempts").fetchall()
+        runs = con.execute("SELECT COUNT(*) FROM ai_runs WHERE status = 'done'").fetchone()[0]
+    return {"runs": runs, "accepted_by_round": {int(r["round"]): r["n"] for r in rows}}

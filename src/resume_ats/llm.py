@@ -15,11 +15,21 @@ from keyring.errors import KeyringError
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 SERVICE, ACCOUNT = "resume-ats", "gemini-api-key"
-RETRIES = 3
+RETRIES = 3            # for an overloaded or rate-limited model (429, 5xx)
+TIMEOUT_TRIES = 2      # a call that timed out is tried once more, not twice: each try can cost the whole timeout
+TIMEOUT = httpx.Timeout(90, connect=15)      # seconds to wait for one answer
+THINKING = "low"       # the least reasoning every Flash model accepts: these are small, well-specified tasks and speed matters
 
 
 class LLMError(Exception):
-    """A model call failed. The message is safe to show and never contains the key."""
+    """A model call failed. The message is safe to show and never contains the key.
+
+    `transient` is True when the model was overloaded, rate-limited, unreachable or too slow: another model may still answer.
+    """
+
+    def __init__(self, message: str, transient: bool = False):
+        super().__init__(message)
+        self.transient = transient
 
 
 def get_key() -> tuple[str | None, str | None]:
@@ -67,8 +77,9 @@ def _explain(resp: httpx.Response) -> str:
 
 class GeminiClient:
     def __init__(self, key: str, transport: httpx.BaseTransport | None = None, wait=time.sleep):
-        self._http = httpx.Client(headers={"x-goog-api-key": key}, timeout=120, transport=transport)
+        self._http = httpx.Client(headers={"x-goog-api-key": key}, timeout=TIMEOUT, transport=transport)
         self._wait = wait
+        self.on_retry = lambda message: None      # told about every failed attempt that will be tried again
 
     def __enter__(self):
         return self
@@ -77,22 +88,34 @@ class GeminiClient:
         self._http.close()
 
     def _send(self, method: str, path: str, **kw) -> dict:
+        timeouts = 0
         for attempt in range(RETRIES):
             last = attempt == RETRIES - 1
             try:
                 resp = self._http.request(method, BASE + path, **kw)
+            except httpx.TimeoutException:
+                timeouts += 1
+                if last or timeouts >= TIMEOUT_TRIES:
+                    raise LLMError(f"Gemini did not answer within {TIMEOUT.read:g} seconds, {timeouts} times. The model is probably overloaded.",
+                                   transient=True) from None
+                why = f"no answer within {TIMEOUT.read:g} s"
             except httpx.HTTPError as exc:
                 if last:
-                    raise LLMError(f"Gemini could not be reached ({type(exc).__name__}).") from None
+                    raise LLMError(f"Gemini could not be reached ({type(exc).__name__}).", transient=True) from None
+                why = f"could not connect ({type(exc).__name__})"
             else:
                 if resp.is_success:
                     try:
                         return resp.json()
                     except ValueError:
                         raise LLMError("Gemini returned an unreadable response.") from None
-                if last or not (resp.status_code == 429 or resp.status_code >= 500):
-                    raise LLMError(_explain(resp))
-            self._wait(4 * 2 ** attempt)
+                busy = resp.status_code == 429 or resp.status_code >= 500
+                if last or not busy:
+                    raise LLMError(_explain(resp), transient=busy)
+                why = f"HTTP {resp.status_code}"
+            pause = 3 * 2 ** attempt
+            self.on_retry(f"Attempt {attempt + 1} failed ({why}); trying again in {pause} s.")
+            self._wait(pause)
         raise AssertionError("unreachable")
 
     def models(self) -> list[str]:
@@ -103,9 +126,16 @@ class GeminiClient:
 
     def complete(self, model: str, system: str, prompt: str, schema: dict) -> tuple[dict, dict]:
         """One structured call: the parsed JSON object and its token counts."""
-        body = self._send("POST", "/interactions", json={
-            "model": model, "system_instruction": system, "input": prompt, "store": False,      # do not keep it on Google's side
-            "response_format": {"type": "text", "mime_type": "application/json", "schema": schema}})
+        request = {"model": model, "system_instruction": system, "input": prompt, "store": False,      # do not keep it on Google's side
+                   "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
+                   "generation_config": {"thinking_level": THINKING}}
+        try:
+            body = self._send("POST", "/interactions", json=request)
+        except LLMError as exc:
+            if "(400)" not in str(exc) or "thinking" not in str(exc).lower():
+                raise
+            request.pop("generation_config")           # a model that does not take this setting: ask again without it
+            body = self._send("POST", "/interactions", json=request)
         if body.get("status") != "completed":
             raise LLMError(f"Gemini did not finish the answer (status: {body.get('status')}).")
         text = "".join(c.get("text", "") for s in body.get("steps", []) if s.get("type") == "model_output"

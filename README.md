@@ -97,6 +97,10 @@ resume + JD -> Implementation -> hard checks (code) -> Feedback (recruiter view)
 - Accepted rewrites are never ticked for you. A job requirement your resume does not show is never written in; it stays under "Keywords from the job".
 - Each run makes up to 3 Gemini calls per round (2 rounds by default). One run at a time.
 - **Target score**: the scorer (code, not a model) measures the resume before the first call and after each round. If the overall ATS score is already at the target (80 by default, set on "AI settings", 0 = off), no model is called; once a round reaches it, no further round is run.
+- **Validation checks three things** for each rewrite: its facts against the original line, its job wording against the job description (a term borrowed from the job must name something the original already shows), and its form against the ATS scorer's measured numbers. All three must pass. The job description is something to check against, never evidence for a claim, and the code guard runs first either way.
+- **Run summary**: when a run ends, the panel shows a table of rounds (lines sent, accepted, blocked by code, rejected by review, calls, tokens, time, score after) and says how many rounds were worth their calls.
+- **Rounds**: set next to the target score under "When the loop stops". The suggestion there is 2 until you have a few finished runs, then it is the fewest rounds that produced 90% of your accepted rewrites.
+- **Slow or overloaded model**: lines go out in batches (6 per call by default), calls ask for low "thinking", and a call gets 90 seconds. A call that times out is tried once more; an overloaded model (429, 5xx) up to three times. After that the call goes to the fallback model (`gemini-3.5-flash-lite` by default). A batch that still gets no answer costs only its own lines, which are tried again next round; the run fails only when every call fails. Each retry is in the log.
 - All agents use the one saved key and, by default, the same model. "Use a different model for each agent" on the settings page splits them.
 
 **Setup**: open "AI settings", paste a key from https://aistudio.google.com/apikey, and press "Save and test". The key is kept in the
@@ -161,7 +165,7 @@ layout facts + outline --> rules plan ----------+
 
 ## Limits
 
-- 170 of the 184 rules in the spec are implemented. Not yet: FILE-05/06/11, LAY-10/11/13, TYP-12/13, DATE-10, LANG-02, LEN-03, EDU-02, QUANT-05, STUFF-03.
+- 176 of the 184 rules in the spec are registered. Not yet, because each needs a measurement the PDF reader does not take yet (per-font embedding, doubled glyphs, reading order, image positions, per-line weight and italics, split date ranges) or regional marks data: FILE-06, FILE-11, LAY-10, LAY-11, TYP-12, TYP-13, DATE-10, EDU-02. FILE-05 (password-protected file) is handled as a fatal error before the rules run and is not listed as a rule. LANG-02 (spelling) runs only when you add `data/external/wordlist_en.txt`; STUFF-03 is reserved by the spec and always reports "skipped".
 - No candidate profile yet, so knockout checks that need one (work authorisation, notice period, salary, relocation) report "could not tell".
 - No run-to-run diff or Markdown export. History keeps scores and applied edits, not the full report.
 - Scanned (image-only) PDFs are reported as unreadable; there is no OCR.

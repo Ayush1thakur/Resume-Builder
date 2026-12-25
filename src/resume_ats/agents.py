@@ -4,7 +4,8 @@ Three rephrase resume lines for one job description (an evaluator-optimizer loop
 
   implementation  rewrites each line
   feedback        reviews the rewrites as a recruiter would, against the job description
-  validation      compares each rewrite with its original and rejects any new or changed fact
+  validation      checks each rewrite three ways: its facts against the original line, its job wording against the
+                  job description, and its form against what the ATS scorer measured
 
 A fourth, `format`, designs how the resume looks (see `design_layout` at the end). It never sees or changes a word.
 
@@ -18,6 +19,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -48,10 +50,16 @@ SYSTEM = {
         "to change. 7 means good enough to send. Do not ask for facts, numbers or skills the original line does not contain. "
         "Judge a line only by what it can truthfully say."),
     "validation": (
-        "You check facts. For each id compare the original resume line with its rewrite. faithful is true only when everything the rewrite "
-        "states or implies is supported by the original: same numbers, tools, scope, seniority, ownership and outcomes, with nothing "
-        "important lost. Plain rewording is fine. When in doubt, answer false. In problem, name the exact words that are unsupported, or "
-        "give an empty string when faithful."),
+        "You validate rewritten resume lines. For each id you get the original line, its rewrite, and 'ats': what a deterministic ATS scorer "
+        "measured for the rewrite (change in the overall score and in the job match). You also get the job description. Give three verdicts. "
+        "faithful: true only when everything the rewrite states or implies is supported by the ORIGINAL line: same numbers, tools, scope, "
+        "seniority, ownership and outcomes, with nothing important lost. Plain rewording is fine. The job description is never evidence: "
+        "a claim is not supported because the job asks for it. "
+        "jd_ok: true only when every term the rewrite takes from the job description names something the original line already shows, and "
+        "the rewrite does not suggest a requirement, duty or level the original does not show. A rewrite that ignores the job is still jd_ok. "
+        "ats_ok: true only when the rewrite is plain text a resume parser reads cleanly (no symbols, tables or odd characters), is not stuffed "
+        "with keywords, keeps standard wording for tools and titles, and the measured overall score did not fall. "
+        "When in doubt, answer false. In problem, name the exact words at fault and which check they fail, or give an empty string when all three are true."),
 }
 
 
@@ -73,7 +81,7 @@ SYSTEM["format"] = (
 SCHEMAS = {
     "implementation": _list_of("items", id="string", text="string"),
     "feedback": _list_of("items", id="string", score="number", comment="string"),
-    "validation": _list_of("items", id="string", faithful="boolean", problem="string"),
+    "validation": _list_of("items", id="string", faithful="boolean", jd_ok="boolean", ats_ok="boolean", problem="string"),
     "format": {"type": "object", "required": ["font", "body_pt", "margin_in", "line_spacing", "heading_caps", "heading_rule", "section_order", "reasons"],
                "properties": {"font": {"type": "string"}, "body_pt": {"type": "number"}, "margin_in": {"type": "number"},
                               "line_spacing": {"type": "number"}, "heading_caps": {"type": "boolean"}, "heading_rule": {"type": "boolean"},
@@ -226,36 +234,84 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
         log(f"Target score {target:g} is already met. The rewriting agents are not called.", "scorer")
         return {"items": [{"target": t, "status": "unchanged", "after": None, "reason": done, "feedback_score": None, "feedback": None,
                            "ats_delta": None, "jd_delta": None, "attempts": 0} for t in targets],
-                "before": base, "after": base, "skipped": len(everything) - len(targets),
+                "before": base, "after": base, "skipped": len(everything) - len(targets), "rounds": [],
+                "advice": "No round ran: the target score was already met.",
                 "warning": f"The resume scores {base['overall']:.1f}, which meets the target of {target:g}. No model call was made. "
                            "Raise the target score on the AI settings page to run the agents anyway."}
     state = {t.id: {"target": t, "status": "rejected", "after": None, "reason": "No rewrite was returned.", "feedback_score": None,
                     "feedback": None, "ats_delta": None, "jd_delta": None, "attempts": 0} for t in targets}
     warning = None
 
+    tally_lock = threading.Lock()
+    size = int(settings.get("batch_size") or 0)                # lines per model call; 0: everything in one call
+    fallback = settings.get("model_fallback") or ""
+
     def call(agent: str, payload: dict) -> tuple[dict, dict]:
-        t0 = time.monotonic()
-        model = settings[f"model_{agent}"]
-        log(f"Calling {model} with {len(payload['lines'])} lines.", agent, rnd)
-        try:
-            out, usage = client.complete(model, SYSTEM[agent] + DATA_NOTE, json.dumps(payload, ensure_ascii=False), SCHEMAS[agent])
-        except LLMError as exc:
-            log(f"The call failed: {exc}", agent, rnd, "error")
-            raise
-        ms = round((time.monotonic() - t0) * 1000)
-        log(f"Answered in {ms / 1000:.1f} s ({usage.get('input_tokens', 0)} tokens in, {usage.get('output_tokens', 0)} out).", agent, rnd)
-        return out, {"agent": agent, "model": model, "duration_ms": ms, **usage}
+        """One model call. A model that is overloaded or too slow is replaced, once, by the fallback model."""
+        text, n = json.dumps(payload, ensure_ascii=False), len(payload["lines"])
+        models = [settings[f"model_{agent}"]] + ([fallback] if fallback and fallback != settings[f"model_{agent}"] else [])
+        for i, model in enumerate(models):
+            t0 = time.monotonic()
+            log(f"Calling {model} with {n} lines.", agent, rnd)
+            try:
+                out, usage = client.complete(model, SYSTEM[agent] + DATA_NOTE, text, SCHEMAS[agent])
+            except LLMError as exc:
+                again = getattr(exc, "transient", False) and i + 1 < len(models)
+                log(f"The call failed after {time.monotonic() - t0:.0f} s: {exc}" + (f" Trying the fallback model {models[i + 1]}." if again else ""),
+                    agent, rnd, "warn" if again else "error")
+                if not again:
+                    raise
+                continue
+            ms = round((time.monotonic() - t0) * 1000)
+            log(f"Answered in {ms / 1000:.1f} s ({usage.get('input_tokens', 0)} tokens in, {usage.get('output_tokens', 0)} out).", agent, rnd)
+            with tally_lock:
+                row = rounds[-1]
+                row["calls"] += 1
+                row["duration_ms"] += ms
+                row["tokens"] += usage.get("input_tokens", 0) + usage.get("output_tokens", 0)
+            return out, {"agent": agent, "model": model, "duration_ms": ms, **usage}
+        raise AssertionError("unreachable")
+
+    def call_all(jobs: list[tuple[str, dict]]) -> dict[str, list[dict]]:
+        """Run several agents over the same lines, each in batches of `size` lines, a few calls at a time.
+
+        Small calls answer faster and one slow or failed call costs only its own lines: those are retried in the next
+        round. Returns the answered items per agent. Raises only when every call failed.
+        """
+        work = []
+        for agent, payload in jobs:
+            lines = payload["lines"]
+            for at in range(0, len(lines), size or len(lines)):
+                work.append((agent, {**payload, "lines": lines[at:at + (size or len(lines))]}))
+        answers, errors = {agent: [] for agent, _ in jobs}, []
+        with ThreadPoolExecutor(min(3, len(work))) as pool:       # reviewers run side by side and do not see each other's opinion
+            futures = [(agent, part, pool.submit(call, agent, part)) for agent, part in work]
+            for agent, part, future in futures:
+                try:
+                    out, meta = future.result()
+                except LLMError as exc:
+                    errors.append(exc)
+                    log(f"{len(part['lines'])} lines got no answer from the {agent} agent in this round and will be tried again.", "harness", rnd, "warn")
+                    continue
+                on_step({"round": rnd, **meta, "output": out})
+                items = out.get("items") if isinstance(out, dict) else None
+                answers[agent] += [x for x in items if isinstance(x, dict)] if isinstance(items, list) else []
+        if errors and len(errors) == len(work):
+            raise errors[-1]
+        return answers
 
     pending = list(targets)
+    rounds = []                 # one summary row per round, for the report at the end
     for rnd in range(1, settings["max_rounds"] + 1):
+        rounds.append({"round": rnd, "sent": len(pending), "blocked": 0, "accepted": 0, "rejected": 0, "unchanged": 0, "calls": 0,
+                       "tokens": 0, "duration_ms": 0, "overall": None, "jd_match": None, "stopped": None})
         try:
             lines = []
             for t in pending:
                 s = state[t.id]
                 lines.append({"id": t.id, "kind": t.kind, "role": t.role, "text": t.text}
                              | ({"previous_attempt": s["after"], "problems": s["reason"]} if s["after"] else {}))
-            out, meta = call("implementation", {"job": job, "lines": lines})
-            on_step({"round": rnd, **meta, "output": out})
+            out = {"items": call_all([("implementation", {"job": job, "lines": lines})])["implementation"]}
             got = _by_id(out, {t.id for t in pending})
             review, retry = [], []
             for t in pending:
@@ -270,36 +326,40 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                 text = RX_BULLET.sub("", item["text"][:4 * MAX_LINE_CHARS].strip(), count=1).strip()
                 if text == t.text:
                     s.update(status="unchanged", after=None, reason="The agent found nothing to improve truthfully.")
+                    rounds[-1]["unchanged"] += 1
                     continue
                 s.update(after=text, feedback=None, feedback_score=None, ats_delta=None, jd_delta=None)
                 problem = guard(t.text, text, data)
                 if problem:
                     s["reason"] = problem
                     log(f"{t.id} blocked by the hard checks before any review: {problem}", "harness", rnd, "warn")
+                    rounds[-1]["blocked"] += 1
                     retry.append(t)
                 else:
                     review.append(t)
             if review:
                 pairs = [{"id": t.id, "original": t.text, "rewrite": state[t.id]["after"]} for t in review]
-                with ThreadPoolExecutor(2) as pool:         # the two reviewers do not see each other's opinion
-                    f1 = pool.submit(call, "feedback", {"job": job, "lines": pairs})
-                    f2 = pool.submit(call, "validation", {"lines": pairs})      # no job description: it should judge facts only
-                    (fb, m1), (va, m2) = f1.result(), f2.result()
-                on_step({"round": rnd, **m1, "output": fb})
-                on_step({"round": rnd, **m2, "output": va})
+                checked = []
+                for t in review:                            # the scorer goes first, so the validation agent can see what it measured
+                    s, now = state[t.id], score({t.id: state[t.id]["after"]})
+                    s["ats_delta"], s["jd_delta"] = now["overall"] - base["overall"], now["jd_match"] - base["jd_match"]
+                    checked.append({"id": t.id, "original": t.text, "rewrite": s["after"],
+                                    "ats": {"overall_change": round(s["ats_delta"], 2), "job_match_change": round(s["jd_delta"], 2)}})
+                # Validation gets the job and the scorer's numbers to check against. Neither is evidence for a claim: only the original line is.
+                got = call_all([("feedback", {"job": job, "lines": pairs}), ("validation", {"job": job, "lines": checked})])
                 ids = {t.id for t in review}
-                fb, va = _by_id(fb, ids), _by_id(va, ids)
+                fb, va = _by_id({"items": got["feedback"]}, ids), _by_id({"items": got["validation"]}, ids)
                 for t in review:
                     s, f, v = state[t.id], fb.get(t.id, {}), va.get(t.id, {})
-                    now = score({t.id: s["after"]})
-                    s["ats_delta"], s["jd_delta"] = now["overall"] - base["overall"], now["jd_match"] - base["jd_match"]
                     points = f.get("score")                     # NaN would pass every "< minimum" test, so only finite numbers count
                     ok = isinstance(points, (int, float)) and not isinstance(points, bool) and math.isfinite(points)
                     s["feedback_score"] = min(10.0, max(0.0, float(points))) if ok else None
                     s["feedback"] = str(f.get("comment") or "")
                     problems = []
-                    if v.get("faithful") is not True:         # a missing verdict counts as a no
-                        problems.append(f"Fact check: {v.get('problem') or 'no verdict was given.'}")
+                    failed = [name for key, name in (("faithful", "facts against the original line"), ("jd_ok", "job description"), ("ats_ok", "ATS"))
+                              if v.get(key) is not True]            # a missing verdict counts as a no
+                    if failed:
+                        problems.append(f"Validation failed on {', '.join(failed)}: {v.get('problem') or 'no verdict was given.'}")
                     if s["feedback_score"] is None or s["feedback_score"] < settings["min_score"]:
                         problems.append(f"Recruiter review: {s['feedback'] or 'no review was given.'}")
                     if s["ats_delta"] < -0.05:
@@ -308,9 +368,11 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                     if problems:
                         s["reason"] = " ".join(problems)
                         log(f"{t.id} rejected (review {review_score}, ATS {s['ats_delta']:+.1f}): {_short(s['reason'], 200)}", "harness", rnd, "warn")
+                        rounds[-1]["rejected"] += 1
                         retry.append(t)
                     else:
                         s.update(status="accepted", reason=s["feedback"])
+                        rounds[-1]["accepted"] += 1
                         log(f"{t.id} accepted (review {review_score}, ATS {s['ats_delta']:+.1f}): {_short(s['after'])}", "harness", rnd)
             tally = lambda status: sum(1 for s in state.values() if s["status"] == status)
             log(f"Round {rnd} done: {tally('accepted')} accepted, {tally('unchanged')} left unchanged, {len(retry)} to try again.", "harness", rnd)
@@ -319,13 +381,19 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
             if not any(s["status"] == "accepted" for s in state.values()):
                 raise
             warning = f"Stopped early in round {rnd}: {exc}"
+            rounds[-1]["stopped"] = "model error"
             log(warning + " The rewrites accepted so far are kept.", "harness", rnd, "error")
             break
+        so_far = score({tid: s["after"] for tid, s in state.items() if s["status"] == "accepted"})
+        rounds[-1].update(overall=so_far["overall"], jd_match=so_far["jd_match"])
         if not pending:
+            rounds[-1]["stopped"] = "nothing left to retry"
             break
+        if rnd == settings["max_rounds"]:
+            rounds[-1]["stopped"] = "round limit"
         if target and rnd < settings["max_rounds"]:
-            so_far = score({tid: s["after"] for tid, s in state.items() if s["status"] == "accepted"})
-            if so_far["overall"] >= target:                    # good enough: the lines still failing are not worth more calls
+            if so_far["overall"] >= target:
+                rounds[-1]["stopped"] = "target reached"                    # good enough: the lines still failing are not worth more calls
                 for t in pending:
                     state[t.id]["reason"] += " Not tried again: the target score was reached."
                 warning = f"Stopped after round {rnd}: the score reached the target of {target:g} ({so_far['overall']:.1f})."
@@ -346,7 +414,27 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
             kept[tid], current = s["after"], now
     log(f"Rewriting finished: {len(kept)} rewrites offered. Overall {base['overall']:.1f} → {current['overall']:.1f}, "
         f"JD match {base['jd_match']:.1f} → {current['jd_match']:.1f}.", "scorer")
-    return {"items": list(state.values()), "before": base, "after": current, "skipped": len(everything) - len(targets), "warning": warning}
+    return {"items": list(state.values()), "before": base, "after": current, "skipped": len(everything) - len(targets), "warning": warning,
+            "rounds": rounds, "advice": rounds_advice([r["accepted"] for r in rounds], settings["max_rounds"], [r["sent"] for r in rounds])}
+
+
+def rounds_advice(accepted: list[int], limit: int, sent: list[int] | None = None) -> str:
+    """How many rounds were worth their calls, from how many rewrites each round got accepted."""
+    if not accepted:
+        return "No round ran, so there is nothing to judge the number of rounds by."
+    total = sum(accepted)
+    useful = max((i + 1 for i, n in enumerate(accepted) if n), default=0)
+    if total == 0:
+        return (f"No rewrite passed in {len(accepted)} round(s). More rounds are unlikely to help: read the reasons in the log; "
+                "the lines may already be as good as they can truthfully be.")
+    if useful < len(accepted):
+        return (f"Round {useful} was the last one that got a rewrite accepted; the {len(accepted) - useful} after it cost model calls and added "
+                f"nothing. {useful} round(s) would have been enough for this resume.")
+    left = sent[-1] - accepted[-1] if sent else 0
+    if len(accepted) == limit and accepted[-1] and left > 0:
+        return (f"The last round still got {accepted[-1]} rewrite(s) accepted and {left} line(s) were left failing, so one more round "
+                f"({limit + 1}) may help. Each round costs up to 3 calls.")
+    return f"{len(accepted)} round(s) were enough: every round added accepted rewrites and nothing useful was left to retry."
 
 
 # ------------------------------------------------------------------------------------------- the format agent
@@ -429,7 +517,15 @@ def design_layout(report: dict, items: list[dict], settings: dict, client, verif
             try:
                 t0 = time.monotonic()
                 log(f"Calling {model} for a layout plan (section names and sizes only, no resume text).", "format", rnd)
-                out, usage = client.complete(model, SYSTEM["format"] + DATA_NOTE, json.dumps(payload | (last or {}), ensure_ascii=False), SCHEMAS["format"])
+                text = json.dumps(payload | (last or {}), ensure_ascii=False)
+                try:
+                    out, usage = client.complete(model, SYSTEM["format"] + DATA_NOTE, text, SCHEMAS["format"])
+                except LLMError as exc:
+                    spare = settings.get("model_fallback") or ""
+                    if not (getattr(exc, "transient", False) and spare and spare != model):
+                        raise
+                    log(f"The call failed: {exc} Trying the fallback model {spare}.", "format", rnd, "warn")
+                    out, usage = client.complete(spare, SYSTEM["format"] + DATA_NOTE, text, SCHEMAS["format"])
                 meta = {"round": rnd, "agent": "format", "model": model, "duration_ms": round((time.monotonic() - t0) * 1000), **usage}
                 log(f"Answered in {meta['duration_ms'] / 1000:.1f} s ({usage.get('input_tokens', 0)} tokens in, {usage.get('output_tokens', 0)} out).", "format", rnd)
             except LLMError as exc:
