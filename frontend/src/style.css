@@ -340,3 +340,15 @@ mark.hl { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 2p
 .run-detail { padding: 14px 6px 18px; } .run-detail h3 { margin-top: 16px; }
 .paper-stage { container-type: inline-size; }
 .runs { font-size: 13.5px; } .runs th, .runs td { padding: 8px 7px; }
+.group-hd { justify-content: space-between; align-items: baseline; } .group-hd .link { padding: 0; }
+
+/* ---- AI agents */
+.alert.ok { background: var(--good-bg); color: var(--good); }
+.ai-gap { margin-top: 18px; }
+.ai-key { flex: 1 1 260px; width: auto; }
+input[type="password"], input[type="number"] { width: 100%; font: inherit; color: var(--ink); background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; }
+input[type="password"].ai-key { width: auto; }
+.ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.ai-field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; } .ai-field .small { font-weight: 400; }
+.ai-panel { border: 1px solid var(--accent-line); border-radius: var(--radius-sm); padding: 14px 16px; margin: 14px 0 18px; } .ai-panel h3 { margin: 0; }
+.ai-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }

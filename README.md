@@ -5,7 +5,7 @@ A local, single-user tool that scores a resume the way ATS platforms and resume 
 - **ATS check** — parseability, formatting, sections, wording and content rules, each with a pass/fail result and a reason.
 - **Resume vs JD match** — keyword, skill, title, education and experience coverage against a pasted job description.
 - **Deterministic** — the same resume and JD always produce the same score. No LLM calls in the scoring path.
-- **Local only** — no login, no accounts, no data leaves the machine.
+- **Local** — no login, no accounts. Nothing leaves the machine unless you run the optional AI agents, which call Google Gemini.
 
 ## Status
 
@@ -71,7 +71,7 @@ Each run is saved to `output/ats.db` on this machine (set `ATS_DB` to use anothe
 | `run_changes` | edit applied in an update | rule, category, kind, title, text before, text after |
 | `run_keywords` | job keyword in a run | keyword, required or preferred, status |
 
-The resume text is not stored, only names, hashes, scores and the edits applied. Open the file with any SQLite tool, for example `sqlite3 output/ats.db "select id, created_at, kind, overall from runs"`.
+The full resume is not stored, only names, hashes, scores, the edits applied and the lines the AI agents worked on. Open the file with any SQLite tool, for example `sqlite3 output/ats.db "select id, created_at, kind, overall from runs"`.
 
 ## LaTeX
 
@@ -79,13 +79,37 @@ The resume text is not stored, only names, hashes, scores and the edits applied.
 - The LaTeX the tool writes uses its own plain single-column template, not your original template. It has not been compiled here (no TeX is installed on the build machine); compile it with pdfLaTeX or Overleaf.
 - The page preview is drawn from the text the tool read. It is not a compiled copy of the LaTeX or of your file.
 
-## Adding an AI rewriter
+## AI agents
 
-Resume updating is rule-based today. `src/resume_ats/rewrite.py` defines a `Rewriter` protocol and a `REWRITERS` list.
-An AI rewriter is a class with a `propose(analysis, data)` method that returns `Edit` objects; append it to `REWRITERS`.
-Its edits then appear in the Update tab next to the rule-based ones, and are applied, rendered and re-scored by the
-same code. Scoring stays deterministic: the model only proposes edits, it never sets a score. Set `needs_confirmation`
-on any edit that adds a claim so it is never ticked by default.
+On the Update tab, "Run agents" rephrases your summary and bullets for the pasted job description. The pattern is an
+**evaluator-optimizer loop** (also called generator-critic or reflection) run by a central **orchestrator**.
+
+```
+              +--------------------- problems found, next round ---------------------+
+              v                                                                      |
+resume + JD -> Implementation -> hard checks (code) -> Feedback (recruiter view)  -+ |
+               rewrites lines    numbers, skills,      Validation (facts only)    -+-> pass? -> proposals -> you tick -> apply
+                                 length                ATS scorer (code)          -+
+```
+
+- The orchestrator (`agents.py`) is plain code. Feedback and validation run in parallel and do not see each other's opinion.
+- A rewrite passes only if every check agrees. A missing verdict counts as a no. The scorer, not a model, measures the ATS score.
+- Accepted rewrites are never ticked for you. A job requirement your resume does not show is never written in; it stays under "Keywords from the job".
+- Each run makes up to 3 Gemini calls per round (2 rounds by default). One run at a time.
+
+**Setup**: open "AI settings", paste a key from https://aistudio.google.com/apikey, and press "Save and test". The key is kept in the
+operating system's credential store (Windows Credential Manager), or read from `GEMINI_API_KEY`. An Antigravity login cannot be
+used: its terms forbid using it as a model backend for another app's agent loop.
+
+**Privacy**: only the summary, bullets, job titles and the job description are sent, not the contact section. On the free tier Google may
+use them to improve its products and human reviewers may read them; with billing enabled Google does not use them to improve its products.
+
+| Table | One row per | Columns |
+| --- | --- | --- |
+| `ai_settings` | (single row) | model of each agent, rounds, lines per run, passing score. Not the key. |
+| `ai_runs` | agent run | analysis it started from, status, message, hashes, settings used, scores before and after |
+| `ai_steps` | agent call | round, agent, model, time, tokens, the agent's answer |
+| `ai_suggestions` | resume line | before, after, accepted / rejected / unchanged, reason, review score, score change, attempts, the update run that applied it |
 
 ## Limits
 

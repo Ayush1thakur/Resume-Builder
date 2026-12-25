@@ -10,9 +10,9 @@ The built-in `DeterministicRewriter` only makes changes that cannot alter the fa
 filler and normalises spelling. Anything that would add a claim (a missing JD skill, a new headline) is an
 edit with `needs_confirmation=True` and is never selected by default.
 
-To scale this with a language model later, add another class with the same `propose` method to `REWRITERS`.
-It receives the full analysis (parsed resume, parsed JD, match result, rule results) and returns `Edit`
-objects; selection, application, rendering and re-scoring stay exactly as they are.
+The language-model agents in agents.py return the same `Edit` objects, so selection, application, rendering and
+re-scoring are shared. They replace a whole bullet, so `payload["absorb"]` names its continuation lines, whose
+text is now part of the first line.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 class Edit:
     id: str
     kind: str                       # replace | delete_line | add_skill | insert_line
-    category: str                   # wording | formatting | cleanup | keywords
+    category: str                   # wording | formatting | cleanup | keywords | ai
     rule_id: str
     title: str
     reason: str
@@ -363,6 +363,13 @@ def _tidy(text: str) -> str:
     return re.sub(r",\s*\.", ".", text).strip()
 
 
+def drop_superseded(edits: list[Edit], selected: set[str]) -> set[str]:
+    """A chosen whole-line rewrite wins over the small edits on the same text. Returns the ids that still apply."""
+    whole = [e for e in edits if e.id in selected and e.category == "ai"]
+    covered = {i for e in whole for i in [e.line, *e.payload["absorb"]]}
+    return {e.id for e in edits if e.id in selected and (e.category == "ai" or e.kind != "replace" or e.line not in covered)}
+
+
 def apply_edits(a: Analysis, edits: list[Edit], selected: set[str], choices: dict[str, str] | None = None) -> list[dict]:
     """Apply the chosen edits and return output lines: {text, role, section, status, before, notes, src}."""
     choices = choices or {}
@@ -373,6 +380,7 @@ def apply_edits(a: Analysis, edits: list[Edit], selected: set[str], choices: dic
     for e in chosen:
         if e.kind == "replace":
             by_line.setdefault(e.line, []).append(e)
+            deleted.update(e.payload.get("absorb", []))
         elif e.kind == "delete_line":
             deleted.add(e.line)
         elif e.kind == "insert_line":
@@ -382,7 +390,7 @@ def apply_edits(a: Analysis, edits: list[Edit], selected: set[str], choices: dic
         text, notes = ln.text, []
         if ln.index in deleted:
             out.append({"text": "", "role": ln.role, "section": ln.section, "status": "deleted", "before": ln.text,
-                        "notes": [e.title for e in chosen if e.kind == "delete_line" and e.line == ln.index], "src": ln.index})
+                        "notes": [e.title for e in chosen if (e.kind == "delete_line" and e.line == ln.index) or ln.index in e.payload.get("absorb", [])], "src": ln.index})
         else:
             taken: list[tuple[int, int]] = []
             for e in sorted(by_line.get(ln.index, []), key=lambda e: (-(e.end - e.start), e.start)):
@@ -405,7 +413,8 @@ def apply_edits(a: Analysis, edits: list[Edit], selected: set[str], choices: dic
                     head = m.end() if m else 0
                     text = text[:head] + _cap(text[head:])
             out.append({"text": text, "role": ln.role, "section": ln.section,
-                        "status": "changed" if text != ln.text else "same", "before": ln.text, "notes": notes[::-1], "src": ln.index})
+                        "status": "changed" if text != ln.text else "same",
+                        "before": next((e.before for e in by_line.get(ln.index, []) if e.payload.get("absorb")), ln.text), "notes": notes[::-1], "src": ln.index})
         for e in inserts.get(ln.index, []):
             out.append({"text": e.after, "role": "contact", "section": "contact", "status": "inserted", "before": "",
                         "notes": [e.title], "src": None})

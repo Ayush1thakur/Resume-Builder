@@ -1,12 +1,18 @@
 // Thin client for the local Python API.
 
-export async function post(url, formData) {
-  const r = await fetch(url, { method: "POST", body: formData });
+export const post = (url, formData) => request(url, { method: "POST", body: formData });
+
+/** GET, or a JSON body with another method. */
+export const send = (url, method = "GET", json) =>
+  request(url, json === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(json) });
+
+async function request(url, options) {
+  const r = await fetch(url, options);
   let body = null;
   try { body = await r.json(); } catch { /* not JSON */ }
   if (!r.ok) {
     const d = body && body.detail;
-    throw new Error(typeof d === "string" ? d : d ? JSON.stringify(d) : `The server returned an error (${r.status}).`);
+    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => `${(x.loc || []).at(-1)}: ${x.msg}`).join("; ") : d ? JSON.stringify(d) : `The server returned an error (${r.status}).`);
   }
   return body;
 }

@@ -3,6 +3,7 @@ import { CountUp, Empty, Icon, Item, Pill, plural } from "../ui.jsx";
 import ResumeViewer from "../ResumeViewer.jsx";
 
 export const GROUPS = [
+  ["ai", "AI rephrasing", "Passed the recruiter review, the fact check and the scorer. Read each one and tick it only if it is true. It replaces smaller edits to the same line."],
   ["wording", "Wording", "Weak openers, filler words and clichés."],
   ["formatting", "Formatting", "Dates, casing, bullets and headings in the form parsers expect."],
   ["cleanup", "Clean-up", "Lines that should not be on a resume."],
@@ -124,10 +125,10 @@ function Result({ w, onBack, onContinue, onOpenStudio }) {
   );
 }
 
-export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, onOpenStudio, busy }) {
+export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, onOpenStudio, busy, agents }) {
   if (rewrite) return <Result w={rewrite} onBack={onBack} onContinue={onContinue} onOpenStudio={onOpenStudio} />;
   const props = r.proposals || [];
-  if (!props.length) return <Empty>No automatic changes to suggest for this resume.</Empty>;
+  if (!props.length) return <>{agents}<Empty>No automatic changes to suggest for this resume.</Empty></>;
   const toggle = (id) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const known = new Set(GROUPS.map((g) => g[0]));
   const sections = [...GROUPS, ["", "Other", ""]].map(([cat, title, note]) => [title, note, props.filter((p) => (cat ? p.category === cat : !known.has(p.category)))]).filter((s) => s[2].length);
@@ -135,21 +136,28 @@ export default function Update({ r, picked, setPicked, choices, setChoices, rewr
   return (
     <>
       <h2>Update the resume</h2>
-      <p className="muted">Rule-based changes. Safe ones are ticked. Anything that adds a claim about you is left unticked for you to confirm. The result is re-scored, and you can view and download it as DOCX, LaTeX or plain text.</p>
+      {agents}
+      <p className="muted">Safe ones are ticked. Anything that adds a claim about you is left unticked for you to confirm. The result is re-scored, and you can view and download it as DOCX, LaTeX or plain text.</p>
       <div className="sticky-bar">
         <motion.button type="button" className="btn primary" disabled={busy || picked.size === 0} onClick={onApply} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
           {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="spark" />} Apply {plural(picked.size, "change")}
         </motion.button>
+        <button type="button" className="btn sm" onClick={() => setPicked(new Set(props.map((p) => p.id)))}>Select all ({props.length})</button>
         <button type="button" className="btn sm" onClick={() => setPicked(new Set(props.filter((p) => p.selected).map((p) => p.id)))}>Select safe changes</button>
         <button type="button" className="btn sm" onClick={() => setPicked(new Set())}>Select none</button>
       </div>
-      {sections.map(([title, note, items]) => (
+      {sections.map(([title, note, items]) => {
+        const all = items.every((p) => picked.has(p.id));
+        const flip = () => setPicked((s) => { const n = new Set(s); items.forEach((p) => (all ? n.delete(p.id) : n.add(p.id))); return n; });
+        return (
         <section key={title}>
-          <h3>{title} ({items.length})</h3>
+          <div className="row group-hd"><h3>{title} ({items.length})</h3>
+            <button type="button" className="link" onClick={flip}>{all ? "Clear" : "Select all"} in {title.toLowerCase()}</button></div>
           {note && <p className="muted small">{note}</p>}
           {items.map((p) => <EditRow key={p.id} p={p} i={n++} on={picked.has(p.id)} toggle={toggle} choices={choices} setChoices={setChoices} />)}
         </section>
-      ))}
+        );
+      })}
     </>
   );
 }

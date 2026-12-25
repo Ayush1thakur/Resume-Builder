@@ -82,6 +82,14 @@ test("applies the ticked changes and shows the result", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Select none" }));
   expect(ticked()).toBe(0);
   expect(screen.getByRole("button", { name: /Apply 0 changes/ }).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: `Select all (${sample.analyze.proposals.length})` }));
+  expect(ticked()).toBe(sample.analyze.proposals.length);
+  expect(screen.getByRole("button", { name: new RegExp(`Apply ${sample.analyze.proposals.length} changes`) }).disabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Select none" }));
+  fireEvent.click(screen.getByRole("button", { name: /Select all in keywords from the job/ }));
+  expect(ticked()).toBe(sample.analyze.proposals.filter((p) => p.category === "keywords").length);
+  fireEvent.click(screen.getByRole("button", { name: /Clear in keywords from the job/ }));
+  expect(ticked()).toBe(0);
   fireEvent.click(screen.getByRole("button", { name: "Select safe changes" }));
   fireEvent.click(screen.getByRole("button", { name: new RegExp(`Apply ${safe.length} change`) }));
   await screen.findByText("Updated resume");

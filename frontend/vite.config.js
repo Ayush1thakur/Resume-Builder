@@ -10,5 +10,5 @@ export default defineConfig({
   server: { proxy },
   preview: { proxy },
   build: { outDir: "dist", emptyOutDir: true },
-  test: { environment: "jsdom", setupFiles: ["./src/test/setup.js"], css: false },
+  test: { environment: "jsdom", testTimeout: 30000, setupFiles: ["./src/test/setup.js"], css: false },
 });

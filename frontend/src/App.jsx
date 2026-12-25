@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { buildForm, getMeta, post } from "./api.js";
+import { buildForm, getMeta, post, send } from "./api.js";
 import { ThemePicker } from "./theme.jsx";
 import { Icon } from "./ui.jsx";
 import InputPanel from "./InputPanel.jsx";
@@ -9,14 +9,16 @@ import Overview from "./tabs/Overview.jsx";
 import Fixes from "./tabs/Fixes.jsx";
 import Keywords from "./tabs/Keywords.jsx";
 import Update from "./tabs/Update.jsx";
+import AgentPanel from "./tabs/AgentPanel.jsx";
 import Rules from "./tabs/Rules.jsx";
 import Parsed from "./tabs/Parsed.jsx";
 import Search from "./tabs/Search.jsx";
 import Viewer from "./tabs/Viewer.jsx";
 import Studio from "./pages/Studio.jsx";
 import History from "./pages/History.jsx";
+import AiSettings from "./pages/AiSettings.jsx";
 
-const PAGES = [["analyse", "Analyse"], ["studio", "LaTeX studio"], ["history", "History"]];
+const PAGES = [["analyse", "Analyse"], ["studio", "LaTeX studio"], ["history", "History"], ["ai", "AI settings"]];
 const pageFromHash = () => { const h = window.location.hash.replace(/^#\/?/, ""); return PAGES.some((p) => p[0] === h) ? h : "analyse"; };
 
 const today = () => {
@@ -55,6 +57,9 @@ export default function App() {
   const resultsRef = useRef(null);
   const [page, setPage] = useState(pageFromHash);
   const [seed, setSeed] = useState(null);
+  const [aiRun, setAiRun] = useState(null);
+  const [aiRunning, setAiRunning] = useState(false);
+  const aiJob = useRef(0);                  // a new analysis makes an older agent run irrelevant
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
@@ -90,6 +95,9 @@ export default function App() {
     try {
       const rep = await post("/api/analyze", fd);
       if (rep.fatal) { setError(rep.fatal.message || "This file could not be read."); setReport(null); return; }
+      aiJob.current += 1;
+      setAiRun(null);
+      setAiRunning(false);
       setReport(rep);
       setAnalysedFile(withInputs.file);
       setRewrite(null);
@@ -114,6 +122,41 @@ export default function App() {
     analyse({ keepTab: true, withExcluded: next });
   }
 
+  async function runAgents() {
+    setError("");
+    const job = ++aiJob.current;
+    const current = () => job === aiJob.current;
+    let form;
+    try { form = () => buildForm(inputs, excluded); form(); } catch (e) { setError(e.message); return; }
+    const old = new Set(report.proposals.filter((p) => p.category === "ai").map((p) => p.id));      // the last run's rewrites
+    setPicked((s) => new Set([...s].filter((x) => !old.has(x))));
+    setReport((r) => ({ ...r, proposals: r.proposals.filter((p) => !old.has(p.id)) }));
+    setAiRunning(true);
+    setAiRun(null);
+    try {
+      const fd = form();
+      fd.append("parent_run_id", report.saved_run_id ?? "");
+      const { ai_run_id: id } = await post("/api/ai/optimize", fd);
+      for (;;) {
+        const run = await send(`/api/ai/runs/${id}`);
+        if (!current()) return;
+        if (run.status !== "running") {
+          const { proposals } = run.status === "done" ? await post(`/api/ai/runs/${id}/proposals`, form()) : { proposals: [] };
+          if (!current()) return;
+          setReport((r) => ({ ...r, proposals: [...proposals, ...r.proposals] }));
+          setAiRun(run);
+          return;
+        }
+        setAiRun(run);
+        await new Promise((done) => setTimeout(done, 1500));
+      }
+    } catch (e) {
+      if (current()) setError(e.message);
+    } finally {
+      if (current()) setAiRunning(false);
+    }
+  }
+
   async function applyEdits() {
     setError("");
     let fd;
@@ -121,6 +164,7 @@ export default function App() {
     fd.append("selected", JSON.stringify([...picked]));
     fd.append("choices", JSON.stringify(choices));
     fd.append("parent_run_id", report.saved_run_id ?? "");
+    if (aiRun?.status === "done") fd.append("ai_run_id", aiRun.id);
     setBusy(true);
     try {
       setRewrite(await post("/api/rewrite", fd));
@@ -156,7 +200,8 @@ export default function App() {
     fixes: <Fixes r={report} />,
     keywords: <Keywords r={report} excluded={excluded} onExclude={(t) => changeExcluded(excluded.includes(t) ? excluded : [...excluded, t])} onRestore={() => changeExcluded([])} />,
     update: <Update r={report} picked={picked} setPicked={setPicked} choices={choices} setChoices={setChoices} rewrite={rewrite}
-      onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} onOpenStudio={openInStudio} busy={busy} />,
+      onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} onOpenStudio={openInStudio} busy={busy}
+      agents={<AgentPanel run={aiRun} running={aiRunning} hasJd={!!report.coverage} onStart={runAgents} onSettings={() => go("ai")} busy={busy} />} />,
     viewer: <Viewer r={report} file={analysedFile} onOpenStudio={openInStudio} />,
     rules: <Rules r={report} />,
     parsed: <Parsed r={report} />,
@@ -203,10 +248,11 @@ export default function App() {
         {/* Studio stays mounted so its code survives a visit to another page */}
         <div hidden={page !== "studio"}><Studio seed={seed} onError={setError} /></div>
         {page === "history" && <History onError={setError} />}
+        {page === "ai" && <AiSettings onError={setError} />}
         <div hidden={page !== "analyse"}>
         <motion.section className="hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05 }}>
           <h2 className="hero-title">See your resume the way <span className="grad-text">hiring software</span> does</h2>
-          <p className="hero-sub">Upload a resume, paste the job description, and get a score, the missing keywords and an updated resume. Everything runs on this computer.</p>
+          <p className="hero-sub">Upload a resume, paste the job description, and get a score, the missing keywords and an updated resume. Scoring runs on this computer; only the optional AI agents send text to Google Gemini.</p>
         </motion.section>
 
         <InputPanel inputs={inputs} setInputs={setInputs} meta={meta} busy={busy} onAnalyse={startFresh} />
