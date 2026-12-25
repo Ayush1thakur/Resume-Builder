@@ -23,6 +23,15 @@ Stop each with `Ctrl+C`. Other ports: `ats serve --port 9000`, then `$env:ATS_AP
 
 Built frontend instead of live reload: `npm run build; npm run preview` (http://localhost:4173).
 
+## Run history
+
+```powershell
+sqlite3 output\ats.db "select id, created_at, kind, overall, grade from runs order by id desc limit 10"
+$env:ATS_DB="D:\somewhere\ats.db"; .venv\Scripts\ats serve     # keep the history in another file
+```
+
+Saved to `output\ats.db` (not committed). View it in the app under History.
+
 ## Command line
 
 ```powershell

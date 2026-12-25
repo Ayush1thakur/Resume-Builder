@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse, Response
 
-from . import __version__
+from . import __version__, db
 from .config import REGIONS, STRICTNESS, load_config
 from .datafiles import load_data
 from .match import ResumeIndex, run_query
@@ -89,6 +89,14 @@ def _summary(report: dict) -> dict:
             "issues": sum(1 for r in report.get("rule_results", []) if r["status"] in ("warn", "fail"))}
 
 
+def _save(report: dict, kind: str = "analysis", **kw) -> int | None:
+    """Record the run. History is a convenience: a full disk or a locked file must not fail the analysis."""
+    try:
+        return db.save_run(report, kind, **kw)
+    except Exception:
+        return None
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="Resume-Builder", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -119,7 +127,7 @@ def create_app() -> FastAPI:
     @app.post("/api/analyze")
     async def api_analyze(resume: UploadFile | None = File(None), resume_text: str = Form(""), jd_text: str = Form(""),
                           region: str = Form(""), strictness: str = Form(""), stage: str = Form("auto"),
-                          as_of: str = Form(""), queries: str = Form(""), excluded_keywords: str = Form("")):
+                          as_of: str = Form(""), queries: str = Form(""), excluded_keywords: str = Form(""), save: str = Form("1")):
         data, name = await _resume_bytes(resume, resume_text)
         a = _run(data, name, jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
         report = a.report
@@ -127,13 +135,26 @@ def create_app() -> FastAPI:
         if a.res:
             lines = [{"text": ln["text"], "role": ln["role"], "section": ln["section"], "status": "same"} for ln in report["parsed"]["lines"]]
             report["view"] = view_of(lines, a.res.contact.get("name"), a.res.layout.get("source_latex"))
+            report["saved_run_id"] = _save(report) if save != "0" else None
         return JSONResponse(report)
+
+    @app.post("/api/preview")
+    async def api_preview(resume: UploadFile | None = File(None), resume_text: str = Form("")):
+        """The resume as page items, LaTeX and text, plus its two JD-free scores. Nothing is saved."""
+        data, name = await _resume_bytes(resume, resume_text)
+        a = analyze(data, name, data=data_bundle(), cfg=_config("", ""), as_of=date.today())
+        if a.res is None:
+            raise HTTPException(422, a.report["fatal"]["message"])
+        lines = [{"text": ln["text"], "role": ln["role"], "section": ln["section"], "status": "same"} for ln in a.report["parsed"]["lines"]]
+        view = view_of(lines, a.res.contact.get("name"))
+        return {"view": view, "is_latex": bool(a.res.layout.get("source_latex")), "summary": _summary(a.report),
+                "words": a.report["parsed"]["derived"]["word_count"]}
 
     @app.post("/api/rewrite")
     async def api_rewrite(resume: UploadFile | None = File(None), resume_text: str = Form(""), jd_text: str = Form(""),
                           region: str = Form(""), strictness: str = Form(""), stage: str = Form("auto"),
                           as_of: str = Form(""), queries: str = Form(""), excluded_keywords: str = Form(""),
-                          selected: str = Form("[]"), choices: str = Form("{}")):
+                          selected: str = Form("[]"), choices: str = Form("{}"), parent_run_id: str = Form("")):
         data, name = await _resume_bytes(resume, resume_text)
         a = _run(data, name, jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
         if a.res is None:
@@ -160,8 +181,14 @@ def create_app() -> FastAPI:
             DOWNLOADS.popitem(last=False)
         after_report = after.report
         after_report["proposals"] = [e.public() for e in propose_edits(after, data_bundle())] if after.res else []
+        picked = {str(k): str(v) for k, v in picks.items()} if isinstance(picks, dict) else {}
+        changes = [{**e.public(), "after": picked.get(e.id, e.after)} for e in edits if e.id in chosen]
+        saved = None
+        if after.res:
+            saved = _save(after.report, "update", parent_id=int(parent_run_id) if parent_run_id.isdigit() else None,
+                          changes=changes, overall_before=a.report["scores"]["overall"]["score"])
         return JSONResponse({
-            "applied": sum(1 for e in edits if e.id in chosen), "lines": lines, "text": text,
+            "applied": len(changes), "changes": changes, "saved_run_id": saved, "lines": lines, "text": text,
             "before": _summary(a.report), "after": _summary(after.report),
             "fixed": [{"rule_id": k, "title": titles[k]} for k in sorted(before_bad - after_bad)],
             "new_issues": [{"rule_id": k, "title": titles[k]} for k in sorted(after_bad - before_bad)],
@@ -183,6 +210,27 @@ def create_app() -> FastAPI:
         if a.res is None:
             raise HTTPException(422, a.report["fatal"]["message"])
         return run_query(query, "user", ResumeIndex(a.res, data_bundle()), data_bundle())
+
+    @app.get("/api/runs")
+    def runs(limit: int = 200):
+        return {"runs": db.list_runs(limit), "database": str(db.db_path())}
+
+    @app.get("/api/runs/{run_id}")
+    def run_detail(run_id: int):
+        row = db.get_run(run_id)
+        if row is None:
+            raise HTTPException(404, "That run is not in the history.")
+        return row
+
+    @app.delete("/api/runs/{run_id}")
+    def run_delete(run_id: int):
+        if not db.delete_run(run_id):
+            raise HTTPException(404, "That run is not in the history.")
+        return {"deleted": run_id}
+
+    @app.delete("/api/runs")
+    def runs_clear():
+        return {"deleted": db.clear_runs()}
 
     @app.get("/")
     def root():

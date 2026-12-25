@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { CountUp, Empty, Icon, Item, Pill, plural } from "../ui.jsx";
 import ResumeViewer from "../ResumeViewer.jsx";
 
-const GROUPS = [
+export const GROUPS = [
   ["wording", "Wording", "Weak openers, filler words and clichés."],
   ["formatting", "Formatting", "Dates, casing, bullets and headings in the form parsers expect."],
   ["cleanup", "Clean-up", "Lines that should not be on a resume."],
@@ -26,7 +26,7 @@ function Change({ p, choices, setChoices }) {
   );
 }
 
-function EditRow({ p, i, on, toggle, choices, setChoices }) {
+export function EditRow({ p, i, on, toggle, choices, setChoices }) {
   return (
     <Item i={i} className={"edit" + (on ? " on" : "")}>
       <input type="checkbox" checked={on} aria-label={p.title} onChange={() => toggle(p.id)} />
@@ -44,6 +44,24 @@ function EditRow({ p, i, on, toggle, choices, setChoices }) {
   );
 }
 
+/** What an update actually changed, edit by edit. */
+export function AppliedList({ changes }) {
+  if (!changes || !changes.length) return null;
+  return (
+    <details open>
+      <summary>Applied changes ({changes.length})</summary>
+      <ul className="applied">
+        {changes.map((c) => (
+          <li key={c.id}><span className="code muted small">{c.rule_id}</span> {c.title}:{" "}
+            {c.kind === "add_skill" ? <>added <span className="ins">{c.after}</span> to Skills</>
+              : c.kind === "delete_line" ? <span className="del">{c.before || c.context}</span>
+              : <>{c.before && <span className="del">{c.before}</span>}{c.before ? " → " : ""}<span className="ins">{c.after || "(removed)"}</span></>}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Delta({ label, a, b, i }) {
   const d = parseFloat(b.score) - parseFloat(a.score);
   return (
@@ -55,7 +73,7 @@ function Delta({ label, a, b, i }) {
   );
 }
 
-function Result({ w, onBack, onContinue }) {
+function Result({ w, onBack, onContinue, onOpenStudio }) {
   const rows = [["Overall", "overall"], ["Parseability", "parseability"], ["Quality", "quality"], ["JD match", "jd_match"]].filter(([, k]) => w.before[k] && w.after[k]);
   return (
     <>
@@ -77,6 +95,7 @@ function Result({ w, onBack, onContinue }) {
         <button type="button" className="btn" onClick={onBack}><Icon name="back" /> Back to the changes</button>
         <button type="button" className="btn" onClick={onContinue}>Analyse the updated resume <Icon name="arrow" /></button>
       </div>
+      <AppliedList changes={w.changes} />
       {w.fixed.length > 0 && (
         <details>
           <summary>Checks fixed ({w.fixed.length})</summary>
@@ -84,7 +103,7 @@ function Result({ w, onBack, onContinue }) {
         </details>
       )}
       <h3>View the updated resume</h3>
-      <ResumeViewer view={w.view} name={w.filename || "Resume"} />
+      <ResumeViewer view={w.view} name={w.filename || "Resume"} onOpenStudio={onOpenStudio && (() => onOpenStudio(w.view.latex))} />
       <details>
         <summary>Changes, line by line</summary>
       <div className="doc">
@@ -105,8 +124,8 @@ function Result({ w, onBack, onContinue }) {
   );
 }
 
-export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, busy }) {
-  if (rewrite) return <Result w={rewrite} onBack={onBack} onContinue={onContinue} />;
+export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, onOpenStudio, busy }) {
+  if (rewrite) return <Result w={rewrite} onBack={onBack} onContinue={onContinue} onOpenStudio={onOpenStudio} />;
   const props = r.proposals || [];
   if (!props.length) return <Empty>No automatic changes to suggest for this resume.</Empty>;
   const toggle = (id) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });

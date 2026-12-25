@@ -202,3 +202,65 @@ def test_escaping_special_characters():
     tex = render_latex(items, "A & B_C")
     assert r"A \& B\_C" in tex and r"C\#, 100\% \{x\}" in tex and r"\$5 \textbackslash{}n" in tex
     assert "Tools: C#, 100% {x} ~ ^ $5 \\n" in latex_to_text(tex)
+
+
+# ----------------------------------------------------------------------------------------- run history
+
+def test_runs_are_saved_and_listed(client):
+    client.delete("/api/runs")
+    files = {"resume": ("resume_weak.txt", (FIX / "resume_weak.txt").read_bytes(), "text/plain")}
+    form = {"jd_text": JD, "as_of": "2026-12-25"}
+    rep = client.post("/api/analyze", files=files, data=form).json()
+    assert client.post("/api/analyze", files=files, data={**form, "save": "0"}).json()["saved_run_id"] is None
+    safe = [p["id"] for p in rep["proposals"] if p["selected"]]
+    out = client.post("/api/rewrite", files=files, data={**form, "selected": json.dumps(safe), "parent_run_id": str(rep["saved_run_id"])}).json()
+
+    runs = client.get("/api/runs").json()["runs"]
+    assert [r["kind"] for r in runs] == ["update", "analysis"]                # newest first; the unsaved run is absent
+    first, update = runs[1], runs[0]
+    assert first["id"] == rep["saved_run_id"] and first["overall"] == float(rep["scores"]["overall"]["score"])
+    assert first["candidate_name"] == "Priya Sharma" and first["jd_title"] == "Senior Backend Engineer" and first["grade"] == "C"
+    assert update["parent_id"] == first["id"] and update["changes_applied"] == len(safe) == out["applied"]
+    assert update["overall_before"] == first["overall"] and update["overall"] == float(out["after"]["overall"]["score"])
+
+    detail = client.get(f"/api/runs/{update['id']}").json()
+    assert len(detail["changes"]) == len(safe)
+    assert {"rule_id": "WORD-01", "before_text": "Responsible for developing", "after_text": "Developed"}.items() <= \
+        next(c for c in detail["changes"] if c["before_text"] == "Responsible for developing").items()
+    kws = {k["keyword"]: k["status"] for k in client.get(f"/api/runs/{first['id']}").json()["keywords"]}
+    assert kws == {k["term"]: k["status"] for k in rep["keyword_table"]}
+
+    assert client.delete(f"/api/runs/{first['id']}").status_code == 200
+    assert client.get(f"/api/runs/{first['id']}").status_code == 404
+    assert client.get(f"/api/runs/{update['id']}").json()["parent_id"] is None   # the update survives its parent
+    assert client.delete("/api/runs").json() == {"deleted": 1}
+    assert client.get("/api/runs").json()["runs"] == []
+
+
+def test_applied_changes_are_marked_for_display(client):
+    files = {"resume": ("resume_weak.txt", (FIX / "resume_weak.txt").read_bytes(), "text/plain")}
+    form = {"jd_text": JD, "as_of": "2026-12-25", "save": "0"}
+    rep = client.post("/api/analyze", files=files, data=form).json()
+    assert {it["status"] for it in rep["view"]["items"]} == {"same"}
+    one = next(p for p in rep["proposals"] if p["before"] == "Responsible for developing")
+    add = next(p for p in rep["proposals"] if p["kind"] == "add_skill")
+    out = client.post("/api/rewrite", files=files, data={**form, "selected": json.dumps([one["id"], add["id"]])}).json()
+    assert out["applied"] == 2 and {c["id"] for c in out["changes"]} == {one["id"], add["id"]}
+    changed = [it for it in out["view"]["items"] if it["status"] != "same"]
+    bullet = next(it for it in changed if it["text"].startswith("Developed REST APIs"))
+    assert bullet["before"].startswith("Responsible for developing REST APIs") and bullet["notes"]
+    assert any(add["after"] in it["text"] and add["after"] not in it["before"] for it in changed)
+    assert len(changed) == 2                                                   # only the lines the two edits touched
+    assert "Responsible for" not in out["view"]["latex"] and add["after"] in out["view"]["latex"]   # and the files carry no markers
+    assert "status" not in out["view"]["latex"] and "Developed REST APIs" in out["view"]["text"]
+
+
+def test_preview_converts_latex_without_saving(client):
+    client.delete("/api/runs")
+    r = client.post("/api/preview", data={"resume_text": (FIX / "resume_latex.tex").read_text(encoding="utf-8")}).json()
+    assert r["is_latex"] and r["view"]["name"] == "Meera Nair" and r["view"]["latex"].startswith("\\documentclass")
+    assert float(r["summary"]["overall"]["score"]) > 80 and r["summary"]["jd_match"] is None
+    plain = client.post("/api/preview", data={"resume_text": (FIX / "resume_weak.txt").read_text(encoding="utf-8")}).json()
+    assert not plain["is_latex"] and "\\section*{" in plain["view"]["latex"]     # plain text in, LaTeX out
+    assert client.post("/api/preview", data={"resume_text": "  "}).status_code == 400
+    assert client.get("/api/runs").json()["runs"] == []

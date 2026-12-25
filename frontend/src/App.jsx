@@ -13,6 +13,11 @@ import Rules from "./tabs/Rules.jsx";
 import Parsed from "./tabs/Parsed.jsx";
 import Search from "./tabs/Search.jsx";
 import Viewer from "./tabs/Viewer.jsx";
+import Studio from "./pages/Studio.jsx";
+import History from "./pages/History.jsx";
+
+const PAGES = [["analyse", "Analyse"], ["studio", "LaTeX studio"], ["history", "History"]];
+const pageFromHash = () => { const h = window.location.hash.replace(/^#\/?/, ""); return PAGES.some((p) => p[0] === h) ? h : "analyse"; };
 
 const today = () => {
   const t = new Date();
@@ -48,6 +53,26 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const resultsRef = useRef(null);
+  const [page, setPage] = useState(pageFromHash);
+  const [seed, setSeed] = useState(null);
+
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  function go(p) {
+    setError("");
+    setPage(p);
+    window.location.hash = p === "analyse" ? "/" : "/" + p;
+    window.scrollTo?.(0, 0);
+  }
+
+  function openInStudio(text) {
+    setSeed({ text, jd: inputs.jd, at: Date.now() });
+    go("studio");
+  }
 
   useEffect(() => {
     getMeta()
@@ -95,6 +120,7 @@ export default function App() {
     try { fd = buildForm(inputs, excluded); } catch (e) { setError(e.message); return; }
     fd.append("selected", JSON.stringify([...picked]));
     fd.append("choices", JSON.stringify(choices));
+    fd.append("parent_run_id", report.saved_run_id ?? "");
     setBusy(true);
     try {
       setRewrite(await post("/api/rewrite", fd));
@@ -130,8 +156,8 @@ export default function App() {
     fixes: <Fixes r={report} />,
     keywords: <Keywords r={report} excluded={excluded} onExclude={(t) => changeExcluded(excluded.includes(t) ? excluded : [...excluded, t])} onRestore={() => changeExcluded([])} />,
     update: <Update r={report} picked={picked} setPicked={setPicked} choices={choices} setChoices={setChoices} rewrite={rewrite}
-      onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} busy={busy} />,
-    viewer: <Viewer r={report} file={analysedFile} />,
+      onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} onOpenStudio={openInStudio} busy={busy} />,
+    viewer: <Viewer r={report} file={analysedFile} onOpenStudio={openInStudio} />,
     rules: <Rules r={report} />,
     parsed: <Parsed r={report} />,
     search: <Search r={report} userResults={userResults} onQuery={runQuery} />,
@@ -153,11 +179,31 @@ export default function App() {
               <p className="sub">Score it, match it to the job, fix it.</p>
             </div>
           </motion.div>
+          <nav className="nav" aria-label="Pages">
+            {PAGES.map(([id, label]) => (
+              <button key={id} type="button" className="nav-link" aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
+                {page === id && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
           <ThemePicker />
         </div>
       </header>
 
       <main className="wrap">
+        <AnimatePresence>
+          {error && page !== "analyse" && (
+            <motion.div className="alert bad top-gap" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+              <Icon name="alert" /> <span>{error}</span>
+              <button type="button" className="icon-btn sm" aria-label="Dismiss" onClick={() => setError("")}><Icon name="x" size={14} /></button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {/* Studio stays mounted so its code survives a visit to another page */}
+        <div hidden={page !== "studio"}><Studio seed={seed} onError={setError} /></div>
+        {page === "history" && <History onError={setError} />}
+        <div hidden={page !== "analyse"}>
         <motion.section className="hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05 }}>
           <h2 className="hero-title">See your resume the way <span className="grad-text">hiring software</span> does</h2>
           <p className="hero-sub">Upload a resume, paste the job description, and get a score, the missing keywords and an updated resume. Everything runs on this computer.</p>
@@ -166,7 +212,7 @@ export default function App() {
         <InputPanel inputs={inputs} setInputs={setInputs} meta={meta} busy={busy} onAnalyse={startFresh} />
 
         <AnimatePresence>
-          {error && (
+          {error && page === "analyse" && (
             <motion.div className="alert bad" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
               <Icon name="alert" /> <span>{error}</span>
               <button type="button" className="icon-btn sm" aria-label="Dismiss" onClick={() => setError("")}><Icon name="x" size={14} /></button>
@@ -193,6 +239,7 @@ export default function App() {
             </AnimatePresence>
           </div>
         )}
+        </div>
 
         {meta && (
           <footer className="foot">

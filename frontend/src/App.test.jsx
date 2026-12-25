@@ -11,8 +11,9 @@ let calls;
 function mockApi(analyze) {
   calls = [];
   globalThis.fetch = vi.fn(async (url, opts) => {
-    calls.push({ url, body: opts?.body });
-    const body = url.includes("/meta") ? sample.meta : url.includes("/analyze") ? analyze : url.includes("/rewrite") ? sample.rewrite : sample.search;
+    calls.push({ url, body: opts?.body, method: opts?.method || "GET" });
+    const body = url.includes("/meta") ? sample.meta : url.includes("/analyze") ? analyze : url.includes("/rewrite") ? sample.rewrite
+      : url.includes("/preview") ? sample.preview : /\/runs\/\d+/.test(url) ? sample.run_detail : url.includes("/runs") ? sample.runs : sample.search;
     return { ok: true, status: 200, json: async () => body };
   });
 }
@@ -23,7 +24,7 @@ async function analyseWith(analyze, jd) {
   await screen.findByText(/Read this before trusting/);
   fireEvent.click(screen.getByText("Or paste the resume text or LaTeX code"));
   fireEvent.change(await screen.findByLabelText("Resume text"), { target: { value: "Priya Sharma\nSoftware Engineer" } });
-  if (jd) fireEvent.change(screen.getByLabelText(/Job description/), { target: { value: jd } });
+  if (jd) fireEvent.change(document.querySelector("#jd"), { target: { value: jd } });
   fireEvent.click(screen.getByRole("button", { name: /Analyse resume/ }));
   await screen.findByRole("tablist");
   return view;
@@ -119,4 +120,68 @@ test("runs a recruiter search and switches theme", async () => {
   fireEvent.click(screen.getByRole("button", { name: /Switch to (light|dark) mode/ }));
   await waitFor(() => expect(document.documentElement.dataset.mode).not.toBe(before));
   expect(localStorage.getItem("ats-theme")).toBe("sunset");
+});
+
+test("highlights what the applied changes did, on screen only", async () => {
+  await analyseWith(sample.analyze, "Senior Backend Engineer");
+  await openTab("Update resume");
+  fireEvent.click(screen.getByRole("button", { name: /^Apply \d+ change/ }));
+  await screen.findByText("Updated resume");
+  const changed = sample.rewrite.view.items.filter((it) => it.status !== "same");
+  expect(changed.length).toBeGreaterThan(5);
+  expect(document.querySelectorAll(".paper .pp-changed").length).toBe(changed.length);
+  const line = [...document.querySelectorAll(".paper .pp-changed")].find((el) => el.textContent.startsWith("Developed REST APIs"));
+  expect([...line.querySelectorAll("mark.hl")].map((m) => m.textContent)).toEqual(["Developed"]);   // only the new word is marked
+  expect(line.getAttribute("title")).toContain("Was: Responsible for developing REST APIs");
+  expect(document.querySelector(".applied").children.length).toBe(sample.rewrite.changes.length);
+  expect(calls.find((c) => c.url.includes("/rewrite")).body.get("parent_run_id")).toBe("1");
+
+  fireEvent.click(screen.getByLabelText(/Highlight \d+ changed lines/));
+  expect(document.querySelectorAll(".paper mark.hl, .paper .pp-changed").length).toBe(0);
+  expect(document.querySelector(".paper").textContent).toContain("Developed REST APIs");          // the text itself stays
+  fireEvent.click(screen.getByRole("button", { name: "LaTeX code" }));
+  await waitFor(() => expect(document.querySelector(".codeview").textContent).toBe(sample.rewrite.view.latex));
+  expect(document.querySelectorAll(".codeview mark").length).toBe(0);                               // files carry no marks
+});
+
+test("navigates to the LaTeX studio, previews code and applies fixes back into it", async () => {
+  mockApi(sample.analyze);
+  render(<MotionConfig reducedMotion="always"><App /></MotionConfig>);
+  await screen.findByText(/Read this before trusting/);
+  fireEvent.click(screen.getByRole("button", { name: "LaTeX studio" }));
+  expect(screen.getByRole("button", { name: "LaTeX studio" }).getAttribute("aria-current")).toBe("page");
+  expect(window.location.hash).toBe("#/studio");
+  const editor = screen.getByLabelText("LaTeX code");
+  fireEvent.click(screen.getByRole("button", { name: "Load sample" }));
+  expect(editor.value).toContain("\\documentclass");
+  await waitFor(() => expect(document.querySelector(".studio .paper .pp-name").textContent).toBe(sample.preview.view.name), { timeout: 3000 });
+  expect(calls.find((c) => c.url.includes("/preview")).body.get("resume_text")).toBe(editor.value);
+
+  fireEvent.click(screen.getByRole("button", { name: /Find fixes/ }));
+  const applyBtn = await screen.findByRole("button", { name: /Apply \d+ changes? to the code/ });
+  expect(calls.find((c) => c.url.includes("/analyze")).body.get("resume_text")).toBe(editor.value);
+  fireEvent.click(applyBtn);
+  await waitFor(() => expect(editor.value).toBe(sample.rewrite.view.latex));                        // fixed LaTeX is now in the editor
+  await screen.findByText(new RegExp(`${sample.rewrite.applied} changes applied`));
+  expect(document.querySelector(".studio .applied").children.length).toBe(sample.rewrite.changes.length);
+});
+
+test("lists saved runs from the database and opens one", async () => {
+  mockApi(sample.analyze);
+  render(<MotionConfig reducedMotion="always"><App /></MotionConfig>);
+  await screen.findByText(/Read this before trusting/);
+  fireEvent.click(screen.getByRole("button", { name: "History" }));
+  await waitFor(() => expect(document.querySelectorAll(".run-row").length).toBe(sample.runs.runs.length));
+  const first = sample.runs.runs[0];
+  const row = document.querySelector(".run-row");
+  expect(row.textContent).toContain(first.overall.toFixed(1));
+  expect(row.textContent).toContain(first.kind);
+  fireEvent.click(row);
+  await waitFor(() => expect(document.querySelector(".run-detail")).not.toBeNull());
+  expect(document.querySelectorAll(".run-detail .applied li").length).toBe(sample.run_detail.changes.length);
+  expect(document.querySelector(".run-detail").textContent).not.toMatch(BROKEN);
+  fireEvent.click(screen.getByRole("button", { name: `Delete run ${first.id}` }));
+  await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.url.endsWith(`/api/runs/${first.id}`))).toBe(true));
+  fireEvent.click(screen.getByRole("button", { name: "Analyse" }));
+  expect(screen.getByRole("button", { name: /Analyse resume/ })).toBeTruthy();
 });

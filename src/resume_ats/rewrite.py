@@ -459,10 +459,19 @@ def _merged(out_lines: list[dict]) -> list[dict]:
         if o["status"] == "deleted" or not o["text"].strip():
             continue
         is_bullet, text = _body(o)
+        status = o["status"] if o["status"] in ("changed", "inserted") else "same"
+        was = _body({**o, "text": o.get("before") or ""})[1] if status == "changed" else "" if status == "inserted" else text
         if o["role"] == "bullet_continuation" and items and items[-1]["bullet"]:
-            items[-1]["text"] += " " + text
+            last = items[-1]
+            last["text"] += " " + text
+            last["before"] = (last["before"] + " " + was).strip()
+            if status != "same" and last["status"] == "same":
+                last["status"] = "changed"
+            last["notes"] += [n for n in o.get("notes") or [] if n not in last["notes"]]
             continue
-        items.append({"text": text, "bullet": is_bullet, "role": o["role"], "section": o["section"]})
+        # status, before and notes are for showing what changed on screen; the renderers ignore them
+        items.append({"text": text, "bullet": is_bullet, "role": o["role"], "section": o["section"],
+                      "status": status, "before": was, "notes": list(o.get("notes") or [])})
     return items
 
 
