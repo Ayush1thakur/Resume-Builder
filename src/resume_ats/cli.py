@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sv = sub.add_parser("serve", help="Start the local API server (the UI runs separately from frontend/)")
     sv.add_argument("--port", type=int, default=8765)
+    sv.add_argument("--no-reload", action="store_true", help="Do not restart the server when its code changes")
     ck = sub.add_parser("check", help="Check a resume")
     ck.add_argument("resume", help="PDF, DOCX, LaTeX (.tex) or text file")
     _common(ck)
@@ -69,7 +70,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "serve":
         import uvicorn
         print(f"Resume-Builder is running at http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
-        uvicorn.run("resume_ats.server:app", host="127.0.0.1", port=args.port, log_level="warning")
+        # Reloading matters: a server left running from before an update keeps answering with the old code, and its new pages show 404.
+        src = Path(__file__).resolve().parent
+        uvicorn.run("resume_ats.server:app", host="127.0.0.1", port=args.port, log_level="warning",
+                    reload=not args.no_reload, reload_dirs=[str(src)] if not args.no_reload else None)
         return 0
     try:
         jd = ""

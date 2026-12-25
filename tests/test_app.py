@@ -264,3 +264,18 @@ def test_preview_converts_latex_without_saving(client):
     assert not plain["is_latex"] and "\\section*{" in plain["view"]["latex"]     # plain text in, LaTeX out
     assert client.post("/api/preview", data={"resume_text": "  "}).status_code == 400
     assert client.get("/api/runs").json()["runs"] == []
+
+
+def test_database_browser_lists_tables_and_pages_rows_read_only(client):
+    client.post("/api/analyze", files={"resume": ("resume_weak.txt", (FIX / "resume_weak.txt").read_bytes())}, data={"jd_text": ""})
+    info = client.get("/api/db").json()
+    names = {t["name"]: t for t in info["tables"]}
+    assert {"runs", "run_changes", "run_keywords", "ai_settings", "ai_runs", "format_runs"} <= set(names)
+    assert names["runs"]["rows"] >= 1 and "overall" in names["runs"]["columns"] and info["size_bytes"] > 0
+    page = client.get("/api/db/runs", params={"limit": 1}).json()
+    assert page["columns"] == names["runs"]["columns"] and len(page["rows"]) == 1 and page["total"] == names["runs"]["rows"]
+    assert client.get("/api/db/runs", params={"offset": 10 ** 6}).json()["rows"] == []
+    for bad in ("nope", "sqlite_master", 'runs"; DROP TABLE runs; --', "runs WHERE 1=1"):
+        assert client.get(f"/api/db/{bad}").status_code == 404
+    assert client.get("/api/db").json()["tables"] == info["tables"]                    # nothing was changed
+    assert client.post("/api/db/runs").status_code == 405

@@ -355,6 +355,20 @@ def create_app() -> FastAPI:
             raise HTTPException(404, "That run is not in the history.")
         return {"deleted": run_id}
 
+    @app.get("/api/db")
+    def db_info():
+        """The local SQLite file and its tables. Read-only."""
+        path = db.db_path()
+        found = db.tables()
+        return {"path": str(path), "size_bytes": path.stat().st_size if path.exists() else 0, "tables": found}
+
+    @app.get("/api/db/{table}")
+    def db_table(table: str, limit: int = 50, offset: int = 0):
+        page = db.table_rows(table, limit, offset)
+        if page is None:
+            raise HTTPException(404, "There is no table with that name.")
+        return page
+
     @app.delete("/api/runs")
     def runs_clear():
         return {"deleted": db.clear_runs()}

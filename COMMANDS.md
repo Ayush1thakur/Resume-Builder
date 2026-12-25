@@ -11,14 +11,17 @@ python -m venv .venv
 cd frontend; npm install; cd ..
 ```
 
-## Run (two terminals)
+## Run
+
+One step: `.\start.ps1` opens the backend and the frontend in two windows. Or by hand, in two terminals:
 
 ```powershell
 .venv\Scripts\ats serve          # terminal 1: backend API on http://127.0.0.1:8765
 cd frontend; npm run dev          # terminal 2: frontend on http://localhost:5173  <- open this
 ```
 
-The backend serves the API only. The frontend forwards `/api` to it.
+The backend serves the API only. The frontend forwards `/api` to it. The backend restarts itself when its code changes (`--no-reload` turns that off).
+If a page says the backend is not running or is an older version, stop it and run `ats serve` again.
 Stop each with `Ctrl+C`. Other ports: `ats serve --port 9000`, then `$env:ATS_API="http://127.0.0.1:9000"` before `npm run dev`.
 
 Built frontend instead of live reload: `npm run build; npm run preview` (http://localhost:4173).
@@ -30,7 +33,8 @@ sqlite3 output\ats.db "select id, created_at, kind, overall, grade from runs ord
 $env:ATS_DB="D:\somewhere\ats.db"; .venv\Scripts\ats serve     # keep the history in another file
 ```
 
-Saved to `output\ats.db` (not committed). View it in the app under History.
+Saved to `output\ats.db` (not committed), an ordinary SQLite file that never leaves this computer.
+Browse it in the app under History → Database, or open the file in DB Browser for SQLite (File → Open Database).
 
 ## Command line
 

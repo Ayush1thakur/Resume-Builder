@@ -313,3 +313,23 @@ def list_format_runs(limit: int = 100) -> list[dict]:
     for r in rows:
         r["section_order"], r["attempts"] = json.loads(r["section_order"]), json.loads(r.pop("attempts_json"))
     return rows
+
+
+# ------------------------------------------------------------------------------------------- browsing
+
+def tables() -> list[dict]:
+    """Every table with its columns and row count, for the database browser."""
+    with closing(connect()) as con:
+        names = [r["name"] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        return [{"name": n, "columns": [c["name"] for c in con.execute(f'PRAGMA table_info("{n}")')],
+                 "rows": con.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0]} for n in names]
+
+
+def table_rows(name: str, limit: int = 50, offset: int = 0) -> dict | None:
+    """One page of a table, newest first. The name is checked against the real tables, so it is never free text in the query."""
+    known = {t["name"]: t for t in tables()}
+    if name not in known:
+        return None
+    with closing(connect()) as con:
+        rows = con.execute(f'SELECT * FROM "{name}" ORDER BY rowid DESC LIMIT ? OFFSET ?', (max(1, min(limit, 500)), max(0, offset))).fetchall()
+    return {"table": name, "columns": known[name]["columns"], "total": known[name]["rows"], "rows": [list(r) for r in rows]}

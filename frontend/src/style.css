@@ -337,6 +337,11 @@ mark.hl { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 2p
 .runs td { vertical-align: middle; } .nowrap { white-space: nowrap; }
 .run-row { cursor: pointer; } .run-row.open { background: var(--accent-soft); }
 .run-open > td { padding: 0 10px; background: var(--card-2); } .run-open:hover { background: none; }
+.db-browser { margin-top: 18px; }
+.db-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.db-tab { font: inherit; font-size: .88rem; cursor: pointer; color: var(--ink); background: var(--card-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+.db-tab.on { background: var(--accent-soft); border-color: var(--accent-line); font-weight: 600; }
+.db-table td { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; }
 .run-detail { padding: 14px 6px 18px; } .run-detail h3 { margin-top: 16px; }
 .paper-stage { container-type: inline-size; }
 .runs { font-size: 13.5px; } .runs th, .runs td { padding: 8px 7px; }

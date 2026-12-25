@@ -6,12 +6,18 @@ export const post = (url, formData) => request(url, { method: "POST", body: form
 export const send = (url, method = "GET", json) =>
   request(url, json === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(json) });
 
+export const BACKEND_DOWN = "The backend is not running. In the project folder run  .venv\\Scripts\\ats serve  (or  .\\start.ps1 ), then try again.";
+export const BACKEND_OLD = "The backend is running an older version of the code. Stop it with Ctrl+C and start it again:  .venv\\Scripts\\ats serve";
+
 async function request(url, options) {
-  const r = await fetch(url, options);
+  let r;
+  try { r = await fetch(url, options); } catch { throw new Error(BACKEND_DOWN); }
   let body = null;
   try { body = await r.json(); } catch { /* not JSON */ }
   if (!r.ok) {
     const d = body && body.detail;
+    if (r.status === 404 && d === "Not Found") throw new Error(BACKEND_OLD);          // the route itself is unknown to the server
+    if (!body && r.status >= 500) throw new Error(BACKEND_DOWN);                      // the dev proxy answers this when nothing is listening
     throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => `${(x.loc || []).at(-1)}: ${x.msg}`).join("; ") : d ? JSON.stringify(d) : `The server returned an error (${r.status}).`);
   }
   return body;

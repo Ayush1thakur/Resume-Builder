@@ -1,15 +1,13 @@
 import { Fragment, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { send } from "../api.js";
 import { Dash, Empty, Icon, Pill, bandKey, toneFor } from "../ui.jsx";
+import DbBrowser from "./DbBrowser.jsx";
 
 const when = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
 const num = (v) => (v === null || v === undefined ? null : Number(v).toFixed(1));
 
-async function call(url, method = "GET") {
-  const r = await fetch(url, { method });
-  if (!r.ok) throw new Error(`The server returned an error (${r.status}).`);
-  return r.json();
-}
+const call = (url, method = "GET") => send(url, method);
 
 function Score({ v }) {
   if (v === null || v === undefined) return <span className="muted">–</span>;
@@ -52,8 +50,9 @@ export default function History({ onError }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [failed, setFailed] = useState("");
 
-  const load = () => call("/api/runs").then(setData).catch((e) => onError(e.message));
+  const load = () => call("/api/runs").then((d) => { setData(d); setFailed(""); }).catch((e) => { setFailed(e.message); onError(e.message); });
   useEffect(() => { load(); }, []);                   // eslint-disable-line react-hooks/exhaustive-deps
 
   async function toggle(id) {
@@ -85,7 +84,7 @@ export default function History({ onError }) {
           <button type="button" className="btn sm" onClick={load}>Refresh</button>
           {runs.length > 0 && <button type="button" className="btn sm" onClick={clear}>Delete all</button>}
         </div>
-        {!data ? <Empty>Loading…</Empty> : runs.length === 0 ? <Empty>No runs yet. Analyse a resume and it will appear here.</Empty> : (
+        {!data ? <Empty>{failed || "Loading…"}</Empty> : runs.length === 0 ? <Empty>No runs yet. Analyse a resume and it will appear here.</Empty> : (
           <div className="scroll">
             <table className="runs">
               <thead><tr><th>#</th><th>When</th><th>Type</th><th>Resume</th><th>Job</th><th className="num">Overall</th><th className="num">Parse</th><th className="num">Quality</th>
@@ -119,6 +118,7 @@ export default function History({ onError }) {
           </div>
         )}
       </section>
+      {data && <DbBrowser onError={onError} />}
     </div>
   );
 }
