@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { buildForm, getMeta, post } from "./api.js";
+import { ThemePicker } from "./theme.jsx";
+import { Icon } from "./ui.jsx";
+import InputPanel from "./InputPanel.jsx";
+import ScoreBoard from "./ScoreBoard.jsx";
+import Overview from "./tabs/Overview.jsx";
+import Fixes from "./tabs/Fixes.jsx";
+import Keywords from "./tabs/Keywords.jsx";
+import Update from "./tabs/Update.jsx";
+import Rules from "./tabs/Rules.jsx";
+import Parsed from "./tabs/Parsed.jsx";
+import Search from "./tabs/Search.jsx";
+import Viewer from "./tabs/Viewer.jsx";
+
+const today = () => {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+};
+
+function tabList(r) {
+  const problems = r.rule_results.filter((x) => x.status === "warn" || x.status === "fail").length;
+  const missing = (r.keyword_table || []).filter((k) => k.status === "missing").length;
+  return [
+    ["overview", "Overview"],
+    ["fixes", "What to fix", (r.fix_list || []).length],
+    ["keywords", "Keywords", r.coverage ? missing : null],
+    ["update", "Update resume", (r.proposals || []).length],
+    ["viewer", "Resume viewer"],
+    ["rules", "All checks", problems],
+    ["parsed", "Parser view"],
+    ["search", "Recruiter search"],
+  ];
+}
+
+export default function App() {
+  const [meta, setMeta] = useState(null);
+  const [inputs, setInputs] = useState({ file: null, resumeText: "", jd: "", region: "", strictness: "", stage: "auto", asOf: today() });
+  const [report, setReport] = useState(null);
+  const [analysedFile, setAnalysedFile] = useState(null);
+  const [tab, setTab] = useState("overview");
+  const [excluded, setExcluded] = useState([]);
+  const [picked, setPicked] = useState(() => new Set());
+  const [choices, setChoices] = useState({});
+  const [rewrite, setRewrite] = useState(null);
+  const [userResults, setUserResults] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    getMeta()
+      .then((m) => { setMeta(m); setInputs((s) => ({ ...s, region: m.default_region, strictness: m.default_strictness })); })
+      .catch(() => setError("The local server is not answering. Start it with: ats serve"));
+  }, []);
+
+  const scrollToResults = () => setTimeout(() => resultsRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 60);
+
+  async function analyse({ keepTab = false, withInputs = inputs, withExcluded = excluded } = {}) {
+    setError("");
+    let fd;
+    try { fd = buildForm(withInputs, withExcluded); } catch (e) { setError(e.message); return; }
+    setBusy(true);
+    try {
+      const rep = await post("/api/analyze", fd);
+      if (rep.fatal) { setError(rep.fatal.message || "This file could not be read."); setReport(null); return; }
+      setReport(rep);
+      setAnalysedFile(withInputs.file);
+      setRewrite(null);
+      setPicked(new Set((rep.proposals || []).filter((p) => p.selected).map((p) => p.id)));
+      setChoices({});
+      if (!keepTab) { setTab("overview"); scrollToResults(); }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startFresh() {
+    setExcluded([]);
+    setUserResults([]);
+    analyse({ withExcluded: [] });
+  }
+
+  function changeExcluded(next) {
+    setExcluded(next);
+    analyse({ keepTab: true, withExcluded: next });
+  }
+
+  async function applyEdits() {
+    setError("");
+    let fd;
+    try { fd = buildForm(inputs, excluded); } catch (e) { setError(e.message); return; }
+    fd.append("selected", JSON.stringify([...picked]));
+    fd.append("choices", JSON.stringify(choices));
+    setBusy(true);
+    try {
+      setRewrite(await post("/api/rewrite", fd));
+      scrollToResults();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function continueWithUpdated() {
+    const next = { ...inputs, file: new File([rewrite.text], (rewrite.filename || "Resume") + ".txt", { type: "text/plain" }), resumeText: "" };
+    setInputs(next);
+    analyse({ withInputs: next });
+  }
+
+  async function runQuery(q) {
+    setError("");
+    let fd;
+    try { fd = buildForm(inputs, excluded); } catch (e) { setError(e.message); return; }
+    fd.append("query", q);
+    try {
+      const res = await post("/api/search", fd);
+      setUserResults((prev) => [res, ...prev]);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  const views = report && {
+    overview: <Overview r={report} go={setTab} />,
+    fixes: <Fixes r={report} />,
+    keywords: <Keywords r={report} excluded={excluded} onExclude={(t) => changeExcluded(excluded.includes(t) ? excluded : [...excluded, t])} onRestore={() => changeExcluded([])} />,
+    update: <Update r={report} picked={picked} setPicked={setPicked} choices={choices} setChoices={setChoices} rewrite={rewrite}
+      onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} busy={busy} />,
+    viewer: <Viewer r={report} file={analysedFile} />,
+    rules: <Rules r={report} />,
+    parsed: <Parsed r={report} />,
+    search: <Search r={report} userResults={userResults} onQuery={runQuery} />,
+  };
+
+  return (
+    <>
+      <div className="backdrop" aria-hidden="true"><i /><i /><i /></div>
+      <AnimatePresence>
+        {busy && <motion.div className="progress" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><i /></motion.div>}
+      </AnimatePresence>
+
+      <header className="top">
+        <div className="wrap top-in">
+          <motion.div className="brand" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
+            <span className="logo"><Icon name="check" size={20} /></span>
+            <div>
+              <h1>Resume ATS Checker</h1>
+              <p className="sub">Score it, match it to the job, fix it.</p>
+            </div>
+          </motion.div>
+          <ThemePicker />
+        </div>
+      </header>
+
+      <main className="wrap">
+        <motion.section className="hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05 }}>
+          <h2 className="hero-title">See your resume the way <span className="grad-text">hiring software</span> does</h2>
+          <p className="hero-sub">Upload a resume, paste the job description, and get a score, the missing keywords and an updated resume. Everything runs on this computer.</p>
+        </motion.section>
+
+        <InputPanel inputs={inputs} setInputs={setInputs} meta={meta} busy={busy} onAnalyse={startFresh} />
+
+        <AnimatePresence>
+          {error && (
+            <motion.div className="alert bad" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+              <Icon name="alert" /> <span>{error}</span>
+              <button type="button" className="icon-btn sm" aria-label="Dismiss" onClick={() => setError("")}><Icon name="x" size={14} /></button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {report && (
+          <div ref={resultsRef} className="results">
+            <ScoreBoard r={report} key={report.run_id} />
+            <nav className="tabs" role="tablist" aria-label="Report sections">
+              {tabList(report).map(([id, label, n]) => (
+                <button key={id} type="button" role="tab" aria-selected={tab === id} className="tab" onClick={() => setTab(id)}>
+                  {tab === id && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  <span className="tab-label">{label}{n !== null && n !== undefined && <span className="n">{n}</span>}</span>
+                </button>
+              ))}
+            </nav>
+            <AnimatePresence mode="wait">
+              <motion.section key={tab + (tab === "update" && rewrite ? "-done" : "")} className="card panel" role="tabpanel" data-tab={tab}
+                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
+                {views[tab]}
+              </motion.section>
+            </AnimatePresence>
+          </div>
+        )}
+
+        {meta && (
+          <footer className="foot">
+            <strong>Read this before trusting a number</strong>
+            <ul>{(meta.notices || []).map((n) => <li key={n}>{n}</li>)}</ul>
+            <span className="muted small">v{meta.tool_version} · rules config {meta.config_version}</span>
+          </footer>
+        )}
+      </main>
+    </>
+  );
+}

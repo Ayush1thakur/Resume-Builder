@@ -287,10 +287,14 @@ class DeterministicRewriter:
                         cands = [mm.line] + next((b.lines for b in res.bullets if b.line == mm.line), [])
                         for i in cands:
                             pos = lines[i].text.find(mm.surface)
+                            a_, b_ = mm.surface.lower(), target.lower()
+                            if a_ in b_ or b_ in a_:        # one already contains the other: nothing a search would miss
+                                continue
                             if pos >= 0 and lines[i].section != "contact":
                                 rep(i, pos, pos + len(mm.surface), target, "JDM-04", "Use the JD's spelling",
-                                    f"The JD writes '{target}'; a literal search does not know '{mm.surface}' is the same.",
-                                    category="keywords")
+                                    f"The JD writes '{target}'; a literal search does not know '{mm.surface}' is the same. "
+                                    "Tick this only if the two mean the same thing in your case.",
+                                    category="keywords", selected=False, needs_confirmation=True)
                                 done = True
                                 break
             gains = {k["canonical"]: k["gain"] for k in (a.report.get("keyword_table") or [])}
@@ -460,6 +464,13 @@ def _merged(out_lines: list[dict]) -> list[dict]:
             continue
         items.append({"text": text, "bullet": is_bullet, "role": o["role"], "section": o["section"]})
     return items
+
+
+def view_of(out_lines: list[dict], name_text: str | None, source_latex: str | None = None) -> dict:
+    """What the resume viewer shows: the merged lines for the page preview, and the same resume as LaTeX and text."""
+    from .latex import render_latex
+    items = _merged(out_lines)
+    return {"name": name_text, "items": items, "latex": render_latex(items, name_text), "text": render_text(out_lines), "source_latex": source_latex}
 
 
 def render_text(out_lines: list[dict]) -> str:

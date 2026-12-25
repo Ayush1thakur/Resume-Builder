@@ -16,30 +16,42 @@ Working. The web app, the scoring engine and the resume updater are implemented;
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
+cd frontend
+npm install
+npm run build
+cd ..
 .venv\Scripts\python -m resume_ats serve
 ```
 
-Then open http://127.0.0.1:8765. The server listens on this machine only.
+Then open http://127.0.0.1:8765. The server listens on this machine only. All commands are in `COMMANDS.md`.
 
-Command line, without the browser:
+## How it is built
 
-```
-.venv\Scripts\ats check path\to\resume.pdf
-.venv\Scripts\ats match path\to\resume.pdf path\to\jd.txt
-.venv\Scripts\python -m pytest
-```
+- **Backend**: Python, FastAPI. It reads the resume, scores it, matches it to the job description and writes the updated resume.
+- **Frontend**: React (Vite), in `frontend/`. `npm run build` writes `frontend/dist`, which the Python server serves, so one process runs both.
+  For live reload while editing the UI, run `npm run dev` in `frontend/`; it forwards `/api` to the Python server.
+- **Look**: five colour themes with light and dark mode (top right), remembered in the browser. Animations are switched off for people who ask their system for reduced motion.
 
 ## What the app does
+
+Resume in: PDF, DOCX, LaTeX (`.tex`) or plain text, as a file or pasted.
 
 | Tab | What it shows |
 | --- | --- |
 | Overview | Overall, parseability, quality and JD-match scores, the A-D qualification grade, knockout risks and the top fixes. |
 | What to fix | Every failed check, ordered by how many points fixing it would add. |
 | Keywords | Missing required and preferred keywords with the points each would add, exact-wording mismatches, soft skills, action verbs, and the full keyword table. |
-| Update resume | Proposed edits. Tick the ones you want, apply, see the score before and after, and download a clean DOCX or TXT. |
+| Update resume | Proposed edits. Tick the ones you want, apply, see the score before and after, view the result, and download it as DOCX, LaTeX or TXT. |
+| Resume viewer | The resume as a page preview, as LaTeX code, as plain text, and (for a PDF upload) the original file, embedded in the page. |
 | All checks | The result of every rule, with its basis. |
-| What the parser read | Contact, jobs, education and skills as extracted, so you can see what a parser would get wrong. |
+| Parser view | Contact, jobs, education and skills as extracted, so you can see what a parser would get wrong. |
 | Recruiter search | Boolean searches built from the JD, plus your own, run against the resume. |
+
+## LaTeX
+
+- A `.tex` resume is converted to text and scored on what it says. Common resume templates and moderncv are handled; an unknown macro is replaced by its arguments.
+- The LaTeX the tool writes uses its own plain single-column template, not your original template. It has not been compiled here (no TeX is installed on the build machine); compile it with pdfLaTeX or Overleaf.
+- The page preview is drawn from the text the tool read. It is not a compiled copy of the LaTeX or of your file.
 
 ## Adding an AI rewriter
 
@@ -55,7 +67,7 @@ on any edit that adds a claim so it is never ticked by default.
 - No candidate profile yet, so knockout checks that need one (work authorisation, notice period, salary, relocation) report "could not tell".
 - No saved report history, run-to-run diff or Markdown export.
 - Scanned (image-only) PDFs are reported as unreadable; there is no OCR.
-- The updated resume is rebuilt as a plain single-column document. The original file's styling is not kept.
+- The updated resume is rebuilt as a plain single-column document (DOCX, LaTeX or text). The original file's styling or LaTeX template is not kept.
 - Tested on synthetic resumes only (`tests/fixtures/`). Expect parsing mistakes on unusual real layouts; the parser tab shows them.
 
 ## Where things are
@@ -63,9 +75,9 @@ on any edit that adds a claim so it is never ticked by default.
 | Path | What it holds |
 | --- | --- |
 | `src/resume_ats/` | The application: extraction, parsing, rules, scoring, matching, updater, API server, CLI. |
-| `web/` | The browser UI: plain HTML, CSS and JavaScript, no build step. |
+| `frontend/` | The React UI (Vite). `src/` is the source, `dist/` the build (not committed). |
 | `config/scoring.yaml` | Weights, bands, caps and per-rule overrides. |
-| `tests/` | Tests and synthetic fixtures. `scripts/make_fixtures.py` regenerates the PDF fixtures. |
+| `tests/` | Backend tests and synthetic fixtures. `scripts/make_fixtures.py` regenerates the PDF fixtures. Frontend tests are in `frontend/src/App.test.jsx`. |
 | `docs/BUILD_SPEC.md` | The build specification: rules, scoring formulas, data files, architecture. |
 | `data/` | Word lists and dictionaries: action verbs, weak phrases, buzzwords, skills, headings, degrees. |
 | `scripts/verify_data.py` | Validates the data files: `python scripts/verify_data.py data` |

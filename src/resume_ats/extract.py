@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import PurePath
 
 from .dates import RX_DATE_ONLY
+from .latex import latex_to_text, looks_like_latex
 from .models import Line, RawDoc
 from .textutil import normalize
 
@@ -113,19 +114,23 @@ def extract(data: bytes, filename: str) -> RawDoc:
     doc = RawDoc(kind="txt", filename=name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
                  layout=_empty_layout())
     kind = sniff(data)
-    if kind == "other" or (kind == "txt" and ext not in (".txt", ".md", "")):
+    if kind == "other" or (kind == "txt" and ext not in (".txt", ".md", ".tex", "")):
         doc.kind, doc.fatal = ext.lstrip(".") or "unknown", "unsupported"
         doc.fatal_detail = f"{ext or 'This'} files are not supported"
         return doc
     doc.kind = kind
-    doc.ext_mismatch = ext not in ("", "." + kind, ".md" if kind == "txt" else "." + kind)
+    doc.ext_mismatch = ext not in ("", "." + kind) and not (kind == "txt" and ext in (".md", ".tex"))
     try:
         if kind == "pdf":
             _pdf(data, doc)
         elif kind == "docx":
             _docx(data, doc)
         else:
-            _text(data.decode("utf-8", errors="replace"), doc)
+            text = data.decode("utf-8", errors="replace")
+            if ext == ".tex" or looks_like_latex(text):      # LaTeX source: score what it says, not its markup
+                doc.layout["source_latex"] = text
+                text = latex_to_text(text)
+            _text(text, doc)
     except Exception as exc:  # a broken file must produce a report, not a crash
         if "password" in type(exc).__name__.lower() or "encrypt" in str(exc).lower():
             doc.fatal, doc.fatal_detail = "encrypted", "The file is password-protected"

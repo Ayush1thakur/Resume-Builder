@@ -134,6 +134,73 @@ def test_api_search_and_pages(client):
     assert miss["result"]["literal"] is False
     bad = client.post("/api/search", data={"resume_text": text, "query": "python AND (django"}).json()
     assert bad["parse_error"]
-    assert client.get("/").status_code == 200 and "app.js" in client.get("/").text
-    assert client.get("/app.js").status_code == 200
+    home = client.get("/")
+    if (ROOT / "frontend" / "dist" / "index.html").is_file():        # the React build, when it has been built
+        assert home.status_code == 200 and 'id="root"' in home.text
+    else:
+        assert home.status_code == 503 and "npm run build" in home.text
     assert client.post("/api/analyze", data={"jd_text": JD}).status_code in (400, 422)
+
+
+# ----------------------------------------------------------------------------------------------- LaTeX
+
+def test_latex_resume_is_read_like_any_other(env):
+    rep = run(env, "resume_latex.tex")
+    p = rep["parsed"]
+    assert rep["fatal"] is None
+    assert p["contact"]["name"] == "Meera Nair" and p["contact"]["emails"] == ["meera@meeranair.dev"]
+    assert [(e["title"], e["company"], e["start"], e["end"], e["bullets"]) for e in p["experience"]] == [
+        ("Software Engineer", "Fabrikam Systems Pvt Ltd", "Jun 2021", "Present", 3),
+        ("Associate Engineer", "Tailspin Software Ltd", "Jul 2019", "May 2021", 2)]
+    assert p["education"][0]["institution"] == "Anna University"
+    text = "\n".join(ln["text"] for ln in p["lines"])
+    assert "\\" not in text and "{" not in text                      # no markup leaks into what is scored
+    assert "60% by adding PostgreSQL indexes & Redis caching, saving 12 hours" in text   # escapes and wrapped lines
+
+
+def test_latex_converter_handles_moderncv():
+    from resume_ats.latex import latex_to_text
+    src = r"""\documentclass{moderncv}
+\name{Ravi}{Kumar} \title{Data Engineer}
+\phone[mobile]{+91 90000 11111} \email{ravi@ravikumar.dev} \social[linkedin]{ravikumar} % a comment
+\begin{document}
+\makecvtitle
+\section{Experience}
+\cventry{2020--2023}{Data Engineer}{Adatum Ltd}{Pune}{}{Built 5 pipelines.\newline Cut cost by 30\%.}
+\cvitem{Languages}{Python, SQL}
+\end{document}"""
+    lines = latex_to_text(src).splitlines()
+    assert lines[:5] == ["Ravi Kumar", "Data Engineer", "+91 90000 11111", "ravi@ravikumar.dev", "linkedin.com/in/ravikumar"]
+    assert "EXPERIENCE" in lines and "Data Engineer | Adatum Ltd | Pune | 2020-2023" in lines
+    assert "Cut cost by 30%." in lines and "Languages: Python, SQL" in lines and not any("comment" in x for x in lines)
+
+
+def test_generated_latex_round_trips(client):
+    from resume_ats.latex import latex_to_text
+    files = {"resume": ("resume_weak.txt", (FIX / "resume_weak.txt").read_bytes(), "text/plain")}
+    form = {"jd_text": JD, "as_of": "2026-12-25"}
+    rep = client.post("/api/analyze", files=files, data=form).json()
+    assert rep["view"]["latex"].startswith("\\documentclass") and rep["view"]["source_latex"] is None
+    safe = [p["id"] for p in rep["proposals"] if p["selected"]]
+    out = client.post("/api/rewrite", files=files, data={**form, "selected": json.dumps(safe)}).json()
+    tex = client.get(f"/api/download/{out['token']}/tex")
+    assert tex.status_code == 200 and tex.text == out["view"]["latex"]
+    assert tex.text.count("\\begin{itemize}") == tex.text.count("\\end{itemize}") > 0
+    assert tex.text.count("{") - tex.text.count("\\{") == tex.text.count("}") - tex.text.count("\\}")   # balanced braces
+    assert "priya.sharma1998@yahoo.com" in tex.text and "\\href{mailto:" in tex.text
+
+    back = client.post("/api/analyze", files={"resume": ("Priya_Sharma_Resume.tex", tex.text.encode())}, data=form).json()
+    docx = client.post("/api/analyze", files={"resume": ("Priya_Sharma_Resume.docx", client.get(f"/api/download/{out['token']}/docx").content)}, data=form).json()
+    same = lambda r: [(e["title"], e["company"], e["start"], e["end"], e["bullets"]) for e in r["parsed"]["experience"]]
+    assert same(back) == same(docx) and len(same(back)) == 2         # the LaTeX says what the DOCX says
+    assert back["scores"]["jd_match"]["score"] == docx["scores"]["jd_match"]["score"]
+
+
+def test_escaping_special_characters():
+    from resume_ats.latex import latex_to_text, render_latex
+    items = [{"text": "A & B_C", "bullet": False, "role": "contact", "section": "contact"},
+             {"text": "SKILLS", "bullet": False, "role": "heading", "section": "skills"},
+             {"text": "Tools: C#, 100% {x} ~ ^ $5 \\n", "bullet": False, "role": "paragraph", "section": "skills"}]
+    tex = render_latex(items, "A & B_C")
+    assert r"A \& B\_C" in tex and r"C\#, 100\% \{x\}" in tex and r"\$5 \textbackslash{}n" in tex
+    assert "Tools: C#, 100% {x} ~ ^ $5 \\n" in latex_to_text(tex)

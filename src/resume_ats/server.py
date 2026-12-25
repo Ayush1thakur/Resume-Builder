@@ -17,10 +17,15 @@ from .config import REGIONS, STRICTNESS, load_config
 from .datafiles import load_data
 from .match import ResumeIndex, run_query
 from .pipeline import NOTICES, Analysis, analyze
-from .rewrite import apply_edits, propose_edits, render_docx, render_text, suggested_filename
+from .rewrite import apply_edits, propose_edits, render_docx, render_text, suggested_filename, view_of
 from .rules.base import catalogue
 
 ROOT = Path(__file__).resolve().parents[2]
+MEDIA = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+         "txt": "text/plain; charset=utf-8", "tex": "application/x-tex; charset=utf-8"}
+NOT_BUILT = ("<!doctype html><meta charset=utf-8><title>Resume ATS Checker</title><body style='font:16px system-ui;margin:48px'>"
+             "<h1>The interface has not been built yet</h1><p>Run these once, then restart the server:</p>"
+             "<pre>cd frontend\nnpm install\nnpm run build</pre><p>The API is running at <code>/api</code>.</p>")
 MAX_UPLOAD = 5 * 1024 * 1024
 DOWNLOADS: OrderedDict[str, dict] = OrderedDict()   # in-memory only; the newest 20 exports
 
@@ -94,7 +99,7 @@ def create_app() -> FastAPI:
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Content-Security-Policy"] = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        resp.headers["Content-Security-Policy"] = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' blob:; "
                                                    "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         return resp
 
@@ -120,7 +125,10 @@ def create_app() -> FastAPI:
         data, name = await _resume_bytes(resume, resume_text)
         a = _run(data, name, jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
         report = a.report
-        report["proposals"] = [e.public() for e in propose_edits(a, data_bundle())]
+        report["proposals"] = [e.public() for e in propose_edits(a, data_bundle())] if a.res else []
+        if a.res:
+            lines = [{"text": ln["text"], "role": ln["role"], "section": ln["section"], "status": "same"} for ln in report["parsed"]["lines"]]
+            report["view"] = view_of(lines, a.res.contact.get("name"), a.res.layout.get("source_latex"))
         return JSONResponse(report)
 
     @app.post("/api/rewrite")
@@ -148,7 +156,8 @@ def create_app() -> FastAPI:
         after_bad = {k for k, r in after_res.items() if r["status"] in ("warn", "fail")}
         titles = {r["rule_id"]: r["title"] for r in a.report["rule_results"]} | {k: r["title"] for k, r in after_res.items()}
         token = secrets.token_urlsafe(16)
-        DOWNLOADS[token] = {"docx": docx_bytes, "txt": text.encode("utf-8"), "stem": stem}
+        view = view_of(lines, a.res.contact.get("name"))
+        DOWNLOADS[token] = {"docx": docx_bytes, "txt": text.encode("utf-8"), "tex": view["latex"].encode("utf-8"), "stem": stem}
         while len(DOWNLOADS) > 20:
             DOWNLOADS.popitem(last=False)
         after_report = after.report
@@ -158,16 +167,14 @@ def create_app() -> FastAPI:
             "before": _summary(a.report), "after": _summary(after.report),
             "fixed": [{"rule_id": k, "title": titles[k]} for k in sorted(before_bad - after_bad)],
             "new_issues": [{"rule_id": k, "title": titles[k]} for k in sorted(after_bad - before_bad)],
-            "remaining": len(after_bad), "filename": stem, "token": token, "after_report": after_report})
+            "remaining": len(after_bad), "filename": stem, "token": token, "view": view, "after_report": after_report})
 
     @app.get("/api/download/{token}/{fmt}")
     def download(token: str, fmt: str):
         item = DOWNLOADS.get(token)
-        if not item or fmt not in ("docx", "txt"):
+        if not item or fmt not in MEDIA:
             raise HTTPException(404, "This export is no longer available. Apply the update again.")
-        media = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document" if fmt == "docx"
-                 else "text/plain; charset=utf-8")
-        return Response(item[fmt], media_type=media,
+        return Response(item[fmt], media_type=MEDIA[fmt],
                         headers={"Content-Disposition": f'attachment; filename="{item["stem"]}.{fmt}"'})
 
     @app.post("/api/search")
@@ -179,13 +186,16 @@ def create_app() -> FastAPI:
             raise HTTPException(422, a.report["fatal"]["message"])
         return run_query(query, "user", ResumeIndex(a.res, data_bundle()), data_bundle())
 
-    web = ROOT / "web"
+    web = ROOT / "frontend" / "dist"          # the built React app; `npm run build` in frontend/ creates it
 
     @app.get("/")
     def index():
-        return FileResponse(web / "index.html")
+        if (web / "index.html").is_file():
+            return FileResponse(web / "index.html")
+        return Response(NOT_BUILT, media_type="text/html", status_code=503)
 
-    app.mount("/", StaticFiles(directory=web), name="web")
+    if web.is_dir():
+        app.mount("/", StaticFiles(directory=web), name="web")
     return app
 
 

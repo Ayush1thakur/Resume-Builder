@@ -1,0 +1,86 @@
+%-------------------------
+% Synthetic test resume in the common single-column LaTeX style. No real personal data.
+%-------------------------
+\documentclass[letterpaper,11pt]{article}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{tabularx}
+
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge \scshape Meera Nair} \\ \vspace{1pt}
+    \small +91 98111 22334 $|$ \href{mailto:meera@meeranair.dev}{\underline{meera@meeranair.dev}} $|$
+    \href{https://linkedin.com/in/meeranair}{\underline{linkedin.com/in/meeranair}} $|$
+    \href{https://github.com/meeranair}{\underline{github.com/meeranair}} $|$ Hyderabad, Telangana
+\end{center}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Software Engineer}{Jun 2021 -- Present}
+      {Fabrikam Systems Pvt Ltd}{Hyderabad, India}
+      \resumeItemListStart
+        \resumeItem{Built 9 REST APIs in Python and FastAPI that handle 1.5 million requests per day}
+        \resumeItem{Reduced query time by 60\% by adding PostgreSQL indexes \& Redis caching,
+          saving 12 hours of compute each week}
+        \resumeItem{Deployed 6 services to Kubernetes on AWS using Docker and Terraform}
+      \resumeItemListEnd
+    \resumeSubheading
+      {Associate Engineer}{Jul 2019 -- May 2021}
+      {Tailspin Software Ltd}{Chennai, India}
+      \resumeItemListStart
+        \resumeItem{Automated 40 regression tests with pytest, cutting release checks from 2 days to 4 hours}
+        \resumeItem{Migrated 3 batch jobs to Kafka streams processing 8 million events per day}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Projects}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{Ledger Sync} $|$ \emph{Python, PostgreSQL, Docker}}{Jan 2021 -- Mar 2021}
+      \resumeItemListStart
+        \resumeItem{Developed a reconciliation tool that matched 200,000 records with 99.2\% accuracy}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Python, SQL, JavaScript, C++} \\
+     \textbf{Frameworks}{: FastAPI, Django, React} \\
+     \textbf{Tools}{: Docker, Kubernetes, AWS, Terraform, Git, CI/CD}
+    }}
+ \end{itemize}
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Anna University}{Chennai, India}
+      {Bachelor of Engineering in Computer Science, CGPA: 8.6/10}{Aug 2015 -- May 2019}
+  \resumeSubHeadingListEnd
+
+\end{document}

@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     sv = sub.add_parser("serve", help="Start the local web UI")
     sv.add_argument("--port", type=int, default=8765)
     ck = sub.add_parser("check", help="Check a resume")
-    ck.add_argument("resume")
+    ck.add_argument("resume", help="PDF, DOCX, LaTeX (.tex) or text file")
     _common(ck)
     mt = sub.add_parser("match", help="Compare a resume with a job description")
     mt.add_argument("resume")
