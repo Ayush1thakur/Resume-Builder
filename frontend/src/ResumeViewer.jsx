@@ -55,7 +55,22 @@ const tipOf = (it) => (it.status && it.status !== "same" ? [...(it.notes || []),
 const cls = (base, it, on) => base + (on && it.status && it.status !== "same" ? " pp-changed" : "");
 
 /** The resume laid out as a page. Rendered from the parsed lines, so it shows what the tool read. */
-export function Paper({ items, zoom = 100, person, marks = false }) {
+const SERIF = new Set(["Georgia", "Garamond", "Cambria", "Times New Roman"]);
+const IN = 60 / 8.27;        // the page is 60em wide and stands for A4, so this is one inch in em
+
+/** How a layout style (see layout.py) looks on the page preview. */
+function lookOf(style) {
+  if (!style) return {};
+  const k = style.body_pt / 10.5;
+  return {
+    page: { padding: `${style.margin_in * IN}em`, fontFamily: `"${style.font}", ${SERIF.has(style.font) ? "Georgia, serif" : "Carlito, Arial, sans-serif"}` },
+    body: { fontSize: `${k}em`, lineHeight: 1.22 * style.line_spacing + 0.08 },
+    flags: { "data-caps": style.heading_caps ? "1" : "0", "data-rule": style.heading_rule ? "1" : "0" },
+  };
+}
+
+export function Paper({ items, zoom = 100, person, marks = false, style = null }) {
+  const look = lookOf(style);
   const blocks = [];
   const contact = items.filter((it) => it.role === "contact");
   const nameItem = contact.find((it) => person && it.text.trim() === person.trim()) || contact[0];   // the name is not always the first line
@@ -85,7 +100,13 @@ export function Paper({ items, zoom = 100, person, marks = false }) {
       blocks.push(<p key={i}>{it.text}</p>);
     }
   });
-  return <div className="paper-stage"><div className="paper" style={{ fontSize: `calc(min(13.5px, (100cqw - 34px) / 60) * ${zoom / 100})` }}>{blocks}</div></div>;
+  return (
+    <div className="paper-stage">
+      <div className="paper" {...look.flags} style={{ fontSize: `calc(min(13.5px, (100cqw - 34px) / 60) * ${zoom / 100})`, ...look.page }}>
+        <div style={look.body}>{blocks}</div>
+      </div>
+    </div>
+  );
 }
 
 function download(name, text, type) {
@@ -154,7 +175,7 @@ export default function ResumeViewer({ view, file, name = "Resume", onOpenStudio
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={active} className="viewer-body" data-mode={active} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          {active === "preview" && <Paper items={view.items} zoom={zoom} person={view.name} marks={marks && changedCount > 0} />}
+          {active === "preview" && <Paper items={view.items} zoom={zoom} person={view.name} marks={marks && changedCount > 0} style={view.style} />}
           {code !== null && <Code text={code} latex={active !== "text"} />}
           {active === "pdf" && (pdfUrl ? <iframe className="pdf-frame" title="Original PDF" src={pdfUrl} /> : <p className="muted">The PDF cannot be shown here.</p>)}
         </motion.div>

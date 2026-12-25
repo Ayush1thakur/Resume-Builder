@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS ai_settings (
     model_implementation TEXT    NOT NULL,
     model_feedback       TEXT    NOT NULL,
     model_validation     TEXT    NOT NULL,
+    model_format         TEXT    NOT NULL DEFAULT 'gemini-3.8-flash',
     max_rounds           INTEGER NOT NULL,
     max_lines            INTEGER NOT NULL,
     min_score            REAL    NOT NULL              -- lowest feedback score (0-10) that passes
@@ -116,6 +117,26 @@ CREATE TABLE IF NOT EXISTS ai_suggestions (
     applied_run_id INTEGER REFERENCES runs(id) ON DELETE SET NULL,
     UNIQUE (ai_run_id, target)
 );
+CREATE TABLE IF NOT EXISTS format_runs (               -- one row each time a layout was designed for a resume
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id         INTEGER REFERENCES runs(id) ON DELETE SET NULL,     -- the analysis it started from
+    created_at     TEXT    NOT NULL,
+    resume_sha256  TEXT    NOT NULL,
+    source         TEXT    NOT NULL CHECK (source IN ('agent', 'rules', 'default')),      -- who chose the layout that was kept
+    model          TEXT,                               -- the format agent's model, when it was asked
+    visual_before  INTEGER,                            -- 0-100 for the uploaded file; NULL when it has no layout of its own
+    visual_after   INTEGER NOT NULL,
+    pages          INTEGER NOT NULL,
+    font           TEXT    NOT NULL,
+    body_pt        REAL    NOT NULL,
+    margin_in      REAL    NOT NULL,
+    line_spacing   REAL    NOT NULL,
+    heading_caps   INTEGER NOT NULL,
+    heading_rule   INTEGER NOT NULL,
+    section_order  TEXT    NOT NULL,                   -- JSON list
+    attempts_json  TEXT    NOT NULL,                   -- every plan that was tried, with the checks it failed
+    message        TEXT
+);
 CREATE INDEX IF NOT EXISTS idx_ai_runs_run ON ai_runs(run_id);
 CREATE INDEX IF NOT EXISTS idx_ai_steps_run ON ai_steps(ai_run_id);
 CREATE INDEX IF NOT EXISTS idx_runs_created ON runs(created_at DESC);
@@ -135,6 +156,8 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    if "model_format" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_settings)")}:      # a database made before the format agent
+        con.execute(f"ALTER TABLE ai_settings ADD COLUMN model_format TEXT NOT NULL DEFAULT '{AI_DEFAULTS['model_format']}'")
     return con
 
 
@@ -200,7 +223,7 @@ def clear_runs() -> int:
 # ------------------------------------------------------------------------------------------- AI agents
 
 AI_DEFAULTS = {"provider": "gemini", "model_implementation": "gemini-3.8-flash", "model_feedback": "gemini-3.8-flash",
-               "model_validation": "gemini-3.6-flash", "max_rounds": 2, "max_lines": 12, "min_score": 7.0}
+               "model_validation": "gemini-3.6-flash", "model_format": "gemini-3.8-flash", "max_rounds": 2, "max_lines": 12, "min_score": 7.0}
 
 
 def get_ai_settings() -> dict:
@@ -269,3 +292,24 @@ def mark_ai_applied(ai_run_id: int, targets: list[str], run_id: int) -> None:
     with closing(connect()) as con, con:
         con.executemany("UPDATE ai_suggestions SET applied_run_id = ? WHERE ai_run_id = ? AND target = ?",
                         [(run_id, ai_run_id, t) for t in targets])
+
+
+def save_format_run(run_id: int | None, resume_sha256: str, result: dict, visual_before: int | None, model: str | None) -> int:
+    st, check = result["style"], result["check"]
+    with closing(connect()) as con, con:
+        if run_id is not None and not con.execute("SELECT 1 FROM runs WHERE id = ?", (run_id,)).fetchone():
+            run_id = None
+        return con.execute(
+            "INSERT INTO format_runs (run_id, created_at, resume_sha256, source, model, visual_before, visual_after, pages, font, body_pt, margin_in, "
+            "line_spacing, heading_caps, heading_rule, section_order, attempts_json, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (run_id, _now(), resume_sha256, result["source"], model, visual_before, check["visual"], check["pages"], st.font, st.body_pt, st.margin_in,
+             st.line_spacing, int(st.heading_caps), int(st.heading_rule), json.dumps(st.section_order),
+             json.dumps(result["attempts"], ensure_ascii=False), result["warning"])).lastrowid
+
+
+def list_format_runs(limit: int = 100) -> list[dict]:
+    with closing(connect()) as con:
+        rows = [dict(r) for r in con.execute("SELECT * FROM format_runs ORDER BY id DESC LIMIT ?", (max(1, min(limit, 500)),))]
+    for r in rows:
+        r["section_order"], r["attempts"] = json.loads(r["section_order"]), json.loads(r.pop("attempts_json"))
+    return rows

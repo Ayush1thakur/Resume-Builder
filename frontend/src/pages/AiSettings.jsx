@@ -7,6 +7,7 @@ const AGENTS = [
   ["model_implementation", "Implementation agent", "Rewrites each line for the job."],
   ["model_feedback", "Feedback agent", "Reviews the rewrites as a recruiter would."],
   ["model_validation", "Validation agent", "Checks that no fact was added or changed. A different model from the first agent is less likely to share its mistakes."],
+  ["model_format", "Format agent", "Designs the layout: font, sizes, spacing and section order. It is sent no text from the resume."],
 ];
 
 /** Gemini key, a model per agent, and the limits of the loop. The key goes to the server once and never comes back. */
@@ -54,7 +55,7 @@ export default function AiSettings({ onError }) {
     <div>
       <motion.section className="hero small" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h2 className="hero-title">AI <span className="grad-text">settings</span></h2>
-        <p className="hero-sub">Three agents rephrase your resume lines for a job. They run on Google Gemini with your own key.</p>
+        <p className="hero-sub">Three agents rephrase your resume lines for a job and a fourth designs the layout. They run on Google Gemini with your own key.</p>
       </motion.section>
       {note && <p className="alert ok" role="status"><Icon name="check" /> {note}</p>}
 
@@ -77,7 +78,7 @@ export default function AiSettings({ onError }) {
         <div className="ai-grid">
           {AGENTS.map(([k, label, help]) => (
             <label key={k} className="ai-field">{label}
-              <input type="text" list="ai-models" required value={form[k]} onChange={(e) => set(k, e.target.value.trim())} />
+              <input type="text" list="ai-models" required value={form[k] ?? state.defaults[k] ?? ""} onChange={(e) => set(k, e.target.value.trim())} />
               <span className="muted small">{help}</span>
             </label>
           ))}

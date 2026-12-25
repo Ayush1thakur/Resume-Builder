@@ -85,7 +85,7 @@ function Result({ w, onBack, onContinue, onOpenStudio }) {
         <a className="btn" href={`/api/download/${w.token}/txt`}><Icon name="download" /> Download TXT</a>
       </div>
       <div className="deltas">{rows.map(([label, k], i) => <Delta key={k} label={label} a={w.before[k]} b={w.after[k]} i={i} />)}</div>
-      <p>{plural(w.applied, "change")} applied. {plural(w.fixed.length, "check")} fixed, {w.remaining} still open.</p>
+      <p>{plural(w.applied, "change")} applied{w.view.style && <>, in the chosen layout ({w.view.style.font}, {w.view.style.body_pt} pt){w.visual && <>, which scores {w.visual.score} / 100 for its look</>}</>}. {plural(w.fixed.length, "check")} fixed, {w.remaining} still open.</p>
       {w.new_issues.length > 0 && (
         <div className="alert warn block">
           <strong>New warnings after the update: </strong>{w.new_issues.map((x) => `${x.title} (${x.rule_id})`).join("; ")}.
@@ -125,10 +125,16 @@ function Result({ w, onBack, onContinue, onOpenStudio }) {
   );
 }
 
-export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, onOpenStudio, busy, agents }) {
+export default function Update({ r, picked, setPicked, choices, setChoices, rewrite, onApply, onBack, onContinue, onOpenStudio, busy, agents, layoutOnly = false }) {
   if (rewrite) return <Result w={rewrite} onBack={onBack} onContinue={onContinue} onOpenStudio={onOpenStudio} />;
   const props = r.proposals || [];
-  if (!props.length) return <>{agents}<Empty>No automatic changes to suggest for this resume.</Empty></>;
+  if (!props.length) return (
+    <>
+      {agents}
+      {layoutOnly && <div className="row actions"><button type="button" className="btn primary" disabled={busy} onClick={onApply}><Icon name="spark" /> Apply the layout</button></div>}
+      <Empty>No automatic changes to suggest for this resume.</Empty>
+    </>
+  );
   const toggle = (id) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const known = new Set(GROUPS.map((g) => g[0]));
   const sections = [...GROUPS, ["", "Other", ""]].map(([cat, title, note]) => [title, note, props.filter((p) => (cat ? p.category === cat : !known.has(p.category)))]).filter((s) => s[2].length);
@@ -139,8 +145,8 @@ export default function Update({ r, picked, setPicked, choices, setChoices, rewr
       {agents}
       <p className="muted">Safe ones are ticked. Anything that adds a claim about you is left unticked for you to confirm. The result is re-scored, and you can view and download it as DOCX, LaTeX or plain text.</p>
       <div className="sticky-bar">
-        <motion.button type="button" className="btn primary" disabled={busy || picked.size === 0} onClick={onApply} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-          {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="spark" />} Apply {plural(picked.size, "change")}
+        <motion.button type="button" className="btn primary" disabled={busy || (picked.size === 0 && !layoutOnly)} onClick={onApply} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+          {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="spark" />} Apply {picked.size === 0 && layoutOnly ? "the layout" : plural(picked.size, "change") + (layoutOnly ? " and the layout" : "")}
         </motion.button>
         <button type="button" className="btn sm" onClick={() => setPicked(new Set(props.map((p) => p.id)))}>Select all ({props.length})</button>
         <button type="button" className="btn sm" onClick={() => setPicked(new Set(props.filter((p) => p.selected).map((p) => p.id)))}>Select safe changes</button>

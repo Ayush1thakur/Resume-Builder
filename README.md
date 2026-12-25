@@ -110,6 +110,36 @@ use them to improve its products and human reviewers may read them; with billing
 | `ai_runs` | agent run | analysis it started from, status, message, hashes, settings used, scores before and after |
 | `ai_steps` | agent call | round, agent, model, time, tokens, the agent's answer |
 | `ai_suggestions` | resume line | before, after, accepted / rejected / unchanged, reason, review score, score change, attempts, the update run that applied it |
+| `format_runs` | layout design | who chose it (agent, rules or default), visual score before and after, pages, font, sizes, margins, section order, every plan tried and why it was refused |
+
+### Guardrails of the rewriting agents
+
+The hard checks in `guard()` run before any model reviews a rewrite, and a rewrite they refuse is never accepted, whatever the
+reviewing agents say. They refuse: a changed, dropped or added number or unit (40k to 40 million, 35% to 35x); a new tool, skill,
+acronym, employer or other name; a new link, email or phone number; a new claim of leadership, ownership, quantity or result
+("led", "owned", "twelve", "award-winning"); LaTeX or line breaks; a line much longer or much shorter than the original. A review
+score that is missing, not a number, or not finite fails. Text inside the resume or job description is sent as data, and an
+instruction hidden in it cannot change these checks. `tests/test_guardrails.py` plays a lying writer with reviewers that approve
+everything, and asserts nothing invented gets through.
+
+### Format agent: how the resume looks
+
+"Layout and look" on the Update tab scores how the uploaded file looks (0-100, from the measured layout: columns, fonts, sizes,
+margins, tables, images, section order, length) and designs a layout that fixes it.
+
+```
+layout facts + outline --> rules plan ----------+
+(no resume text)           format agent plan ---+--> validate (code) --> build DOCX --> read it back --> same words? same sections?
+                                 ^                   allowed fonts,                                       no layout faults? score and
+                                 |                   sizes, margins                                       pages not worse?
+                                 +------------------- problems, next round ---------------------------------- no | yes --> preview --> apply
+```
+
+- "Fix the layout" uses rules only and needs no key. "Design with the format agent" asks Gemini for a plan and falls back to the rules plan, then to the plain default, when its plans fail.
+- A plan can set the font (nine standard ones), text size (10-12 pt), margins (0.5-1 in), line spacing, heading style and section order. Anything else in the model's answer is ignored, and values outside the ranges are pulled back in.
+- A layout cannot change, add or drop a word: sections move whole, and the file built in the new layout is read back and compared word for word.
+- The agent is sent section names and sizes, not the text of the resume or the job description.
+- You can change the font, size, margins and heading style yourself before applying; the server validates the style again.
 
 ## How a job description is read
 
@@ -126,6 +156,8 @@ use them to improve its products and human reviewers may read them; with billing
 - No candidate profile yet, so knockout checks that need one (work authorisation, notice period, salary, relocation) report "could not tell".
 - No run-to-run diff or Markdown export. History keeps scores and applied edits, not the full report.
 - Scanned (image-only) PDFs are reported as unreadable; there is no OCR.
+- The visual score is computed from measurements of the file, not from a picture of it. The page count of a new layout is an estimate from character counts, and the on-screen preview approximates the fonts. Generated LaTeX has not been compiled here (no TeX on this machine); LaTeX has no Calibri or Georgia, so it uses the nearest standard face.
+- No live Gemini call has been made from this machine (no key was set): the agents are tested against scripted models, and the request format was checked against Google's documentation.
 - The updated resume is rebuilt as a plain single-column document (DOCX, LaTeX or text). The original file's styling or LaTeX template is not kept.
 - Tested on synthetic resumes only (`tests/fixtures/`). Expect parsing mistakes on unusual real layouts; the parser tab shows them.
 

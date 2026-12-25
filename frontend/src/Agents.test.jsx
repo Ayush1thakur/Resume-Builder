@@ -4,7 +4,7 @@ import { MotionConfig } from "motion/react";
 import App from "./App.jsx";
 import sample from "./test/sample.json";
 
-const SETTINGS = { model_implementation: "gemini-a", model_feedback: "gemini-a", model_validation: "gemini-b", max_rounds: 2, max_lines: 12, min_score: 7 };
+const SETTINGS = { model_implementation: "gemini-a", model_feedback: "gemini-a", model_validation: "gemini-b", model_format: "gemini-a", max_rounds: 2, max_lines: 12, min_score: 7 };
 const PROPOSAL = { id: "ai1", kind: "replace", category: "ai", rule_id: "AI", title: "Rephrase for this job", reason: "Clear.", line: 9, before: "Old line", after: "New line", choices: [], selected: false, needs_confirmation: true, context: "", source: "ai agents" };
 const step = { round: 1, agent: "implementation", model: "gemini-a", duration_ms: 1200, input_tokens: 10, output_tokens: 5 };
 const DONE = { id: 4, status: "done", message: null, steps: [step], overall_before: 60, overall_after: 62.5, jd_before: 40, jd_after: 41, lines_skipped: 0,

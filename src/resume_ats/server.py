@@ -15,16 +15,17 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import __version__, db, llm
-from .agents import ai_edit, find_targets, optimise
+from . import __version__, db, layout, llm
+from .agents import ai_edit, design_layout, find_targets, optimise
 from .config import REGIONS, STRICTNESS, load_config
 from .datafiles import load_data
 from .match import ResumeIndex, run_query
 from .pipeline import NOTICES, Analysis, analyze
-from .rewrite import apply_edits, drop_superseded, propose_edits, render_docx, render_text, suggested_filename, view_of
+from .rewrite import _merged, apply_edits, drop_superseded, propose_edits, render_docx, render_text, suggested_filename, view_of
 from .rules.base import catalogue
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,6 +110,7 @@ class AiSettings(BaseModel):
     model_implementation: str = Field(pattern=MODEL_ID)
     model_feedback: str = Field(pattern=MODEL_ID)
     model_validation: str = Field(pattern=MODEL_ID)
+    model_format: str = Field(default=db.AI_DEFAULTS["model_format"], pattern=MODEL_ID)
     max_rounds: int = Field(ge=1, le=4)
     max_lines: int = Field(ge=1, le=40)
     min_score: float = Field(ge=0, le=10)
@@ -127,6 +129,50 @@ def _need_client() -> llm.GeminiClient:
     if not key:
         raise HTTPException(400, "Add a Gemini API key on the AI settings page first.")
     return llm.GeminiClient(key)
+
+
+def _plain_lines(report: dict) -> list[dict]:
+    return [{"text": ln["text"], "role": ln["role"], "section": ln["section"], "status": "same"} for ln in report["parsed"]["lines"]]
+
+
+def _style_from(raw: str, lines: list[dict]) -> layout.Style | None:
+    """A style sent by the browser. It is validated again here, so the worst a tampered one can do is pick another allowed layout."""
+    if not raw.strip():
+        return None
+    try:
+        plan = json.loads(raw)
+    except json.JSONDecodeError:
+        raise HTTPException(400, "style must be a JSON object.")
+    if not isinstance(plan, dict):
+        raise HTTPException(400, "style must be a JSON object.")
+    return layout.validate_plan(plan, [ln["section"] for ln in lines if ln.get("status") != "deleted"])[0]
+
+
+def _layout_verifier(lines: list[dict], name: str | None, rescore):
+    """Returns verify(style): build the resume in that style, read the file back like any upload, and say what is wrong with it."""
+    before = _merged(lines)
+    words = layout.words_of(before)
+    sections = {it["section"] for it in before}
+
+    def verify(style: layout.Style) -> dict:
+        rep = rescore(render_docx(lines, name, style))
+        est = layout.estimate_pages(layout.reorder(before, style), style)
+        if rep.get("fatal"):
+            return {"problems": ["The file built in this layout could not be read back."], "overall": 0.0, "parseability": 0.0, "visual": 0,
+                    "findings": [], **est}
+        problems = []
+        if layout.words_of(rep["parsed"]["lines"]) != words:
+            problems.append("The text read back from the new layout is not word for word the text of the resume.")
+        lost = sections - {ln["section"] for ln in rep["parsed"]["lines"]}
+        if lost:
+            problems.append(f"These sections are no longer recognised: {', '.join(sorted(lost))}.")
+        vis = layout.audit(rep)
+        problems += [f"{f['rule_id']} {f['title']}: {f['message']}" for f in vis["findings"] if f["fixed_by_layout"] and f["status"] == "fail"]
+        s = rep["scores"]
+        return {"problems": problems, "overall": float(s["overall"]["score"]), "parseability": float(s["parseability"]["score"]),
+                "visual": vis["score"], "findings": vis["findings"], **est}
+
+    return verify
 
 
 def _ai_edits(ai_run: dict, a: Analysis) -> dict[str, object]:
@@ -200,8 +246,8 @@ def create_app() -> FastAPI:
         report = a.report
         report["proposals"] = [e.public() for e in propose_edits(a, data_bundle())] if a.res else []
         if a.res:
-            lines = [{"text": ln["text"], "role": ln["role"], "section": ln["section"], "status": "same"} for ln in report["parsed"]["lines"]]
-            report["view"] = view_of(lines, a.res.contact.get("name"), a.res.layout.get("source_latex"))
+            report["view"] = view_of(_plain_lines(report), a.res.contact.get("name"), a.res.layout.get("source_latex"))
+            report["visual"] = layout.audit(report)
             report["saved_run_id"] = _save(report) if save != "0" else None
         return JSONResponse(report)
 
@@ -222,7 +268,7 @@ def create_app() -> FastAPI:
                           region: str = Form(""), strictness: str = Form(""), stage: str = Form("auto"),
                           as_of: str = Form(""), queries: str = Form(""), excluded_keywords: str = Form(""),
                           selected: str = Form("[]"), choices: str = Form("{}"), parent_run_id: str = Form(""),
-                          ai_run_id: str = Form("")):
+                          ai_run_id: str = Form(""), style: str = Form("")):
         data, name = await _resume_bytes(resume, resume_text)
         a = _run(data, name, jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
         if a.res is None:
@@ -243,15 +289,16 @@ def create_app() -> FastAPI:
             raise HTTPException(400, "choices must be a JSON object.")
         lines = apply_edits(a, edits, chosen, {str(k): str(v) for k, v in picks.items()} if isinstance(picks, dict) else {})
         stem = suggested_filename(a.res.contact.get("name"))
-        docx_bytes = render_docx(lines, a.res.contact.get("name"))
-        text = render_text(lines)
+        look = _style_from(style, lines)
+        docx_bytes = render_docx(lines, a.res.contact.get("name"), look)
+        text = render_text(lines, look)
         after = _run(docx_bytes, stem + ".docx", jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
         before_bad = {r["rule_id"] for r in a.report["rule_results"] if r["status"] in ("warn", "fail")}
         after_res = {r["rule_id"]: r for r in after.report.get("rule_results", [])}
         after_bad = {k for k, r in after_res.items() if r["status"] in ("warn", "fail")}
         titles = {r["rule_id"]: r["title"] for r in a.report["rule_results"]} | {k: r["title"] for k, r in after_res.items()}
         token = secrets.token_urlsafe(16)
-        view = view_of(lines, a.res.contact.get("name"))
+        view = view_of(lines, a.res.contact.get("name"), style=look)
         DOWNLOADS[token] = {"docx": docx_bytes, "txt": text.encode("utf-8"), "tex": view["latex"].encode("utf-8"), "stem": stem}
         while len(DOWNLOADS) > 20:
             DOWNLOADS.popitem(last=False)
@@ -267,6 +314,7 @@ def create_app() -> FastAPI:
             if saved and used:
                 db.mark_ai_applied(int(ai_run_id), used, saved)
         return JSONResponse({
+            "visual": layout.audit(after.report) if after.res else None,
             "applied": len(changes), "changes": changes, "saved_run_id": saved, "lines": lines, "text": text,
             "before": _summary(a.report), "after": _summary(after.report),
             "fixed": [{"rule_id": k, "title": titles[k]} for k in sorted(before_bad - after_bad)],
@@ -373,6 +421,55 @@ def create_app() -> FastAPI:
             AI_LOCK.release()
             raise
         return {"ai_run_id": run_id}
+
+    @app.post("/api/format")
+    async def api_format(resume: UploadFile | None = File(None), resume_text: str = Form(""), jd_text: str = Form(""),
+                         region: str = Form(""), strictness: str = Form(""), stage: str = Form("auto"), as_of: str = Form(""),
+                         queries: str = Form(""), excluded_keywords: str = Form(""), parent_run_id: str = Form(""), use_ai: str = Form("0")):
+        """Judge how the resume looks and design a better layout: by rules, and with the format agent when `use_ai` is 1.
+
+        The answer's `style` goes back to /api/rewrite to build the files. No word of the resume is changed here.
+        """
+        data, name = await _resume_bytes(resume, resume_text)
+        a = _run(data, name, jd_text, region, strictness, stage, as_of, queries, excluded_keywords)
+        if a.res is None:
+            raise HTTPException(422, a.report["fatal"]["message"])
+        ai = use_ai == "1"
+        client = _need_client() if ai else None
+        if ai and not AI_LOCK.acquire(blocking=False):
+            raise HTTPException(409, "The agents are already working on a resume. Wait for that run to finish.")
+        try:
+            settings = db.get_ai_settings()
+            lines, person = _plain_lines(a.report), a.res.contact.get("name")
+            rescore = lambda docx: _run(docx, "resume.docx", jd_text, region, strictness, stage, as_of, queries, excluded_keywords).report
+            verify = _layout_verifier(lines, person, rescore)
+
+            def work():
+                if client is None:
+                    return design_layout(a.report, _merged(lines), settings, None, verify)
+                with client:
+                    return design_layout(a.report, _merged(lines), settings, client, verify)
+
+            result = await run_in_threadpool(work)
+        finally:
+            if ai:
+                AI_LOCK.release()
+        before = layout.audit(a.report)
+        saved = None
+        try:
+            saved = db.save_format_run(int(parent_run_id) if parent_run_id.isdigit() else None, a.report["inputs"]["resume_sha256"], result,
+                                       before["score"] if before["judged"] else None, settings["model_format"] if ai else None)
+        except Exception:
+            pass                                       # history is a convenience, as in _save
+        check = result["check"]
+        return {"format_run_id": saved, "source": result["source"], "style": result["style"].public(), "reasons": result["reasons"],
+                "notes": result["notes"], "message": result["warning"], "attempts": result["attempts"], "before": before,
+                "after": {k: check[k] for k in ("visual", "pages", "last_page_fill", "overall", "parseability", "findings")},
+                "view": view_of(lines, person, style=result["style"])}
+
+    @app.get("/api/format/runs")
+    def format_runs(limit: int = 100):
+        return {"runs": db.list_format_runs(limit)}
 
     @app.get("/api/ai/runs/{ai_run_id}")
     def ai_run_detail(ai_run_id: int):

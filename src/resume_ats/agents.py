@@ -1,8 +1,12 @@
-"""Three agents that rephrase resume lines for one job description (an evaluator-optimizer loop).
+"""Agents that improve a resume, each inside a loop run by ordinary code.
+
+Three rephrase resume lines for one job description (an evaluator-optimizer loop):
 
   implementation  rewrites each line
   feedback        reviews the rewrites as a recruiter would, against the job description
   validation      compares each rewrite with its original and rejects any new or changed fact
+
+A fourth, `format`, designs how the resume looks (see `design_layout` at the end). It never sees or changes a word.
 
 The orchestrator is ordinary code, not a model. A rewrite is accepted only when it passes the hard checks in
 `guard`, both reviewing agents, and the deterministic ATS scorer. Whatever fails goes back to the implementation
@@ -11,12 +15,14 @@ agent with the reasons, up to `max_rounds`. Accepted rewrites are still only pro
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable
 
+from . import layout
 from .datafiles import DataBundle
 from .llm import LLMError
 from .parse_resume import RX_BULLET
@@ -53,10 +59,25 @@ def _list_of(key: str, **props: str) -> dict:
     return {"type": "object", "properties": {key: {"type": "array", "items": item}}, "required": [key]}
 
 
+SYSTEM["format"] = (
+    "You design the layout of a one-column resume so it looks professional and reads easily, for a recruiter and for resume-parsing "
+    "software. You are given measurements of the current file, its problems, the shape of the resume (section names and sizes, no "
+    "text), the allowed fonts and ranges, and a plan chosen by fixed rules together with how many pages it fills. Return a plan: font, "
+    "body_pt, margin_in, line_spacing, heading_caps, heading_rule, section_order and one short reason for each setting you chose. "
+    "Stay inside the allowed values. Fill whole pages: never leave a nearly empty last page, and never use more pages than the "
+    "rules plan. Prefer larger text and wider margins when there is room. Put the sections a recruiter needs first at the top for "
+    "this career stage. section_order must contain exactly the sections of the resume. If 'problems' is present, your previous plan "
+    "failed those checks: fix them.")
+
 SCHEMAS = {
     "implementation": _list_of("items", id="string", text="string"),
     "feedback": _list_of("items", id="string", score="number", comment="string"),
     "validation": _list_of("items", id="string", faithful="boolean", problem="string"),
+    "format": {"type": "object", "required": ["font", "body_pt", "margin_in", "line_spacing", "heading_caps", "heading_rule", "section_order", "reasons"],
+               "properties": {"font": {"type": "string"}, "body_pt": {"type": "number"}, "margin_in": {"type": "number"},
+                              "line_spacing": {"type": "number"}, "heading_caps": {"type": "boolean"}, "heading_rule": {"type": "boolean"},
+                              "section_order": {"type": "array", "items": {"type": "string"}},
+                              "reasons": _list_of("x", setting="string", reason="string")["properties"]["x"]}},
 }
 
 
@@ -100,28 +121,72 @@ def ai_edit(run_id: int, t: Target, after: str, reason: str) -> Edit:
                 selected=False, needs_confirmation=True, payload={"absorb": t.lines[1:]}, source="ai agents")
 
 
-RX_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+MAX_LINE_CHARS = 600                 # a longer "line" is a parsing accident, not a bullet; it is not sent to the model
+RX_NUMBER = re.compile(r"(\d+(?:[.,]\d+)*)\s?(%|\+|x\b|k\b|m\b|bn\b|cr\b|million\b|billion\b|thousand\b|lakhs?\b|crores?\b|percent\b)?", re.I)
 RX_TERM = re.compile(r"\b(?:[A-Z][A-Za-z]*[A-Z][A-Za-z]*|[A-Z]{2,})\b")
+RX_PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b")
+RX_CONTACT = re.compile(r"https?://|www\.|[\w.+-]+@[\w-]+\.\w+|\b[\w-]+\.(?:com|org|net|io|dev|in|co|ai|app)\b|\+?\d[\d\s-]{8,}\d", re.I)
+UNITS = {"percent": "%", "million": "m", "billion": "bn", "thousand": "k", "lakhs": "lakh", "crores": "cr", "crore": "cr"}
+# Words that state a quantity, a rank or a result. A rewrite may keep them but may not introduce them.
+CLAIMS = [
+    ("a quantity", r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|thousands?|millions?|billions?|"
+                   r"doubl\w+|tripl\w+|quadrupl\w+|halv\w+|twice|several|numerous|multiple|many|countless)\b"),
+    ("leadership or ownership", r"\b(?:led|lead(?:s|ing)?|manag\w+|head(?:ed|ing)?|direct(?:ed|ing|or)|own(?:ed|ing|er|ership)?|architect\w*|"
+                                r"spearhead\w*|found(?:ed|er|ing)|pioneer\w*|drove|driv(?:e|ing|en)|champion\w*|orchestrat\w+|supervis\w+|"
+                                r"mentor\w*|oversaw|overs[e]{2}\w*|principal|senior|chief|sole(?:ly)?|single-handed\w*|independently)\b"),
+    ("a result or distinction", r"\b(?:revenue|profit\w*|sales|savings?|award\w*|prize\w*|patent\w*|publish\w+|certif\w+|promot\w+|ranked|"
+                                r"best|top|first|leading|expert\w*|world-class|industry-leading|record|critical|mission-critical|"
+                                r"enterprise-wide|company-wide|global(?:ly)?|flagship)\b"),
+]
+CLAIMS = [(name, re.compile(rx, re.I)) for name, rx in CLAIMS]
+
+
+def _quantities(text: str) -> list[tuple[str, str]]:
+    """Every number with its unit, so that 40k cannot become 40 million and 35% cannot become 35x."""
+    out = []
+    for m in RX_NUMBER.finditer(text):
+        unit = (m.group(2) or "").lower()
+        out.append((m.group(1), UNITS.get(unit, unit)))
+    return sorted(out)
 
 
 def guard(before: str, after: str, data: DataBundle) -> str | None:
-    """Checks that need no model. Returns the problem, or None."""
+    """Checks that need no model. Returns the problem, or None.
+
+    This is the layer a model cannot talk its way past: it holds even if every agent is wrong or was manipulated
+    by text in the resume or the job description. It is deliberately strict; a blocked rewrite is retried.
+    """
     if not after or "\n" in after or re.search(r"[\\{}<>]", after) and not re.search(r"[\\{}<>]", before):
         return "The text is empty or contains line breaks or markup."
     if len(after.split()) > max(12, round(len(before.split()) * 1.5)):
         return "It is much longer than the original."
-    was, now = (sorted(RX_NUMBER.findall(s)) for s in (before, after))
-    if set(was) != set(now):
-        return f"The numbers changed: {', '.join(was) or 'none'} became {', '.join(now) or 'none'}."
+    if len(after.split()) < max(3, round(len(before.split()) * 0.4)):
+        return "It drops most of the original line."
+    was, now = _quantities(before), _quantities(after)
+    if was != now:
+        show = lambda q: ", ".join(n + u for n, u in q) or "none"
+        return f"The numbers changed: {show(was)} became {show(now)}."
+    if RX_CONTACT.search(after) and not RX_CONTACT.search(before):
+        return "It adds a link, an address or a phone number."
     old = {s["canonical"] for s in find_skills(before, data)}
     hits = [s for s in find_skills(after, data) if s["type"] != "soft"]
-    new = sorted({s["canonical"] for s in hits} - old)
+    stems = {w.lower()[:4] for w in re.findall(r"[A-Za-z0-9+#]+", before)}
+    # "tuning PostgreSQL queries" reworded as "query tuning" names a skill, but says nothing new: every word of it was there.
+    reworded = lambda s: all(w.lower()[:4] in stems for w in re.findall(r"[A-Za-z0-9+#]+", s["surface"])) and len(s["surface"].split()) > 1
+    new = sorted({s["canonical"] for s in hits if not reworded(s)} - old)
     if new:
         return f"It adds {', '.join(new)}, which the original line does not mention."
     known = {w.lower().rstrip("s") for w in re.findall(r"[A-Za-z]+", before)}
-    for m in RX_TERM.finditer(after):
-        if m.group().lower().rstrip("s") not in known and not any(s["start"] <= m.start() < s["end"] for s in hits):
-            return f"It adds '{m.group()}', which the original line does not mention."
+    for rx in (RX_TERM, RX_PROPER):                       # acronyms, then names of companies, products and places
+        for m in rx.finditer(after):
+            if m.group().lower().rstrip("s") not in known and not any(s["start"] <= m.start() < s["end"] for s in hits):
+                return f"It adds '{m.group()}', which the original line does not mention."
+    for name, rx in CLAIMS:
+        had = {m.group().lower() for m in rx.finditer(before)}
+        for m in rx.finditer(after):
+            word = m.group().lower()
+            if word not in had and not any(word[:4] == h[:4] for h in had):
+                return f"It adds '{m.group()}', {name} the original line does not state."
     return None
 
 
@@ -134,7 +199,8 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
              on_step: Callable[[dict], None]) -> dict:
     """Run the loop. `score` takes {target id: new text} and returns {'overall', 'jd_match'} for the resume with those rewrites."""
     everything = find_targets(a)
-    targets = everything[:settings["max_lines"]]
+    usable = [t for t in everything if len(t.text) <= MAX_LINE_CHARS]
+    targets = usable[:settings["max_lines"]]
     if not targets:
         raise LLMError("No bullet points or summary were found to rephrase.")
     jd = a.jd
@@ -166,10 +232,11 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                 s = state[t.id]
                 s["attempts"] += 1
                 item = got.get(t.id)
-                if item is None:
+                if item is None or not isinstance(item.get("text"), str):       # no answer, or one that is not text
+                    s["reason"] = "No usable rewrite was returned."
                     retry.append(t)
                     continue
-                text = RX_BULLET.sub("", str(item.get("text", "")).strip(), count=1).strip()
+                text = RX_BULLET.sub("", item["text"][:4 * MAX_LINE_CHARS].strip(), count=1).strip()
                 if text == t.text:
                     s.update(status="unchanged", after=None, reason="The agent found nothing to improve truthfully.")
                     continue
@@ -194,8 +261,9 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
                     s, f, v = state[t.id], fb.get(t.id, {}), va.get(t.id, {})
                     now = score({t.id: s["after"]})
                     s["ats_delta"], s["jd_delta"] = now["overall"] - base["overall"], now["jd_match"] - base["jd_match"]
-                    points = f.get("score")
-                    s["feedback_score"] = points if isinstance(points, (int, float)) and not isinstance(points, bool) else None
+                    points = f.get("score")                     # NaN would pass every "< minimum" test, so only finite numbers count
+                    ok = isinstance(points, (int, float)) and not isinstance(points, bool) and math.isfinite(points)
+                    s["feedback_score"] = min(10.0, max(0.0, float(points))) if ok else None
                     s["feedback"] = str(f.get("comment") or "")
                     problems = []
                     if v.get("faithful") is not True:         # a missing verdict counts as a no
@@ -229,3 +297,93 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
         else:
             kept[tid], current = s["after"], now
     return {"items": list(state.values()), "before": base, "after": current, "skipped": len(everything) - len(targets), "warning": warning}
+
+
+# ------------------------------------------------------------------------------------------- the format agent
+
+SETTINGS_SHOWN = ("font", "body_pt", "margin_in", "line_spacing", "heading_caps", "heading_rule", "section_order")
+
+
+def _reasons(raw: object) -> list[dict]:
+    """The model's reasons, kept only when they are short text about a real setting."""
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        if isinstance(r, dict) and r.get("setting") in SETTINGS_SHOWN and isinstance(r.get("reason"), str) and r["reason"].strip():
+            out.append({"setting": r["setting"], "reason": " ".join(r["reason"].split())[:240]})
+    return out[:len(SETTINGS_SHOWN)]
+
+
+def design_layout(report: dict, items: list[dict], settings: dict, client, verify: Callable[[layout.Style], dict],
+                  on_step: Callable[[dict], None] = lambda step: None) -> dict:
+    """Choose how the resume should look. `verify` renders the resume in a style, reads it back and returns
+    {'problems': [...], 'overall', 'parseability', 'visual', 'pages', 'last_page_fill'}.
+
+    Three candidates, each stricter to accept than the one before it:
+      default  the plain style with the sections where they are (always available)
+      rules    `layout.baseline_plan`, taken when it verifies and is no worse than the default
+      agent    the format agent's plan, taken when it verifies and is no worse than the one chosen so far
+    Every plan goes through `layout.validate_plan` first, so no plan can use an unsafe font or size or lose a section.
+    `client` may be None: then the rules decide alone.
+    """
+    sections = [it["section"] for it in items]
+    attempts = []
+
+    def worse(c: dict, than: dict) -> list[str]:
+        out = [p for p in c["problems"] if p not in than["problems"]]      # a fault the resume already has is not the layout's doing
+        if c["pages"] > than["pages"]:
+            out.append(f"It needs {c['pages']} pages; {than['pages']} is enough.")
+        elif c["pages"] > 1 and c["last_page_fill"] < 0.2 and than["last_page_fill"] >= 0.2:
+            out.append(f"The last page is only {c['last_page_fill']:.0%} full.")
+        if c["overall"] < than["overall"] - 0.05:
+            out.append(f"The ATS score falls from {than['overall']:.1f} to {c['overall']:.1f}.")
+        if c["parseability"] < than["parseability"] - 0.05:
+            out.append(f"Parseability falls from {than['parseability']:.1f} to {c['parseability']:.1f}.")
+        if c["visual"] < than["visual"]:
+            out.append(f"The visual score falls from {than['visual']} to {c['visual']}.")
+        return out
+
+    def attempt(source: str, style: layout.Style, than: dict | None, **extra) -> tuple[dict, list[str]]:
+        check = verify(style)
+        problems = worse(check, than) if than else list(check["problems"])
+        attempts.append({"source": source, "style": style.public(), "problems": problems, "pages": check["pages"], "visual": check["visual"],
+                         "overall": check["overall"], **extra})
+        return check, problems
+
+    plain, _ = layout.validate_plan({}, sections)
+    best = {"source": "default", "style": plain, "reasons": [], "notes": []}
+    best["check"], _ = attempt("default", plain, None)
+
+    plan, why = layout.baseline_plan(report, items)
+    rules, _ = layout.validate_plan(plan, sections)
+    check, problems = attempt("rules", rules, best["check"])
+    if not problems:
+        best = {"source": "rules", "style": rules, "reasons": why, "notes": [], "check": check}
+
+    warning = None
+    if client is not None:
+        payload = {"career_stage": report["parsed"]["derived"].get("career_stage"), "current_file": layout.audit(report)["facts"],
+                   "problems_in_current_file": [{"rule": f["rule_id"], "title": f["title"], "severity": f["severity"]} for f in layout.audit(report)["findings"]],
+                   "outline": layout.outline(report),                      # section names and sizes only: no text from the resume
+                   "allowed": {"fonts": layout.FONTS, **{k: {"min": lo, "max": hi} for k, (lo, hi, _) in layout.RANGES.items()}},
+                   "rules_plan": plan, "rules_plan_result": {"pages": check["pages"], "last_page_fill": check["last_page_fill"]}}
+        model, last = settings["model_format"], None
+        for rnd in range(1, settings["max_rounds"] + 1):
+            try:
+                t0 = time.monotonic()
+                out, usage = client.complete(model, SYSTEM["format"] + DATA_NOTE, json.dumps(payload | (last or {}), ensure_ascii=False), SCHEMAS["format"])
+                meta = {"round": rnd, "agent": "format", "model": model, "duration_ms": round((time.monotonic() - t0) * 1000), **usage}
+            except LLMError as exc:
+                warning = f"The format agent stopped in round {rnd}: {exc}"
+                break
+            on_step({**meta, "output": out})
+            style, notes = layout.validate_plan(out, sections)
+            check, problems = attempt("agent", style, best["check"], notes=notes, model=model, round=rnd,
+                                      **{k: meta[k] for k in ("duration_ms", "input_tokens", "output_tokens") if k in meta})
+            if not problems:
+                best = {"source": "agent", "style": style, "reasons": _reasons(out.get("reasons") if isinstance(out, dict) else None),
+                        "notes": notes, "check": check}
+                break
+            last = {"previous_plan": style.public(), "problems": problems + notes}
+        else:
+            warning = "The format agent's plans did not pass the checks, so the layout chosen by the rules is used."
+    return {**best, "attempts": attempts, "warning": warning}

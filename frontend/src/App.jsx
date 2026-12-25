@@ -10,6 +10,7 @@ import Fixes from "./tabs/Fixes.jsx";
 import Keywords from "./tabs/Keywords.jsx";
 import Update from "./tabs/Update.jsx";
 import AgentPanel from "./tabs/AgentPanel.jsx";
+import FormatPanel from "./tabs/FormatPanel.jsx";
 import Rules from "./tabs/Rules.jsx";
 import Parsed from "./tabs/Parsed.jsx";
 import Search from "./tabs/Search.jsx";
@@ -59,6 +60,10 @@ export default function App() {
   const [seed, setSeed] = useState(null);
   const [aiRun, setAiRun] = useState(null);
   const [aiRunning, setAiRunning] = useState(false);
+  const [look, setLook] = useState(null);            // the designed layout: the /api/format answer
+  const [lookStyle, setLookStyle] = useState(null);  // its style, which the user may adjust
+  const [lookRunning, setLookRunning] = useState(""); // "", "rules" or "ai"
+  const lookJob = useRef(0);
   const aiJob = useRef(0);                  // a new analysis makes an older agent run irrelevant
 
   useEffect(() => {
@@ -98,6 +103,7 @@ export default function App() {
       aiJob.current += 1;
       setAiRun(null);
       setAiRunning(false);
+      clearLook();
       setReport(rep);
       setAnalysedFile(withInputs.file);
       setRewrite(null);
@@ -157,6 +163,33 @@ export default function App() {
     }
   }
 
+  function clearLook() {
+    lookJob.current++;
+    setLook(null);
+    setLookStyle(null);
+    setLookRunning("");
+  }
+
+  async function designLayout(useAi) {
+    setError("");
+    const job = ++lookJob.current;
+    let fd;
+    try { fd = buildForm(inputs, excluded); } catch (e) { setError(e.message); return; }
+    fd.append("parent_run_id", report.saved_run_id ?? "");
+    fd.append("use_ai", useAi ? "1" : "0");
+    setLookRunning(useAi ? "ai" : "rules");
+    try {
+      const res = await post("/api/format", fd);
+      if (job !== lookJob.current) return;
+      setLook(res);
+      setLookStyle(res.style);
+    } catch (e) {
+      if (job === lookJob.current) setError(e.message);
+    } finally {
+      if (job === lookJob.current) setLookRunning("");
+    }
+  }
+
   async function applyEdits() {
     setError("");
     let fd;
@@ -165,6 +198,7 @@ export default function App() {
     fd.append("choices", JSON.stringify(choices));
     fd.append("parent_run_id", report.saved_run_id ?? "");
     if (aiRun?.status === "done") fd.append("ai_run_id", aiRun.id);
+    if (lookStyle) fd.append("style", JSON.stringify(lookStyle));
     setBusy(true);
     try {
       setRewrite(await post("/api/rewrite", fd));
@@ -201,7 +235,11 @@ export default function App() {
     keywords: <Keywords r={report} excluded={excluded} onExclude={(t) => changeExcluded(excluded.includes(t) ? excluded : [...excluded, t])} onRestore={() => changeExcluded([])} />,
     update: <Update r={report} picked={picked} setPicked={setPicked} choices={choices} setChoices={setChoices} rewrite={rewrite}
       onApply={applyEdits} onBack={() => setRewrite(null)} onContinue={continueWithUpdated} onOpenStudio={openInStudio} busy={busy}
-      agents={<AgentPanel run={aiRun} running={aiRunning} hasJd={!!report.coverage} onStart={runAgents} onSettings={() => go("ai")} busy={busy} />} />,
+      layoutOnly={!!lookStyle}
+      agents={<>
+        <AgentPanel run={aiRun} running={aiRunning} hasJd={!!report.coverage} onStart={runAgents} onSettings={() => go("ai")} busy={busy} />
+        <FormatPanel visual={report.visual} look={look} style={lookStyle} setStyle={setLookStyle} running={lookRunning} onDesign={designLayout} onClear={clearLook} busy={busy} />
+      </>} />,
     viewer: <Viewer r={report} file={analysedFile} onOpenStudio={openInStudio} />,
     rules: <Rules r={report} />,
     parsed: <Parsed r={report} />,

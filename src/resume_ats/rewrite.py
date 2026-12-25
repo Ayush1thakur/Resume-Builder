@@ -484,16 +484,23 @@ def _merged(out_lines: list[dict]) -> list[dict]:
     return items
 
 
-def view_of(out_lines: list[dict], name_text: str | None, source_latex: str | None = None) -> dict:
+def laid_out(out_lines: list[dict], style=None) -> list[dict]:
+    """The merged lines in the order the style asks for. A style moves whole sections; it never changes a line."""
+    from .layout import reorder
+    return reorder(_merged(out_lines), style)
+
+
+def view_of(out_lines: list[dict], name_text: str | None, source_latex: str | None = None, style=None) -> dict:
     """What the resume viewer shows: the merged lines for the page preview, and the same resume as LaTeX and text."""
     from .latex import render_latex
-    items = _merged(out_lines)
-    return {"name": name_text, "items": items, "latex": render_latex(items, name_text), "text": render_text(out_lines), "source_latex": source_latex}
+    items = laid_out(out_lines, style)
+    return {"name": name_text, "items": items, "latex": render_latex(items, name_text, style), "text": render_text(out_lines, style),
+            "source_latex": source_latex, "style": style.public() if style else None}
 
 
-def render_text(out_lines: list[dict]) -> str:
+def render_text(out_lines: list[dict], style=None) -> str:
     parts = []
-    for it in _merged(out_lines):
+    for it in laid_out(out_lines, style):
         if it["role"] == "heading":
             parts.append("")
             parts.append(it["text"].upper())
@@ -502,25 +509,36 @@ def render_text(out_lines: list[dict]) -> str:
     return "\n".join(parts).strip() + "\n"
 
 
-def render_docx(out_lines: list[dict], name_text: str | None) -> bytes:
-    """A clean single-column document: standard font, real bullets, no tables, text boxes or graphics."""
+def render_docx(out_lines: list[dict], name_text: str | None, style=None) -> bytes:
+    """A clean single-column document: standard font, real bullets, no tables, text boxes or graphics.
+
+    `style` (layout.Style) sets the font, sizes, margins, spacing, heading look and section order. Without one the
+    plain defaults are used and the sections stay in the order of the resume.
+    """
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
     from docx.shared import Inches, Pt
 
+    from .layout import Style
+    st = style or Style()
     doc = Document()
     sec = doc.sections[0]
-    sec.left_margin = sec.right_margin = Inches(0.75)
-    sec.top_margin = sec.bottom_margin = Inches(0.7)
+    sec.left_margin = sec.right_margin = Inches(st.margin_in)
+    sec.top_margin = sec.bottom_margin = Inches(st.margin_in if style else 0.7)
     normal = doc.styles["Normal"]
-    normal.font.name, normal.font.size = "Calibri", Pt(10.5)
+    normal.font.name, normal.font.size = st.font, Pt(st.body_pt)
+    normal.element.rPr.rFonts.set(qn("w:eastAsia"), st.font)
     normal.paragraph_format.space_after = Pt(0)
     normal.paragraph_format.space_before = Pt(0)
+    if st.line_spacing != 1.0:
+        normal.paragraph_format.line_spacing = st.line_spacing
     if name_text:
         doc.core_properties.author = name_text
         doc.core_properties.title = f"{name_text} - Resume"
     width = sec.page_width - sec.left_margin - sec.right_margin
-    items = _merged(out_lines)
+    items = laid_out(out_lines, style)
     name_done = False
     for it in items:
         text = it["text"]
@@ -529,13 +547,25 @@ def render_docx(out_lines: list[dict], name_text: str | None) -> bytes:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             run = p.add_run(text)
             if not name_done and (name_text is None or text.strip() == name_text.strip()):
-                run.bold, run.font.size, name_done = True, Pt(18), True
+                run.bold, run.font.size, name_done = True, Pt(st.body_pt + 7.5), True
                 p.paragraph_format.space_after = Pt(2)
         elif it["role"] == "heading":
             p = doc.add_paragraph()
             p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(10), Pt(3)
-            run = p.add_run(text.upper() if text.isupper() else text)
-            run.bold, run.font.size = True, Pt(12)
+            if style is None:
+                shown = text
+            elif st.heading_caps:
+                shown = text.upper()
+            else:
+                shown = text.title() if text.isupper() else text
+            run = p.add_run(shown)
+            run.bold, run.font.size = True, Pt(st.body_pt + 1.5)
+            if style is not None and st.heading_rule:           # a paragraph border, which is plain text formatting and not a drawing
+                borders, bottom = OxmlElement("w:pBdr"), OxmlElement("w:bottom")
+                for k, v in (("val", "single"), ("sz", "6"), ("space", "1"), ("color", "808080")):
+                    bottom.set(qn("w:" + k), v)
+                borders.append(bottom)
+                p._p.get_or_add_pPr().append(borders)
         elif it["bullet"]:
             p = doc.add_paragraph(text, style="List Bullet")
             p.paragraph_format.space_after = Pt(1)

@@ -284,11 +284,19 @@ def _linked(text: str) -> str:
     return "".join(out)
 
 
-PREAMBLE = r"""\documentclass[10pt,a4paper]{article}
-\usepackage[margin=0.75in]{geometry}
+# Standard packages only. LaTeX has no Calibri or Georgia, so each font maps to the nearest face every TeX system ships.
+FONT_SETUP = {
+    "sans": "\\usepackage{lmodern}\n\\usepackage[scaled=0.92]{helvet}\n\\renewcommand{\\familydefault}{\\sfdefault}",
+    "times": "\\usepackage{lmodern}\n\\usepackage{mathptmx}",
+    "serif": "\\usepackage{lmodern}",
+}
+FONT_KIND = {"Times New Roman": "times", "Georgia": "serif", "Garamond": "serif", "Cambria": "serif"}       # every other font is a sans
+
+PREAMBLE = r"""\documentclass[<CLASS>pt,a4paper]{article}
+\usepackage[margin=<MARGIN>in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+<FONT>
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
@@ -297,18 +305,35 @@ PREAMBLE = r"""\documentclass[10pt,a4paper]{article}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\titleformat{\section}{\large\bfseries}{}{0pt}{\MakeUppercase}[\titlerule]
+\titleformat{\section}{\large\bfseries}{}{0pt}{<CAPS>}<RULE>
 \titlespacing*{\section}{0pt}{10pt}{5pt}
 \setlist[itemize]{leftmargin=1.4em, itemsep=1pt, topsep=2pt, parsep=0pt}
 """
 
 
-def render_latex(items: list[dict], name_text: str | None = None) -> str:
-    """`items` are merged lines: {"text", "bullet", "role", "section"} (see rewrite._merged)."""
-    out = [PREAMBLE]
+def _preamble(style) -> str:
+    if style is None:
+        fill = {"CLASS": "10", "MARGIN": "0.75", "FONT": FONT_SETUP["serif"], "CAPS": r"\MakeUppercase", "RULE": r"[\titlerule]"}
+    else:
+        fill = {"CLASS": str(min(12, max(10, int(style.body_pt)))), "MARGIN": f"{style.margin_in:g}",
+                "FONT": FONT_SETUP[FONT_KIND.get(style.font, "sans")] + f"  % nearest standard face to {style.font}",
+                "CAPS": r"\MakeUppercase" if style.heading_caps else "", "RULE": r"[\titlerule]" if style.heading_rule else ""}
+        if style.line_spacing != 1.0:
+            fill["FONT"] += "\n" + rf"\linespread{{{style.line_spacing:g}}}"
+    out = PREAMBLE
+    for k, v in fill.items():
+        out = out.replace(f"<{k}>", v)
+    return out
+
+
+def render_latex(items: list[dict], name_text: str | None = None, style=None) -> str:
+    """`items` are merged lines: {"text", "bullet", "role", "section"} (see rewrite._merged), already in display order."""
+    out = [_preamble(style)]
     if name_text:
         out.append(r"\hypersetup{pdftitle={" + tex_escape(name_text) + r" - Resume}, pdfauthor={" + tex_escape(name_text) + "}}\n")
     out.append(r"\begin{document}" + "\n")
+    if style is not None and style.body_pt != int(style.body_pt):        # the class knows 10, 11 and 12pt only
+        out.append(rf"\fontsize{{{style.body_pt:g}}}{{{style.body_pt * 1.2:g}}}\selectfont" + "\n")
     contact = [it for it in items if it["role"] == "contact"]
     if contact:
         out.append(r"\begin{center}")
