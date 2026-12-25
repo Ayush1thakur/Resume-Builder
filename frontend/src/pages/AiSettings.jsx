@@ -18,6 +18,7 @@ export default function AiSettings({ onError }) {
   const [models, setModels] = useState([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [perAgent, setPerAgent] = useState(null);     // null until the saved settings say whether the agents already differ
 
   const take = (s) => { setState(s); setForm((f) => f || s.settings); };
   useEffect(() => { send("/api/ai/settings").then(take).catch((e) => onError(e.message)); }, []);     // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,9 +45,13 @@ export default function AiSettings({ onError }) {
 
   if (!form) return <Empty>Loading…</Empty>;
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const differ = new Set(AGENTS.map(([k]) => form[k])).size > 1;
+  const split = perAgent ?? differ;
+  const setAll = (v) => setForm((f) => ({ ...f, ...Object.fromEntries(AGENTS.map(([k]) => [k, v])) }));
+  const merge = (on) => { setPerAgent(on); if (!on) setAll(form.model_implementation); };
   const number = (k, label, min, max, step, help) => (
     <label className="ai-field">{label}
-      <input type="number" min={min} max={max} step={step} value={form[k]} onChange={(e) => set(k, e.target.value === "" ? "" : Number(e.target.value))} />
+      <input type="number" min={min} max={max} step={step} value={form[k] ?? state.defaults[k] ?? ""} onChange={(e) => set(k, e.target.value === "" ? "" : Number(e.target.value))} />
       <span className="muted small">{help}</span>
     </label>
   );
@@ -75,8 +80,16 @@ export default function AiSettings({ onError }) {
       <form className="card ai-gap" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <h2>Agents</h2>
         <datalist id="ai-models">{models.map((m) => <option key={m} value={m} />)}</datalist>
+        <p className="muted">Every agent uses the one key above. By default they all use the same model too.</p>
+        <label className="fmt-check"><input type="checkbox" checked={split} onChange={(e) => merge(e.target.checked)} /> Use a different model for each agent</label>
         <div className="ai-grid">
-          {AGENTS.map(([k, label, help]) => (
+          {!split && (
+            <label className="ai-field">Model for all agents
+              <input type="text" list="ai-models" required value={form.model_implementation} onChange={(e) => setAll(e.target.value.trim())} />
+              <span className="muted small">Used by the implementation, feedback, validation and format agents.</span>
+            </label>
+          )}
+          {split && AGENTS.map(([k, label, help]) => (
             <label key={k} className="ai-field">{label}
               <input type="text" list="ai-models" required value={form[k] ?? state.defaults[k] ?? ""} onChange={(e) => set(k, e.target.value.trim())} />
               <span className="muted small">{help}</span>
@@ -85,10 +98,11 @@ export default function AiSettings({ onError }) {
           {number("max_rounds", "Rounds", 1, 4, 1, "How often a rejected line may be tried. Each round makes up to 3 calls.")}
           {number("max_lines", "Lines per run", 1, 40, 1, "Lines are taken from the top of the resume.")}
           {number("min_score", "Passing review score", 0, 10, 0.5, "Lowest recruiter review score, out of 10, that is accepted.")}
+          {number("target_score", "Target ATS score", 0, 100, 1, "The scorer checks the resume before and after each round. At this overall score the agents stop calling the model. 0 turns this off.")}
         </div>
         <div className="row actions">
           <button type="submit" className="btn primary" disabled={busy}>Save settings</button>
-          <button type="button" className="btn" disabled={busy} onClick={() => setForm(state.defaults)}>Use defaults</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => { setForm(state.defaults); setPerAgent(null); }}>Use defaults</button>
         </div>
       </form>
     </div>

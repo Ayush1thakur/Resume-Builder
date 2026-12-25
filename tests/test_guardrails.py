@@ -243,6 +243,30 @@ def test_a_failure_before_anything_is_accepted_is_an_error_not_a_silent_empty_re
         run(analysis(data), data, Down())
 
 
+def test_no_model_call_is_made_when_the_target_score_is_already_met(data):
+    a = analysis(data)
+    model = Model(lambda lines: {"items": []})
+    out, steps = run(a, data, model, {**SETTINGS, "target_score": 70.0})            # the scripted scorer says 70
+    assert model.calls == [] and steps == [] and accepted(out) == {}
+    assert "No model call was made" in out["warning"] and all(s["status"] == "unchanged" for s in out["items"])
+
+
+def test_the_loop_stops_calling_the_model_once_the_target_is_reached(data):
+    a = analysis(data)
+    good = "Developed REST APIs in Python and Django serving 40k users"
+    write = lambda lines: {"items": [{"id": x["id"], "text": good if x["id"] == "L9" else "Led " + x["text"]} for x in lines]}     # the rest always fail
+    score = lambda texts: {"overall": 70.0 + (6.0 if "L9" in texts else 0), "jd_match": 60.0}
+    reached = Model(write)
+    out, _ = run(a, data, reached, {**SETTINGS, "max_rounds": 4, "target_score": 75.0}, score)
+    assert [c["agent"] for c in reached.calls] == ["implementation", "feedback", "validation"]          # one round, then nothing
+    assert accepted(out) == {"L9": good} and "reached the target of 75" in out["warning"]
+    assert any("target score was reached" in s["reason"] for s in out["items"] if s["status"] == "rejected")
+    for off in (0.0, 90.0):                                                          # no target, or one not reached: every round is used
+        model = Model(write)
+        run(a, data, model, {**SETTINGS, "max_rounds": 4, "target_score": off}, score)
+        assert sum(c["agent"] == "implementation" for c in model.calls) == 4
+
+
 def test_rounds_are_bounded(data):
     a = analysis(data)
     model = Model(lambda lines: {"items": [{"id": x["id"], "text": "Led " + x["text"]} for x in lines]})      # never acceptable

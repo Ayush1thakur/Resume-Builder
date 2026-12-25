@@ -114,6 +114,7 @@ class AiSettings(BaseModel):
     max_rounds: int = Field(ge=1, le=4)
     max_lines: int = Field(ge=1, le=40)
     min_score: float = Field(ge=0, le=10)
+    target_score: float = Field(default=db.AI_DEFAULTS["target_score"], ge=0, le=100)
 
 
 class ApiKey(BaseModel):

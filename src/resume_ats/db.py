@@ -75,7 +75,8 @@ CREATE TABLE IF NOT EXISTS ai_settings (
     model_format         TEXT    NOT NULL DEFAULT 'gemini-3.8-flash',
     max_rounds           INTEGER NOT NULL,
     max_lines            INTEGER NOT NULL,
-    min_score            REAL    NOT NULL              -- lowest feedback score (0-10) that passes
+    min_score            REAL    NOT NULL,             -- lowest feedback score (0-10) that passes
+    target_score         REAL    NOT NULL DEFAULT 80   -- overall ATS score at which the agents stop calling the model; 0 = never stop early
 );
 CREATE TABLE IF NOT EXISTS ai_runs (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -156,8 +157,10 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
-    if "model_format" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_settings)")}:      # a database made before the format agent
-        con.execute(f"ALTER TABLE ai_settings ADD COLUMN model_format TEXT NOT NULL DEFAULT '{AI_DEFAULTS['model_format']}'")
+    have = {r["name"] for r in con.execute("PRAGMA table_info(ai_settings)")}
+    for col, kind in (("model_format", "TEXT"), ("target_score", "REAL")):       # settings added after the table was first made
+        if col not in have:
+            con.execute(f"ALTER TABLE ai_settings ADD COLUMN {col} {kind} NOT NULL DEFAULT {AI_DEFAULTS[col]!r}")
     return con
 
 
@@ -223,7 +226,8 @@ def clear_runs() -> int:
 # ------------------------------------------------------------------------------------------- AI agents
 
 AI_DEFAULTS = {"provider": "gemini", "model_implementation": "gemini-3.8-flash", "model_feedback": "gemini-3.8-flash",
-               "model_validation": "gemini-3.6-flash", "model_format": "gemini-3.8-flash", "max_rounds": 2, "max_lines": 12, "min_score": 7.0}
+               "model_validation": "gemini-3.8-flash", "model_format": "gemini-3.8-flash", "max_rounds": 2, "max_lines": 12, "min_score": 7.0,
+               "target_score": 80.0}
 
 
 def get_ai_settings() -> dict:

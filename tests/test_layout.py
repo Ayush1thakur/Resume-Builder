@@ -243,4 +243,5 @@ def test_old_databases_gain_the_format_model_setting(tmp_path, monkeypatch):
     monkeypatch.setenv("ATS_DB", str(path))
     s = db.get_ai_settings()
     assert s["model_implementation"] == "a-model" and s["max_rounds"] == 3 and s["model_format"] == db.AI_DEFAULTS["model_format"]
+    assert s["target_score"] == db.AI_DEFAULTS["target_score"]
     assert db.save_ai_settings({**s, "model_format": "other-model"})["model_format"] == "other-model" and db.get_ai_settings()["model_format"] == "other-model"

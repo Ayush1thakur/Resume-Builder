@@ -8,7 +8,8 @@ Three rephrase resume lines for one job description (an evaluator-optimizer loop
 
 A fourth, `format`, designs how the resume looks (see `design_layout` at the end). It never sees or changes a word.
 
-The orchestrator is ordinary code, not a model. A rewrite is accepted only when it passes the hard checks in
+The orchestrator is ordinary code, not a model: a harness that decides who is called, with what, and when to stop. The scorer
+that measures every result is code too. When the resume reaches `target_score`, the harness makes no further model calls. A rewrite is accepted only when it passes the hard checks in
 `guard`, both reviewing agents, and the deterministic ATS scorer. Whatever fails goes back to the implementation
 agent with the reasons, up to `max_rounds`. Accepted rewrites are still only proposals: the user ticks them.
 """
@@ -206,6 +207,14 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
     jd = a.jd
     job = {"title": jd.title_raw, "description": jd.text[:MAX_JD_CHARS]}
     base = score({})
+    target = float(settings.get("target_score") or 0)          # 0: no early stop
+    if target and base["overall"] >= target:                   # nothing to buy with model calls: make none
+        done = "The resume already scores at or above the target, so no model was called."
+        return {"items": [{"target": t, "status": "unchanged", "after": None, "reason": done, "feedback_score": None, "feedback": None,
+                           "ats_delta": None, "jd_delta": None, "attempts": 0} for t in targets],
+                "before": base, "after": base, "skipped": len(everything) - len(targets),
+                "warning": f"The resume scores {base['overall']:.1f}, which meets the target of {target:g}. No model call was made. "
+                           "Raise the target score on the AI settings page to run the agents anyway."}
     state = {t.id: {"target": t, "status": "rejected", "after": None, "reason": "No rewrite was returned.", "feedback_score": None,
                     "feedback": None, "ats_delta": None, "jd_delta": None, "attempts": 0} for t in targets}
     warning = None
@@ -285,6 +294,13 @@ def optimise(a: Analysis, data: DataBundle, settings: dict, client, score: Calla
             break
         if not pending:
             break
+        if target and rnd < settings["max_rounds"]:
+            so_far = score({tid: s["after"] for tid, s in state.items() if s["status"] == "accepted"})
+            if so_far["overall"] >= target:                    # good enough: the lines still failing are not worth more calls
+                for t in pending:
+                    state[t.id]["reason"] += " Not tried again: the target score was reached."
+                warning = f"Stopped after round {rnd}: the score reached the target of {target:g} ({so_far['overall']:.1f})."
+                break
 
     # Rewrites that are fine alone can still clash, for example by repeating a verb. Keep only those that hold up together.
     kept, current = {}, base

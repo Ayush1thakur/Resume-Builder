@@ -96,6 +96,8 @@ resume + JD -> Implementation -> hard checks (code) -> Feedback (recruiter view)
 - A rewrite passes only if every check agrees. A missing verdict counts as a no. The scorer, not a model, measures the ATS score.
 - Accepted rewrites are never ticked for you. A job requirement your resume does not show is never written in; it stays under "Keywords from the job".
 - Each run makes up to 3 Gemini calls per round (2 rounds by default). One run at a time.
+- **Target score**: the scorer (code, not a model) measures the resume before the first call and after each round. If the overall ATS score is already at the target (80 by default, set on "AI settings", 0 = off), no model is called; once a round reaches it, no further round is run.
+- All agents use the one saved key and, by default, the same model. "Use a different model for each agent" on the settings page splits them.
 
 **Setup**: open "AI settings", paste a key from https://aistudio.google.com/apikey, and press "Save and test". The key is kept in the
 operating system's credential store (Windows Credential Manager), or read from `GEMINI_API_KEY`. An Antigravity login cannot be

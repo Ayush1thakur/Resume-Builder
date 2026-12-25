@@ -73,7 +73,9 @@ def main(argv: list[str] | None = None) -> int:
         # Reloading matters: a server left running from before an update keeps answering with the old code, and its new pages show 404.
         src = Path(__file__).resolve().parent
         uvicorn.run("resume_ats.server:app", host="127.0.0.1", port=args.port, log_level="warning",
-                    reload=not args.no_reload, reload_dirs=[str(src)] if not args.no_reload else None)
+                    reload=not args.no_reload, reload_dirs=[str(src)] if not args.no_reload else None,
+                    # Without these a reload waits for the frontend's open connections to close, which they never do.
+                    timeout_graceful_shutdown=2, timeout_keep_alive=2)
         return 0
     try:
         jd = ""
