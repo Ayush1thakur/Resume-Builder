@@ -134,11 +134,9 @@ def test_api_search_and_pages(client):
     assert miss["result"]["literal"] is False
     bad = client.post("/api/search", data={"resume_text": text, "query": "python AND (django"}).json()
     assert bad["parse_error"]
-    home = client.get("/")
-    if (ROOT / "frontend" / "dist" / "index.html").is_file():        # the React build, when it has been built
-        assert home.status_code == 200 and 'id="root"' in home.text
-    else:
-        assert home.status_code == 503 and "npm run build" in home.text
+    home = client.get("/")                                            # API only: no pages are served
+    assert home.status_code == 200 and home.json()["service"] == "resume-ats API"
+    assert client.get("/index.html").status_code == 404 and client.get("/assets/x.js").status_code == 404
     assert client.post("/api/analyze", data={"jd_text": JD}).status_code in (400, 422)
 
 

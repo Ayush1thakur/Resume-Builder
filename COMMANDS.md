@@ -8,26 +8,20 @@ On macOS or Linux, use `.venv/bin/` instead of `.venv\Scripts\`.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-cd frontend; npm install; npm run build; cd ..
+cd frontend; npm install; cd ..
 ```
 
-## Run the app
+## Run (two terminals)
 
 ```powershell
-.venv\Scripts\ats serve                 # http://127.0.0.1:8765
-.venv\Scripts\ats serve --port 9000     # other port
+.venv\Scripts\ats serve          # terminal 1: backend API on http://127.0.0.1:8765
+cd frontend; npm run dev          # terminal 2: frontend on http://localhost:5173  <- open this
 ```
 
-One process serves both the API and the built React app. Stop with `Ctrl+C`.
+The backend serves the API only. The frontend forwards `/api` to it.
+Stop each with `Ctrl+C`. Other ports: `ats serve --port 9000`, then `$env:ATS_API="http://127.0.0.1:9000"` before `npm run dev`.
 
-## Work on the frontend (live reload)
-
-```powershell
-.venv\Scripts\ats serve                 # terminal 1: API on :8765
-cd frontend; npm run dev                # terminal 2: UI on http://localhost:5173
-```
-
-Run `npm run build` when done so `ats serve` shows the new UI.
+Built frontend instead of live reload: `npm run build; npm run preview` (http://localhost:4173).
 
 ## Command line
 

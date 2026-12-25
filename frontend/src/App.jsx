@@ -52,7 +52,7 @@ export default function App() {
   useEffect(() => {
     getMeta()
       .then((m) => { setMeta(m); setInputs((s) => ({ ...s, region: m.default_region, strictness: m.default_strictness })); })
-      .catch(() => setError("The local server is not answering. Start it with: ats serve"));
+      .catch(() => setError("The API server is not answering. Start it in another terminal with: ats serve"));
   }, []);
 
   const scrollToResults = () => setTimeout(() => resultsRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 60);

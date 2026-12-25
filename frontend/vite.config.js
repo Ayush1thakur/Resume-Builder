@@ -1,11 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Dev: `npm run dev` serves the UI on :5173 and forwards /api to the Python server on :8765.
-// Build: `npm run build` writes frontend/dist, which the Python server serves at /.
+// The Python server is API-only. Vite serves the UI and forwards /api to it (ATS_API overrides the address).
+// `npm run dev` for development on :5173; `npm run build` then `npm run preview` to serve the built app on :4173.
+const proxy = { "/api": process.env.ATS_API || "http://127.0.0.1:8765" };
+
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { "/api": "http://127.0.0.1:8765" } },
+  server: { proxy },
+  preview: { proxy },
   build: { outDir: "dist", emptyOutDir: true },
   test: { environment: "jsdom", setupFiles: ["./src/test/setup.js"], css: false },
 });

@@ -13,23 +13,28 @@ Working. The web app, the scoring engine and the resume updater are implemented;
 
 ## Run it
 
+Setup, once:
+
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 cd frontend
 npm install
-npm run build
-cd ..
-.venv\Scripts\python -m resume_ats serve
 ```
 
-Then open http://127.0.0.1:8765. The server listens on this machine only. All commands are in `COMMANDS.md`.
+Then two terminals:
+
+```
+.venv\Scripts\ats serve        (backend API, http://127.0.0.1:8765)
+cd frontend && npm run dev      (frontend, http://localhost:5173)
+```
+
+Open http://localhost:5173. Both listen on this machine only. All commands are in `COMMANDS.md`.
 
 ## How it is built
 
-- **Backend**: Python, FastAPI. It reads the resume, scores it, matches it to the job description and writes the updated resume.
-- **Frontend**: React (Vite), in `frontend/`. `npm run build` writes `frontend/dist`, which the Python server serves, so one process runs both.
-  For live reload while editing the UI, run `npm run dev` in `frontend/`; it forwards `/api` to the Python server.
+- **Backend**: Python, FastAPI, API only (`/api/...`, interactive docs at `/docs`). It reads the resume, scores it, matches it to the job description and writes the updated resume. It serves no pages.
+- **Frontend**: React (Vite), in `frontend/`, run as its own process. Vite forwards `/api` to the backend.
 - **Look**: five colour themes with light and dark mode (top right), remembered in the browser. Animations are switched off for people who ask their system for reduced motion.
 
 ## What the app does
@@ -75,7 +80,7 @@ on any edit that adds a claim so it is never ticked by default.
 | Path | What it holds |
 | --- | --- |
 | `src/resume_ats/` | The application: extraction, parsing, rules, scoring, matching, updater, API server, CLI. |
-| `frontend/` | The React UI (Vite). `src/` is the source, `dist/` the build (not committed). |
+| `frontend/` | The React UI (Vite), run separately from the backend. |
 | `config/scoring.yaml` | Weights, bands, caps and per-rule overrides. |
 | `tests/` | Backend tests and synthetic fixtures. `scripts/make_fixtures.py` regenerates the PDF fixtures. Frontend tests are in `frontend/src/App.test.jsx`. |
 | `docs/BUILD_SPEC.md` | The build specification: rules, scoring formulas, data files, architecture. |

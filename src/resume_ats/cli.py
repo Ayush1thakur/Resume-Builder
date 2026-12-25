@@ -56,7 +56,7 @@ def _report(args, jd_text: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ats", description="Deterministic ATS check, JD matching and resume updating.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sv = sub.add_parser("serve", help="Start the local web UI")
+    sv = sub.add_parser("serve", help="Start the local API server (the UI runs separately from frontend/)")
     sv.add_argument("--port", type=int, default=8765)
     ck = sub.add_parser("check", help="Check a resume")
     ck.add_argument("resume", help="PDF, DOCX, LaTeX (.tex) or text file")

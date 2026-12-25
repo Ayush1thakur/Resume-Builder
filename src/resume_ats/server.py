@@ -1,4 +1,7 @@
-"""Local web server. Binds to 127.0.0.1, keeps nothing on disk and makes no outbound requests."""
+"""Local API server. Binds to 127.0.0.1, keeps nothing on disk and makes no outbound requests.
+
+It serves the API only. The interface is the React app in frontend/, run on its own with Vite, which forwards /api here.
+"""
 from __future__ import annotations
 
 import json
@@ -9,8 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, Response
 
 from . import __version__
 from .config import REGIONS, STRICTNESS, load_config
@@ -23,9 +25,6 @@ from .rules.base import catalogue
 ROOT = Path(__file__).resolve().parents[2]
 MEDIA = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
          "txt": "text/plain; charset=utf-8", "tex": "application/x-tex; charset=utf-8"}
-NOT_BUILT = ("<!doctype html><meta charset=utf-8><title>Resume ATS Checker</title><body style='font:16px system-ui;margin:48px'>"
-             "<h1>The interface has not been built yet</h1><p>Run these once, then restart the server:</p>"
-             "<pre>cd frontend\nnpm install\nnpm run build</pre><p>The API is running at <code>/api</code>.</p>")
 MAX_UPLOAD = 5 * 1024 * 1024
 DOWNLOADS: OrderedDict[str, dict] = OrderedDict()   # in-memory only; the newest 20 exports
 
@@ -99,8 +98,7 @@ def create_app() -> FastAPI:
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Content-Security-Policy"] = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' blob:; "
-                                                   "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"     # responses are data, never pages
         return resp
 
     @app.get("/api/health")
@@ -186,16 +184,11 @@ def create_app() -> FastAPI:
             raise HTTPException(422, a.report["fatal"]["message"])
         return run_query(query, "user", ResumeIndex(a.res, data_bundle()), data_bundle())
 
-    web = ROOT / "frontend" / "dist"          # the built React app; `npm run build` in frontend/ creates it
-
     @app.get("/")
-    def index():
-        if (web / "index.html").is_file():
-            return FileResponse(web / "index.html")
-        return Response(NOT_BUILT, media_type="text/html", status_code=503)
+    def root():
+        return {"service": "resume-ats API", "tool_version": __version__, "docs": "/docs",
+                "ui": "The interface is a separate React app: run `npm run dev` in frontend/."}
 
-    if web.is_dir():
-        app.mount("/", StaticFiles(directory=web), name="web")
     return app
 
 
