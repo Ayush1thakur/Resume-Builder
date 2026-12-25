@@ -138,6 +138,7 @@ def analyze(data_bytes: bytes, filename: str, *, data: DataBundle, cfg: Config, 
                 note = f"Possible misspelling on the resume: '{s['possible_misspelling']}'."
             elif s["evidence_level"] == "skills_list_only":
                 note = "Listed in Skills only; add it to a bullet under a dated job."
+            note = s["alt_note"] or note
             keyword_table.append({
                 "term": s["jd_surface"], "canonical": s["canonical"], "type": s["type"], "requirement": s["requirement"],
                 "jd_count": s["jd_count"], "resume_count": s["resume_count"],
@@ -223,7 +224,7 @@ def _jd_summary(jd: JD, m: dict) -> dict:
             "required_skills": count("required"), "preferred_skills": count("preferred"),
             "unspecified_skills": count("unspecified"), "soft_skills": len(jd.soft_skills),
             "certifications": len(jd.certifications), "other_keywords": len(jd.other_keywords),
-            "excluded_lines": jd.excluded_lines, "warnings": jd.warnings,
+            "excluded_lines": jd.excluded_lines, "warnings": jd.warnings, "not_needed": jd.not_needed,
             "has_explicit_requirement_split": jd.has_explicit_requirement_split,
             "rows": [
                 {"name": "Job title", "jd": jd.title_raw or "not found", "resume": t["best_resume_title"] or "none found",

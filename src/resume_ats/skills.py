@@ -21,6 +21,11 @@ def _list_context(text: str, start: int, end: int) -> bool:
     return ok_before and ok_after and sum(text.count(c) for c in ",|/;") >= 2
 
 
+# A longer name usually evidences the shorter one inside it ("AWS Lambda" shows AWS). These pairs are different things.
+NOT_IMPLIED = {("React Native", "React"), ("Objective-C", "C"), ("SQL Injection", "SQL"), ("Ant Design", "Ant"),
+               ("Hadoop YARN", "Yarn"), ("Looker Studio", "Looker")}
+
+
 def find_skills(text: str, data: DataBundle, *, trusted: bool = False) -> list[dict]:
     """Return accepted skill mentions in `text`, in order.
 
@@ -47,7 +52,7 @@ def find_skills(text: str, data: DataBundle, *, trusted: bool = False) -> list[d
                     if node is None:
                         break
                 p = node.get("\0") if node else None
-                if p and p["canonical"] != h["canonical"]:
+                if p and p["canonical"] != h["canonical"] and (h["canonical"], p["canonical"]) not in NOT_IMPLIED:
                     sk = data.skills[p["canonical"]]
                     if p["surface"] in sk.ambiguous or sk.type == "soft":
                         continue

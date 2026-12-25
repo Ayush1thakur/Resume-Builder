@@ -82,7 +82,8 @@ def match_resume(res: Resume, jd: JD, data: DataBundle, cfg: Config, as_of: date
                "weight": s["weight"], "segment": s["segment"], "resume_count": 0, "status": "missing",
                "resume_surfaces": [], "evidence_level": None, "months_experience": None, "last_used": None,
                "is_recent": None, "possible_misspelling": None, "where": [], "category": sk.category,
-               "excluded": s["canonical"].casefold() in excl, "min_years": s.get("min_years")}
+               "excluded": s["canonical"].casefold() in excl, "min_years": s.get("min_years"),
+               "alt_group": s.get("alt_group"), "alt_note": None}
         if ev:
             jd_seqs = {tuple(t.text for t in data.toks(x)) for x in s["surfaces"]}
             res_seqs = {tuple(t.text for t in data.toks(x)) for x in ev.surfaces}
@@ -112,6 +113,25 @@ def match_resume(res: Resume, jd: JD, data: DataBundle, cfg: Config, as_of: date
 
     skills = [one(s) for s in jd.skills + jd.certifications]
     soft = [one(s) for s in jd.soft_skills]
+
+    # "AWS, Azure or GCP": one requirement, met by the best of the alternatives. The others stop counting.
+    groups: dict[int, list[dict]] = {}
+    for s in skills:
+        if s["alt_group"] is not None and not s["excluded"]:
+            groups.setdefault(s["alt_group"], []).append(s)
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        best = max(members, key=lambda s: (s["credit"], s["weight"]))      # ties: the first one the JD names
+        names = ", ".join(s["jd_surface"] for s in members)
+        best["weight"] = max(s["weight"] for s in members)
+        if best["status"] == "missing":
+            best["alt_note"] = f"The JD accepts any one of: {names}. Add the one you have."
+        for s in members:
+            if s is not best:
+                s["excluded"] = True
+                s["alt_note"] = f"Not counted: the JD accepts any one of {names}" + \
+                    (f", and the resume has {best['jd_surface']}." if best["status"] != "missing" else f"; {best['jd_surface']} stands for the group.")
 
     keywords = []
     for k in jd.other_keywords:

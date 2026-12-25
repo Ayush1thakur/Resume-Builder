@@ -43,6 +43,20 @@ RX_YEARS = re.compile(r"(?i)(?P<min>\d{1,2}|one|two|three|four|five|six|seven|ei
                       r"\s*(?:(?:-|–|to)\s*(?P<max>\d{1,2}))?\s*\+?\s*(?:years?|yrs?)"
                       r"(?:\s+of)?(?:\s+(?:relevant|professional|hands[- ]on|work|working|industry|total|overall))?"
                       r"(?:\s*(?:experience|exp)\b)?")
+RX_DECADE = re.compile(r"(?i)\b(a|one|two)\s+decades?(?:\s+of)?(?:\s+(?:relevant|professional|hands[- ]on|work|industry))?(?:\s*experience\b)?")
+# A number of years that is not a requirement on the candidate: the candidate's age, the company's history.
+RX_YEARS_NOT_EXPERIENCE = re.compile(r"(?i)\s*(?:old\b|(?:of )?age\b|young\b|ago\b|(?:of\s+)?(?:history|existence|operations?|heritage|legacy)\b|in (?:business|operation|the (?:market|industry|business))\b)")
+RX_EXPERIENCE_AFTER = re.compile(r"(?i)\s*(?:of\s+)?(?:[a-z-]+\s+){0,2}(?:experience|exp\b)")
+RX_EXPERIENCE_BEFORE = re.compile(r"(?i)\bexperience\s*(?:[:\-–(]|of|is|required)?\s*(?:at least|minimum(?: of)?|min\.?)?\s*$")
+# "no", "not" and the like, except where they do not negate what follows ("not limited to", "no less than").
+RX_NEGATOR = re.compile(r"(?i)\b(?:no|not|never|without|don'?t|doesn'?t|won'?t)\b(?!\s+(?:only|just|limited|less|fewer|later|more|necessarily)\b)")
+RX_NEG_GAP = re.compile(r"[\s,/&]*(?:[A-Za-z'-]+[\s,/&:]*){0,3}")
+RX_NEG_AFTER = re.compile(r"(?i)(?:[\s,/&]|\b(?:and|or|experience|knowledge|skills?|expertise)\b)*(?:(?:is|are)\s+not|isn'?t|aren'?t|not)\s+"
+                          r"(?:strictly |absolutely |really )?(?:required|needed|necessary|mandatory|essential|a must|a requirement|expected|used|important)\b")
+RX_LIST_SEP = re.compile(r"(?i)[\s,/&]*(?:(and/or|or|and)\s*)?")
+RX_ALT_LEAD = re.compile(r"(?i)(?:\b(?:one|any) of|\beither|\bat least one(?: of)?|\bsuch as|\be\.g\.?|\bfor example|\blike)[\s:,(]*$")
+# A place name after a location cue is where the job is, not a keyword to put on the resume.
+RX_PLACE = re.compile(r"(?i:\brelocat\w+(?:\s+to)?|\bbased (?:in|out of)|\blocated (?:in|at)|\blocation\s*:|\boffice in)\s+((?:[A-Z][\w-]*(?:,\s*|\s+|/)?){1,5})")
 _WORDNUM = {w: i + 1 for i, w in enumerate("one two three four five six seven eight nine ten".split())}
 RX_DEGREE_GENERIC = {
     "bachelor": re.compile(r"(?i)\b(bachelor'?s?|undergraduate degree|graduate degree|graduation|graduate)\b"),
@@ -85,6 +99,7 @@ class JD:
     knockout_cues: list[dict] = field(default_factory=list)
     has_explicit_requirement_split: bool = False
     excluded_lines: int = 0
+    not_needed: list[str] = field(default_factory=list)      # skills the JD names only to say they are not needed
     warnings: list[str] = field(default_factory=list)
 
 
@@ -106,6 +121,46 @@ def _heading_kind(line: str) -> str | None:
         if norm == h or (norm.startswith(h + " ") and (line.rstrip().endswith(":") or len(norm.split()) <= len(h.split()) + 2)):
             return kind
     return None
+
+
+def _negated(sent: str, hits: list[dict]) -> set[int]:
+    """Indexes of the hits the sentence rules out: "no X required", "X is not needed", "we do not use X", "A (not B)"."""
+    blank = list(sent)
+    for h in hits:
+        blank[h["start"]:h["end"]] = " " * (h["end"] - h["start"])
+    blank = "".join(blank)
+    negators = [m.end() for m in RX_NEGATOR.finditer(blank)]
+    out = set()
+    for n, h in enumerate(hits):
+        before = [e for e in negators if e <= h["start"]]
+        if (before and RX_NEG_GAP.fullmatch(blank, before[-1], h["start"])) or RX_NEG_AFTER.match(blank, h["end"]):
+            out.add(n)
+    return out
+
+
+def _alternatives(sent: str, hits: list[dict], skip: set[int]) -> list[list[int]]:
+    """Runs of skills of which any one will do: "AWS, Azure or GCP", "one of: Java, Python, C++"."""
+    top = []
+    for n, h in sorted(enumerate(hits), key=lambda x: (x[1]["start"], -x[1]["end"])):
+        if n not in skip and h["type"] != "soft" and not (top and h["start"] < hits[top[-1]]["end"]):
+            top.append(n)
+    runs, run, words = [], [], set()
+
+    def close():
+        if len(run) >= 2 and "and" not in words and (words or RX_ALT_LEAD.search(sent[:hits[run[0]]["start"]])):
+            runs.append(list(run))
+
+    for n in top:
+        m = RX_LIST_SEP.fullmatch(sent, hits[run[-1]]["end"], hits[n]["start"]) if run else None
+        if m:
+            if m.group(1):
+                words.add("and" if m.group(1).lower() == "and" else "or")
+        else:
+            close()
+            run, words = [], set()
+        run.append(n)
+    close()
+    return runs
 
 
 def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
@@ -158,6 +213,9 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
     cue_split = False
     order = {"required": 2, "unspecified": 1, "preferred": 0}
     skill_spans: dict[int, list[tuple[int, int]]] = {}
+    alt_sets: list[list[str]] = []
+    solo: set[str] = set()              # skills also asked for on their own, outside any "A or B" list
+    ruled_out: dict[str, str] = {}
     for i in live:
         ln = lines[i]
         seg = kinds[i]
@@ -169,7 +227,24 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
             pref, req = bool(CUE_PREFERRED.search(sent)), bool(CUE_REQUIRED.search(sent))
             cue_split = cue_split or pref or req
             trusted = is_bullet and seg in ("required", "preferred") and len(sent.split()) <= 12
-            for h in find_skills(sent, data, trusted=trusted):
+            permit = [m.span() for m in KO_CUES["work_auth"].finditer(sent)]      # "work authorization" is not the skill Authorization
+            hits = [h for h in find_skills(sent, data, trusted=trusted) if not any(a < h["end"] and h["start"] < b for a, b in permit)]
+            negated = _negated(sent, hits)
+            if pref:
+                negated = set()             # "not required but a plus" is a preferred skill
+            for n in negated:
+                ruled_out.setdefault(hits[n]["canonical"], hits[n]["surface"])
+                skill_spans.setdefault(i, []).append((off + hits[n]["start"], off + hits[n]["end"]))
+            grouped = set()
+            for run in _alternatives(sent, hits, negated):
+                alt_sets.append([hits[n]["canonical"] for n in run])
+                grouped.update(run)
+            covered = [(hits[n]["start"], hits[n]["end"]) for n in grouped]
+            for n, h in enumerate(hits):
+                if n in negated:
+                    continue
+                if not any(a <= h["start"] and h["end"] <= b for a, b in covered):
+                    solo.add(h["canonical"])
                 requirement = "preferred" if pref else "required" if req else \
                     {"required": "required", "preferred": "preferred"}.get(seg, "unspecified")
                 weight = sw["preferred"] if pref else sw["required"] if req else sw.get(seg, sw["body"])
@@ -187,9 +262,12 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
                 if i not in s["lines"]:
                     s["lines"].append(i)
                 skill_spans.setdefault(i, []).append((off + h["start"], off + h["end"]))
-    for c in title_skills:
-        if c in found:
-            found[c]["count"] += 0
+    jd.not_needed = sorted((v for k, v in ruled_out.items() if k not in found), key=str.casefold)
+    for gid, names in enumerate(alt_sets):
+        members = [found[c] for c in dict.fromkeys(names) if c in found and c not in solo and "alt_group" not in found[c]]
+        if len(members) >= 2:
+            for s in members:
+                s["alt_group"] = gid
     step = cfg.f("jd_match.repeat_step")
     for s in found.values():
         s["in_title"] = s["canonical"] in title_skills
@@ -210,11 +288,16 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
     for i in live:
         ln = lines[i]
         if re.search(r"(?i)\bfresh(er|ers|\s+graduates?)\b", ln):
-            overall.append((0.0, None, ln, kinds[i]))
+            overall.append((0.0, None, ln, kinds[i], True))
+        for m in RX_DECADE.finditer(ln):
+            overall.append((10.0 * (2 if m.group(1).lower() == "two" else 1), None, m.group().strip(), kinds[i], True))
         for m in RX_YEARS.finditer(ln):
             lo = float(_WORDNUM.get(m.group("min").lower(), 0) or m.group("min"))
             hi = float(m.group("max")) if m.group("max") else None
             tail = ln[m.end():]
+            if RX_YEARS_NOT_EXPERIENCE.match(tail) or re.search(r"(?i)\baged?\s*$", ln[:m.start()]):
+                continue
+            says_experience = bool(re.search(r"(?i)exp", m.group()) or RX_EXPERIENCE_AFTER.match(tail) or RX_EXPERIENCE_BEFORE.search(ln[:m.start()]))
             near = [h for h in find_skills(tail, data) if h["type"] == "hard" and h["ti"] < 6]
             in_with = re.match(r"\s*(?:of\s+)?(?:experience\s+)?(?:in|with|of|using)\s+", tail, re.I)
             if near and (in_with or near[0]["ti"] < 3) and not re.match(r"\s*(?:in|of)\s+(?:backend|frontend|software|web|data|full)", tail, re.I):
@@ -223,8 +306,9 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
                     if h["canonical"] in found:
                         found[h["canonical"]]["min_years"] = lo
             else:
-                overall.append((lo, hi, m.group().strip(), kinds[i]))
-    pick = next((o for o in overall if o[3] == "required"), overall[0] if overall else None)
+                overall.append((lo, hi, m.group().strip(), kinds[i], says_experience))
+    # A figure that says "experience" beats a bare number of years; within each, the Requirements section comes first.
+    pick = min(overall, key=lambda o: (not o[4], o[3] != "required"), default=None)
     if pick:
         jd.min_years, jd.max_years, jd.years_source_text = pick[0], pick[1], pick[2]
     elif jd.per_skill_years:
@@ -236,15 +320,24 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
     for i in live:
         ln = lines[i]
         levels = []
-        d = _degree(ln, data)
-        if d and d["level"] in LEVEL_RANK:
-            levels.append(d["level"])
-        for level, rx in RX_DEGREE_GENERIC.items():
-            if rx.search(ln) and not re.search(r"(?i)graduate (?:trainee|program)|recent graduates?", ln):
-                levels.append(level)
+        line_pref = bool(CUE_PREFERRED.search(ln)) and not CUE_REQUIRED.search(ln)
+        # "Master's preferred; Bachelor's required": each clause carries its own label
+        for clause in re.split(r"(?i)[;,]|\.\s|\bbut\b|\bwhile\b|\band\b", ln):
+            got = []
+            d = _degree(clause, data)
+            if d and d["level"] in LEVEL_RANK:
+                got.append(d["level"])
+            for level, rx in RX_DEGREE_GENERIC.items():
+                if rx.search(clause) and not re.search(r"(?i)graduate (?:trainee|program)|recent graduates?", clause):
+                    got.append(level)
+            if not got:
+                continue
+            levels += got
+            c_pref, c_req = bool(CUE_PREFERRED.search(clause)), bool(CUE_REQUIRED.search(clause))
+            preferred = c_pref if (c_pref or c_req) else (line_pref or (kinds[i] == "preferred" and not CUE_REQUIRED.search(ln)))
+            (pref_levels if preferred else req_levels).extend(got)
         if not levels:
             continue
-        (pref_levels if (CUE_PREFERRED.search(ln) or kinds[i] == "preferred") else req_levels).extend(levels)
         if re.search(r"(?i)or equivalent (practical |work )?experience", ln):
             jd.degree_is_softened = True
         m = re.search(r"(?i)(?:degree|bachelor'?s?|master'?s?|b\.?tech|b\.?e\.?|m\.?tech|graduate)\b[^.]*?\bin\s+([A-Za-z ,/&]+)", ln)
@@ -265,7 +358,7 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
     for i in live:
         ln = lines[i]
         masked = list(ln)
-        for a, b in skill_spans.get(i, []):
+        for a, b in skill_spans.get(i, []) + [m.span(1) for m in RX_PLACE.finditer(ln)]:
             masked[a:b] = "|" * (b - a)
         chunks = []
         for chunk in re.split(r"[|,.;:()!?/\[\]\"]+", "".join(masked)):
@@ -316,6 +409,8 @@ def parse_jd(text: str, data: DataBundle, cfg: Config) -> JD:
     n_words = len(norm.split())
     if n_words < 80:
         jd.warnings.append(f"The JD is short ({n_words} words); keyword weighting is less reliable.")
+    if jd.not_needed:
+        jd.warnings.append(f"Not counted, because the JD says they are not needed: {', '.join(jd.not_needed)}.")
     if not jd.skills:
         jd.warnings.append("No hard skill from the skill dictionary was found in the JD.")
     if not jd.has_explicit_requirement_split:

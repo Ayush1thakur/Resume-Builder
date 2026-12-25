@@ -111,6 +111,15 @@ use them to improve its products and human reviewers may read them; with billing
 | `ai_steps` | agent call | round, agent, model, time, tokens, the agent's answer |
 | `ai_suggestions` | resume line | before, after, accepted / rejected / unchanged, reason, review score, score change, attempts, the update run that applied it |
 
+## How a job description is read
+
+- **Ruled out**: "No experience with Rust is required", "we do not use PHP" and "React (not React Native)" name a skill only to exclude it. Such skills are not counted, and the Overview lists them so you can check the reading.
+- **Alternatives**: "AWS, Azure or GCP" and "one of: Java, Python, C++" are one requirement, met by any one of them. A plain list ("Python, Java and Scala", "HTML/CSS/JS") still means all of them.
+- **Years**: only figures about the candidate's experience count, not "18+ years old" or "10 years of history as a company".
+- **Degree**: "Master's preferred; Bachelor's required" is read clause by clause.
+- **Stuffing**: when long passages are copied from the JD the overall score is capped at 50, and keyword stuffing halves the JD match, so neither beats the honest resume.
+- **Language**: the checks are English-only. A resume in another language gets a warning (LANG-08) instead of a silently wrong score.
+
 ## Limits
 
 - 170 of the 184 rules in the spec are implemented. Not yet: FILE-05/06/11, LAY-10/11/13, TYP-12/13, DATE-10, LANG-02, LEN-03, EDU-02, QUANT-05, STUFF-03.

@@ -182,6 +182,9 @@ def test_gemini_client_request_and_errors():
     replies.append(httpx.Response(401, json={"error": {"code": "authentication", "message": "bad"}}))
     with pytest.raises(llm.LLMError, match="rejected the API key"):
         g.complete("m", "s", "p", {})
+    replies.append(httpx.Response(400, json=[{"error": {"code": 400, "message": "API key not valid. Please pass a valid API key."}}]))
+    with pytest.raises(llm.LLMError, match="rejected the API key"):
+        g.complete("m", "s", "p", {})
     replies.append(httpx.Response(200, json={**ok, "status": "incomplete"}))
     with pytest.raises(llm.LLMError, match="did not finish"):
         g.complete("m", "s", "p", {})

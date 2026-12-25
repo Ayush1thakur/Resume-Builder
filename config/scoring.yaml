@@ -1,6 +1,6 @@
 # Resume-Builder scoring configuration.
 # Every weight here is a project default: no ATS vendor publishes scoring weights (see docs/BUILD_SPEC.md §8).
-config_version: "1.0.0"
+config_version: "1.1.0"
 
 profiles:
   default_region: india_private      # india_campus | india_private | global
@@ -24,6 +24,7 @@ scores:
     FILE-07: {parseability: 60}
     STUFF-01: {quality: 50, overall: 50}
     STUFF-04: {quality: 50, overall: 50}
+    STUFF-06: {overall: 50}            # long passages copied from the JD
 
 jd_match:
   weights: {hard_required: 35, hard_preferred: 10, title: 10, experience_years: 15, education: 10,
@@ -32,7 +33,7 @@ jd_match:
   experience_blend: {overall: 0.7, per_skill: 0.3}
   education: {one_level_below: 0.5, field_mismatch: 0.8}
   placement: {dated_role: 1.0, project: 0.75, summary_or_other: 0.25, skills_list_only: 0}
-  stuffing_multiplier: 0.9
+  stuffing_multiplier: 0.5           # applied to JD match when STUFF-02 or STUFF-06 fails, so stuffing does not pay
   section_weights: {required: 1.0, responsibilities: 0.7, body: 0.6, preferred: 0.4}
   repeat_step: 0.25
   title_boost: 1.5

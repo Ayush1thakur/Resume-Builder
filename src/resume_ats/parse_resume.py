@@ -248,7 +248,7 @@ def _contact(res: Resume, data: DataBundle) -> dict:
         ln = lines[i]
         t = ln.text.strip()
         s = 0
-        if re.fullmatch(r"[A-Za-z .'\-]+", t):
+        if any(ch.isalpha() for ch in t) and all(ch.isalpha() or ch in " .'’-" for ch in t):      # letters of any alphabet: José, Zoë
             s += 3
         if 2 <= len(t.split()) <= 4:
             s += 2
@@ -830,9 +830,10 @@ def _summary(res: Resume) -> dict | None:
 
 def _derived(res: Resume, as_of: date, stage_override: str, fresher_max: int) -> dict:
     work, interns = set(), set()
+    as_idx = as_of.year * 12 + as_of.month - 1
     for e in res.experience:
-        if e.valid:
-            (interns if e.employment_type == "internship" else work).update(month_set(e.start, e.end))
+        if e.valid:      # months after the as-of date have not been worked yet
+            (interns if e.employment_type == "internship" else work).update(m for m in month_set(e.start, e.end) if m <= as_idx)
     interns -= work
     allm = sorted(work | interns)
     gaps = []
@@ -847,7 +848,6 @@ def _derived(res: Resume, as_of: date, stage_override: str, fresher_max: int) ->
         before = max((e for e in valid if e.end.idx == a[1]), key=lambda e: e.start.idx, default=None)
         after = min((e for e in valid if e.start.idx == b[0]), key=lambda e: e.end.idx, default=None)
         gaps.append({"months": b[0] - a[1] - 1, "before": before.label if before else "", "after": after.label if after else ""})
-    as_idx = as_of.year * 12 + as_of.month - 1
     since = None
     if runs and not any(e.is_current for e in res.experience):
         since = as_idx - runs[-1][1]

@@ -101,11 +101,27 @@ def sniff(data: bytes) -> str:
         return "other"
     if data[:4] == b"\xd0\xcf\x11\xe0" or data[:5] == b"{\\rtf":
         return "other"
-    try:
-        data[:4096].decode("utf-8")
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):       # UTF-16 with a byte-order mark (Notepad's "Unicode")
         return "txt"
+    head = data[:4096]
+    try:
+        head.decode("utf-8")
+        return "txt"
+    except UnicodeDecodeError as exc:
+        if exc.start >= len(head) - 3 and len(data) > 4096:      # a character cut in half by the 4096-byte window
+            return "txt"
+    # Windows "ANSI" text: no NUL bytes and almost no control characters
+    control = sum(1 for b in head if b < 32 and b not in (9, 10, 12, 13))
+    return "txt" if b"\x00" not in head and control * 100 <= len(head) else "other"
+
+
+def decode_text(data: bytes) -> str:
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", errors="replace")
+    try:
+        return data.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return "other"
+        return data.decode("cp1252", errors="replace")
 
 
 def extract(data: bytes, filename: str) -> RawDoc:
@@ -116,7 +132,7 @@ def extract(data: bytes, filename: str) -> RawDoc:
     kind = sniff(data)
     if kind == "other" or (kind == "txt" and ext not in (".txt", ".md", ".tex", "")):
         doc.kind, doc.fatal = ext.lstrip(".") or "unknown", "unsupported"
-        doc.fatal_detail = f"{ext or 'This'} files are not supported"
+        doc.fatal_detail = "This file is not readable text" if ext in (".txt", ".md", ".tex") else f"{ext or 'This'} files are not supported"
         return doc
     doc.kind = kind
     doc.ext_mismatch = ext not in ("", "." + kind) and not (kind == "txt" and ext in (".md", ".tex"))
@@ -126,7 +142,7 @@ def extract(data: bytes, filename: str) -> RawDoc:
         elif kind == "docx":
             _docx(data, doc)
         else:
-            text = data.decode("utf-8", errors="replace")
+            text = decode_text(data)
             if ext == ".tex" or looks_like_latex(text):      # LaTeX source: score what it says, not its markup
                 doc.layout["source_latex"] = text
                 text = latex_to_text(text)

@@ -294,6 +294,22 @@ def lang_01(c, r):
             r.hit(1, f"'{m.group()}' in '{start(ln.body or ln.text, 60)}'", f"Remove '{m.group()}'. Resumes are written without 'I', 'my' or 'we'.", ln.index)
 
 
+ENGLISH_COMMON = frozenset("and of in the to for with on at a an by from as is using".split())
+
+
+@rule("LANG-08", "Written in English", "wording", "high", 0, "project default")
+def lang_08(c, r):
+    """The word lists, verb forms and skill dictionary are English, so no other language can be scored fairly."""
+    letters = [ch for ch in c.res.text if ch.isalpha()]
+    foreign = sum(1 for ch in letters if ord(ch) > 0x24F)
+    words = re.findall(r"[A-Za-z]+", c.res.text.lower())
+    fix = "The checks, word lists and skill dictionary are English-only. Treat every score for this resume as unreliable, or check an English version."
+    if letters and foreign * 100 > 30 * len(letters):
+        r.warn(f"{foreign / len(letters):.0%} of the letters are not in the Latin alphabet.", fix)
+    elif len(words) >= 120 and sum(w in ENGLISH_COMMON for w in words) * 100 < 2 * len(words):
+        r.warn("Almost none of the common English words (and, of, in, the, with) appear, so this does not look like English.", fix)
+
+
 @rule("LANG-04", "Tense matches the role", "wording", "low", 3, "Boston University, Jobscan")
 def lang_04(c, r):
     for e in c.res.experience:

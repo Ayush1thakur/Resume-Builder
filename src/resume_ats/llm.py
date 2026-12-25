@@ -51,7 +51,8 @@ def delete_key() -> None:
 
 def _explain(resp: httpx.Response) -> str:
     try:
-        err = resp.json().get("error", {})
+        body = resp.json()
+        err = (body[0] if isinstance(body, list) and body else body).get("error", {})      # /interactions wraps some errors in a list
         detail = str(err.get("message") or "")[:300]
     except (ValueError, AttributeError):
         detail = ""
